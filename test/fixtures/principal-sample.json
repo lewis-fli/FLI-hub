@@ -1,0 +1,11 @@
+{
+  "_source": "Shape copied from https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-user-identities (Decode the client principal header), ms.date 2025-07-02. Values are made up.",
+  "auth_typ": "aad",
+  "name_typ": "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress",
+  "role_typ": "http://schemas.microsoft.com/ws/2008/06/identity/claims/role",
+  "claims": [
+    { "typ": "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress", "val": "Sample User" },
+    { "typ": "http://schemas.microsoft.com/ws/2008/06/identity/claims/role", "val": "Hub.PipeLearn.User" },
+    { "typ": "name", "val": "Sample User" }
+  ]
+}

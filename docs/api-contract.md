@@ -11,7 +11,7 @@ Every route except `/healthz` needs a principal: Easy Auth's `X-MS-CLIENT-PRINCI
 | `GET /api/me` | `{"name": string, "roles": string[], "isAdmin": boolean}` |
 | `GET /api/tools` | `{"tools": [ <registry entry> & {"available": boolean} ]}`, in registry order |
 | `GET /api/health` | `{"health": { "<id>": {"state": "live"\|"asleep"\|"down"\|"unmonitored", "status": <registry status>, "monitored": boolean, "label": string\|null, "checkedAt": ISO string} }}` |
-| `GET /api/announcements` | `{"items": [{"tag": string, "title": string, "body": string, "date": "YYYY-MM-DD"}]}`, newest first, parsed from `content/announcements.md` |
+| `GET /api/announcements` | `{"items": [{"tag": string, "title": string, "body": string, "date": "YYYY-MM-DD"}]}`, newest first, parsed from `content/announcements.md`: one `## YYYY-MM-DD \| Tag \| Title` heading per item (`·` also accepted), body until the next `## `; text before the first heading and `<!-- -->` comments are ignored |
 | `GET /api/registry-report` | Admin (`Hub.Admin`) only, otherwise 403. Returns `{"entries": number, "schema": {"ok": boolean, "errors": string[]}, "health": <as /api/health>}` |
 | `GET /bar.js` | The platform bar as a standalone script (Builder B writes `public/bar.js`) |
 | `GET /healthz` | `200 ok`. Unauthenticated, for App Service's own health probe only. Reveals nothing. |

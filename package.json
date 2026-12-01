@@ -1,0 +1,12 @@
+{
+  "name": "fli-hub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FLI Hub: one front door for FLI's tools (working name)",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test"
+  }
+}

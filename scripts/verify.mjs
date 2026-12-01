@@ -47,9 +47,9 @@ let ok;
 if (name === "step0") ok = step0();
 else {
   const file = join(ROOT, "scripts", "verify", `${name}.mjs`);
-  if (!name || !/^[a-z0-9-]+$/.test(name) || !existsSync(file)) {
+  if (!name || !/^[a-z][a-z0-9-]*$/.test(name) || !existsSync(file)) {
     const extra = existsSync(join(ROOT, "scripts", "verify"))
-      ? readdirSync(join(ROOT, "scripts", "verify")).filter(f => f.endsWith(".mjs")).map(f => f.slice(0, -4)) : [];
+      ? readdirSync(join(ROOT, "scripts", "verify")).filter(f => f.endsWith(".mjs") && !f.startsWith("_")).map(f => f.slice(0, -4)) : [];
     console.error(`usage: node scripts/verify.mjs <${["step0", ...extra].join("|")}>`);
     process.exit(2);
   }
