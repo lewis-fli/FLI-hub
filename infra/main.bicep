@@ -44,7 +44,8 @@
 // NOT VERIFIED (from memory; `az bicep build` and `what-if` are a MANUAL step for Lewis, plan step 7):
 //   - the exact runtime string 'NODE|22-lts' (Learn [L6] shows the `NODE:<ver>` CLI form only; run
 //     `az webapp list-runtimes --os linux` to confirm before deploying);
-//   - the inline nested deployment used for the SNI re-bind (Microsoft.Resources/deployments@2022-09-01).
+//   - the SNI re-bind module (modules/sni-binding.bicep) is unproven until the second deploy with hubHost.
+// Compiled and linted 2026-12-01 (az 2.94.0, Bicep 0.49.2): docs/evidence/step9-part1.md.
 
 targetScope = 'resourceGroup'
 
@@ -224,7 +225,8 @@ resource auth 'Microsoft.Web/sites/config@2023-12-01' = {
 // ---- Optional custom domain + free managed certificate (only when hubHost is set) ----
 // Order required by App Service [L5]: (1) bind the host name without TLS, (2) create the managed
 // certificate for it, (3) re-bind with SNI and the certificate thumbprint. A Bicep file cannot declare the
-// same binding twice, so step 3 is an inline nested deployment (NOT VERIFIED, see header).
+// same binding twice, so step 3 is the module modules/sni-binding.bicep (compiles and lints clean; the
+// re-bind itself is unproven until the second deploy).
 
 resource hostBinding 'Microsoft.Web/sites/hostNameBindings@2023-12-01' = if (hasHost) {
   parent: site
@@ -249,53 +251,14 @@ resource managedCert 'Microsoft.Web/certificates@2023-12-01' = if (hasHost) {
   ]
 }
 
-resource sniBinding 'Microsoft.Resources/deployments@2022-09-01' = if (hasHost) {
+// The module is deployed only when hasHost is true, and managedCert exists exactly then, so the
+// non-null assertion (!) is safe (Bicep BCP318).
+module sniBinding 'modules/sni-binding.bicep' = if (hasHost) {
   name: '${appName}-sni-binding'
-  properties: {
-    mode: 'Incremental'
-    expressionEvaluationOptions: {
-      scope: 'inner'
-    }
-    parameters: {
-      siteName: {
-        value: site.name
-      }
-      hostName: {
-        value: hubHost
-      }
-      thumbprint: {
-        value: hasHost ? managedCert.properties.thumbprint : ''
-      }
-    }
-    template: {
-      '$schema': 'https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#'
-      contentVersion: '1.0.0.0'
-      parameters: {
-        siteName: {
-          type: 'string'
-        }
-        hostName: {
-          type: 'string'
-        }
-        thumbprint: {
-          type: 'string'
-        }
-      }
-      resources: [
-        {
-          type: 'Microsoft.Web/sites/hostNameBindings'
-          apiVersion: '2023-12-01'
-          name: '[format(\'{0}/{1}\', parameters(\'siteName\'), parameters(\'hostName\'))]'
-          properties: {
-            siteName: '[parameters(\'siteName\')]'
-            hostNameType: 'Verified'
-            customHostNameDnsRecordType: 'CName'
-            sslState: 'SniEnabled'
-            thumbprint: '[parameters(\'thumbprint\')]'
-          }
-        }
-      ]
-    }
+  params: {
+    siteName: site.name
+    hostName: hubHost
+    thumbprint: managedCert!.properties.thumbprint
   }
 }
 

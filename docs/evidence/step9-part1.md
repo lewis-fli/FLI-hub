@@ -67,12 +67,29 @@ The plan assumes a new B1 plan in UK South (D7). W1 shows FLI-Staging's B1 quota
 the plan's expectation. Raising the quota is a live setting, and choosing another region, SKU or subscription
 changes D7, so the decision goes back to Lewis. Nothing was created and nothing was spent.
 
+## Overnight follow-ups (2026-12-01, after the stop; nothing deployed or created)
+
+| What | CHECK | Result |
+|---|---|---|
+| Runtime string format | Learn, [Create an App Service app by using Bicep](https://learn.microsoft.com/en-us/azure/app-service/provision-resource-bicep) | **Verified:** the ARM property takes the pipe form (`linuxFxVersion="NODE|20-lts"`). The earlier "from memory" note is resolved. |
+| Lint warnings cleared | `az bicep build`; `az bicep lint` on `main.bicep` and `modules/sni-binding.bicep` | build exit 0; **0 lint findings** in both files. The inline SNI deployment is now the module `infra/modules/sni-binding.bicep`, and the certificate access uses the `!` non-null assertion inside the `if (hasHost)` module. |
+| Still secretless | `node scripts/verify.mjs bicep-secrets`; `check()` run on the module | `0 secret params; 0 *_SECRET settings; override setting present`; module: `0 secret params; 0 *_SECRET settings; 0 kv refs` |
+| W2 unchanged | the same W2 what-if | `Succeeded`; Create 6, Ignore 8 (no Modify or Delete) |
+| Deploy package | `node scripts/build-deploy-zip.mjs` (run twice) | `deploy-zip: 13 files; 27841 bytes; sha256 d8253c1f…63c4` both times (reproducible). `tar -tf` lists the 13 forward-slash paths, and `tar -xf` extracts all 13. |
+| Tests | `npm test` | `tests 57, pass 57, fail 0` (52 before, plus 5 in `test/deploy-zip.test.mjs`, including an invalid-registry refusal and a CRC-corruption negative) |
+| Node 24 | Plan **PC3**, proposed only | Not applied. It waits on Lewis (n-20261201202111-2283ed). |
+
 ## Rulings I made
 
 - **A9.** The MSI was refused at the admin prompt, so I used Microsoft's documented no-admin ZIP package of the
   same version (2.94.0). It is the same dependency Lewis approved, installed differently, and it is in preview.
   To undo it, delete `%LOCALAPPDATA%\Programs\azure-cli` and `%USERPROFILE%\.azure`, then remove the `Path`
   entry.
-- **A10.** I left the two lint warnings unchanged (reasons above).
+- **A10.** At first I left the two lint warnings unchanged. Overnight I cleared them: the SNI re-bind is now
+  a module, and the certificate access uses the `!` non-null assertion. Build, lint, bicep-secrets and W2
+  are all re-proven. The re-bind's runtime behaviour is still unproven until the second deploy.
+- **A12.** I added `scripts/build-deploy-zip.mjs` with 5 tests, so the step 9.7 deploy package is one command.
+  It uses Node built-ins only (`zlib.crc32` needs Node 22.2 or later, which the CI's Node 22 has), and it
+  changes no proof or EXPECT.
 - **A11.** The what-if will target an existing resource group, with placeholder IDs, so that part 1 creates
   nothing.

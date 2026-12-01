@@ -1,14 +1,27 @@
 # FLI Hub infrastructure
 
-`main.bicep` describes the hub's Azure hosting (plan step 7). **It has not been built or deployed.**
+`main.bicep` describes the hub's Azure hosting (plan step 7). **It compiles and lints clean, and has been
+dry-run (what-if), but it has not been deployed.** See
+[`docs/evidence/step9-part1.md`](../docs/evidence/step9-part1.md).
 
-> **Lewis-gated. Do not run any command below until Lewis has approved, in his own words:**
-> 1. installing the Azure CLI (a new dependency; it is not installed on the build machine);
+> **Lewis-gated. The deploy commands below need Lewis's approval, in his own words, of:**
+> 1. ~~installing the Azure CLI~~: done 2026-12-01 (step 9 part 1, approved);
 > 2. the spend (one Linux B1 plan in UK South, about £9.86/month, or £0 extra on an existing shared plan);
 > 3. the change list, [`docs/change-list-entra-dns.md`](../docs/change-list-entra-dns.md), which the tenant
->    admin carries out (D8).
+>    admin carries out (D8);
+> 4. **the B1 quota.** Subscription FLI-Staging has a B1 App Service quota of **0**, so the first deploy fails
+>    until it is raised to 1 in UK South. Requests are free: [Azure portal Quotas](https://aka.ms/azure-quota),
+>    with Provider set to App Service.
 >
-> The build sessions never run `az`. This page is the hand-over for plan step 9.
+> This page is the hand-over for plan step 9.
+
+**Running `az` on the build machine.** The CLI is the no-admin ZIP install at
+`%LOCALAPPDATA%\Programs\azure-cli`. A terminal opened before the install can't find `az`, so call it by its
+full path:
+
+```
+& "C:\Users\LewisCox\AppData\Local\Programs\azure-cli\bin\az.cmd" account show
+```
 
 ## What the template creates
 
@@ -16,7 +29,7 @@
 |---|---|
 | App Service plan, Linux **B1**, 1 instance | Only when `existingPlanId` is empty. Pass the shared plan's resource ID to reuse it (D7). |
 | User-assigned managed identity `id-fli-hub` | The **only** identity. Used for the Easy Auth federated credential and for reading the Rapid RAG VM's power state. |
-| Web app, Node 22 (`NODE\|22-lts`), HTTPS only, startup `node src/server.mjs` | App settings: `OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID` and `AZURE_CLIENT_ID` (both the identity's client ID), `RAG_VM_RESOURCE_ID`, `NODE_ENV`, `SCM_DO_BUILD_DURING_DEPLOYMENT=false`. Basic-auth publishing is off. |
+| Web app, Node 22 (`NODE\|22-lts`; PC3 proposes Node 24), HTTPS only, startup `node src/server.mjs` | App settings: `OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID` and `AZURE_CLIENT_ID` (both the identity's client ID), `RAG_VM_RESOURCE_ID`, `NODE_ENV`, `SCM_DO_BUILD_DURING_DEPLOYMENT=false`. Basic-auth publishing is off. |
 | Easy Auth v2 | Entra, single tenant, sign-in required, unauthenticated requests redirected to login. Client assertion comes from the managed identity's federated credential. |
 | Custom domain + free managed certificate | Only when `hubHost` is non-empty. |
 
@@ -57,11 +70,12 @@ once the app exists. So the template is deployed twice.
    az deployment group what-if --resource-group <resource-group> --template-file infra/main.bicep --parameters @<path-to-your-params.json>
    ```
 
-   Confirm the runtime string before the first deploy (`NODE|22-lts` is from memory, see below):
-
-   ```
-   az webapp list-runtimes --os linux
-   ```
+   Done on 2026-12-01. The build passed, and the what-if (run without the plan, because of the quota) would
+   create 6 resources and change or delete nothing. `az webapp list-runtimes --os linux` lists
+   `NODE:22-lts` (end of life 2027-04-30) and `NODE:24-lts`. The template's pipe form `NODE|22-lts` is the ARM
+   property's format, as
+   [Learn's Bicep quickstart](https://learn.microsoft.com/en-us/azure/app-service/provision-resource-bicep)
+   shows.
 
 3. **Lewis:** first deploy, with `hubHost` empty:
 
@@ -87,11 +101,19 @@ once the app exists. So the template is deployed twice.
    az deployment group create --resource-group <resource-group> --name fli-hub --template-file infra/main.bicep --parameters @<path-to-your-params.json> hubHost=<HUB_HOST>
    ```
 
-7. Deploy the code as a zip of the repo's `src/`, `public/`, `registry/`, `content/` and `package.json`
-   (not verified this session, from memory; check the `az webapp deploy` reference first):
+7. Build the deploy package. It is reproducible, holds only `src/`, `public/`, `registry/`, `content/` and
+   `package.json`, and refuses an invalid registry:
 
    ```
-   az webapp deploy --resource-group <resource-group> --name <app-name> --src-path <path-to-hub.zip> --type zip
+   node scripts/build-deploy-zip.mjs
+   ```
+
+   Then deploy it. These flags were checked against the
+   [`az webapp deploy` reference](https://learn.microsoft.com/en-us/cli/azure/webapp?view=azure-cli-latest#az-webapp-deploy)
+   on 2026-12-01 (`--type zip` is allowed):
+
+   ```
+   az webapp deploy --resource-group <resource-group> --name <app-name> --src-path test-output/hub.zip --type zip
    ```
 
 8. Run the step-9 manual checks (AC1, AC2, AC4, AC8) and record them in `docs/evidence/`.
@@ -121,7 +143,9 @@ once the app exists. So the template is deployed twice.
 - [az deployment group](https://learn.microsoft.com/en-us/cli/azure/deployment/group?view=azure-cli-latest)
   (`create`, `what-if`, `show`, `--parameters @file` and `KEY=VALUE`).
 
-**Not verified (from memory):** the `NODE|22-lts` runtime string; the inline nested deployment that re-binds
-the host name with SNI; `az bicep build`, `az webapp list-runtimes`, `az webapp deploy` and
-`az webapp config hostname delete` flags; the `customDomainVerificationId` site property used in the output.
-`az bicep build` and `what-if` (step 2 above) are the check for the template items.
+**Verified 2026-12-01:** `az bicep build` and lint are clean, the what-if passes apart from the quota, and
+the runtime string format is right.
+**Not verified:**
+- the SNI re-bind module (`modules/sni-binding.bicep`): it compiles, but it runs only on the second deploy;
+- the `customDomainVerificationId` output: the what-if didn't evaluate outputs;
+- the `az webapp config hostname delete` flags.

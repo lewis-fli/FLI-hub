@@ -238,6 +238,38 @@ PC2 is approved, so the step-9 manual P5 item is withdrawn.
 - The CHECK printed exactly the expected line.
 - A one-byte-modified copy of the zip fails with `rotate: artifact changed since 2026.08.18; add a release record`.
 
+## Change PC3: run the hub on Node 24 LTS instead of Node 22. PROPOSED 2026-12-01; not applied. Awaiting Lewis (Mission Control n-20261201202111-2283ed)
+
+**Why** (checked 2026-12-01 with `az webapp list-runtimes --os linux`, signed in to FLI-Staging):
+- `NODE:22-lts` support is "Near", with end of life on **2027-04-30**, about five months after go-live.
+- `NODE:24-lts` is Active, with end of life on 2028-04-30.
+- The build machine already runs Node v24.18.0. All 52 tests and every CHECK in the step 8 report ran on
+  Node 24, so the code is proven on 24 and not on 22.
+- The hub has no npm dependencies (Constraints), so there is no package compatibility to recheck.
+
+**The change.** Four places pin Node 22 today:
+1. `infra/main.bicep`: `linuxFxVersion: 'NODE|22-lts'` becomes `'NODE|24-lts'`, and the header comment changes
+   to match. The pipe form is the ARM property's format, as Learn's
+   [Create an App Service app by using Bicep](https://learn.microsoft.com/en-us/azure/app-service/provision-resource-bicep)
+   shows (`linuxFxVersion="NODE|20-lts"`).
+2. `.github/workflows/test.yml`: `node-version: 22` becomes `24`.
+3. `infra/README.md`: the resource table and the "not verified" note.
+4. This plan, step 7: "a Node 22 web app" becomes "a Node 24 web app".
+
+**Proof**
+- CHECK `node scripts/verify.mjs runtime`. This is a new subcommand that reads the major version in
+  `main.bicep`'s `linuxFxVersion` and in the workflow's `node-version`. EXPECT
+  `(?m)^runtime: bicep NODE\|24-lts; ci node 24; match$`. It also needs a negative fixture: a workflow with
+  `node-version: 22` must fail with `runtime: FAIL; bicep 24 != ci 22`.
+- CHECK `az bicep build --file infra/main.bicep` gives exit 0, and the W2 what-if (step9-part1.md) still
+  shows 6 Create and 0 Modify or Delete.
+- CHECK `node scripts/verify.mjs ci`. Its EXPECT is unchanged (`ci: workflow runs npm test`).
+
+**No change** to scope, acceptance criteria, thresholds or cost. The runtime version is not a governed
+value. It changes plan text, so it goes to Lewis rather than being made as a ruling.
+
+**If declined:** stay on Node 22, and add follow-up F-runtime to move before 2027-04-30.
+
 ## Steps
 
 ### 0. Repo, hook and guard (after PC1 approved and P4)
