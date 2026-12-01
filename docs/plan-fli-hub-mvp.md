@@ -37,6 +37,13 @@ If P1 is accepted, spec AC4 is amended (spec draft 4) before the build starts. T
 
 These are needed later, at step 9: the spend, the Azure CLI install (a new dependency) and the change list.
 
+**Step 9 answers (Lewis, 2026-12-01, relayed by claude-config-ad):**
+- Step 9: **"Part 1 only (Rec.)"**. Install the Azure CLI (new dependency, approved) and run `az bicep build`
+  and the `what-if` dry run. Nothing is created and nothing is spent. The spend, the change list and the
+  deploy come back to Lewis.
+- Hub.Admin group: **"New FLI-Hub-Admins, you only (Rec.)"**. A new Entra group `FLI-Hub-Admins` with Lewis
+  as the only member, added to change-list item 6.
+
 ## Ground truth (verified 2026-11-30)
 
 **Toolchain**

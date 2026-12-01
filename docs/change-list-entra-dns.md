@@ -146,7 +146,11 @@ registration too.
 | `FLI-Tool-FLITime-Users` | `Hub.FLITime.User` | Yes, the FLI Time enterprise app (SAML), once it exists |
 | `FLI-Tool-RotateCoordinates-Users` | `Hub.RotateCoordinates.User` | No (desktop tool) |
 
-`Hub.Admin` is assigned to a named admin group chosen by Lewis (not created by this list).
+Also create the admin group (Lewis, 2026-12-01: "New FLI-Hub-Admins, you only (Rec.)"):
+
+| Group | Hub role | Members |
+|---|---|---|
+| `FLI-Hub-Admins` | `Hub.Admin` | Lewis only |
 Group-to-role assignment needs Entra ID P1, which Lewis confirmed (D3).
 
 **Why.** One group keeps the hub tile and the tool's own access in step (spec §6.4).
