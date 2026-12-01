@@ -1,0 +1,241 @@
+/*
+ * FLI platform bar (spec 5.1). One script, no dependencies, no external requests.
+ *
+ * In the hub:   <body><script src="/bar.js"></script> ...   (the page sets <html data-fli-hub>)
+ * In a tool:    <script src="https://<hub host>/bar.js"></script>   (Phase 2; the bar sits ABOVE the
+ *               tool's own navigation and never replaces it)
+ *
+ * The hub page feeds the bar through window.FLIBar.setUser(me) / setTools(tools) / setMenu(fn).
+ * In a tool page the bar fetches /api/me and /api/tools from the hub itself; if that fails (for example
+ * cross-origin before Phase 2 adds CORS), the switcher falls back to a link to the hub catalogue.
+ */
+(function () {
+  "use strict";
+  if (window.FLIBar) return;
+
+  var script = document.currentScript;
+  var hubOrigin = script && script.src ? new URL(script.src, location.href).origin : location.origin;
+  var inHub = function () {
+    return hubOrigin === location.origin && document.documentElement.hasAttribute("data-fli-hub");
+  };
+  var hubUrl = function (hash) { return (inHub() ? "" : hubOrigin) + "/" + (hash || ""); };
+
+  var CSS = [
+    ".fli-bar{position:sticky;top:0;z-index:1000;height:52px;background:#142C47;color:#FFFFFF;display:flex;align-items:center;gap:6px;padding:0 12px;box-sizing:border-box;",
+    "font-family:Inter,'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4}",
+    ".fli-bar *{box-sizing:border-box}",
+    ".fli-bar :focus-visible{outline:3px solid #5EC3E7;outline-offset:2px;border-radius:6px}",
+    ".fli-bar-btn{background:#142C47;border:0;color:#FFFFFF;width:40px;height:40px;border-radius:8px;display:inline-grid;place-items:center;flex:none;cursor:pointer;padding:0;font:inherit}",
+    ".fli-bar-btn:hover{background:#24405F}",
+    ".fli-bar-btn svg{width:22px;height:22px}",
+    ".fli-bar-btn[disabled]{color:#8DA0B5;cursor:not-allowed;background:#142C47}",
+    ".fli-bar-brand{display:flex;align-items:center;gap:12px;color:#FFFFFF;text-decoration:none;margin-left:4px;flex:none;border-radius:6px}",
+    ".fli-bar-wm{display:flex;flex-direction:column;line-height:1;font-weight:800;letter-spacing:.06em}",
+    ".fli-bar-wm b{color:#5EC3E7;font-size:15px;font-weight:800}",
+    ".fli-bar-wm i{color:#FFFFFF;font-size:9.5px;letter-spacing:.32em;margin-top:2px;padding-left:14px;font-style:normal}",
+    ".fli-bar-hub{font-weight:600;border-left:1px solid #5C7590;padding-left:12px;color:#FFFFFF}",
+    ".fli-bar-search{flex:1;display:flex;justify-content:center;min-width:0;padding:0 16px;margin:0}",
+    ".fli-bar-search div{width:100%;max-width:560px;position:relative}",
+    ".fli-bar-search input{width:100%;height:36px;border-radius:8px;border:1px solid #5C7590;background:#24405F;color:#FFFFFF;padding:0 70px 0 36px;font:inherit;font-size:14px}",
+    ".fli-bar-search input::placeholder{color:#C9D4E0}",
+    ".fli-bar-search input:focus{background:#FFFFFF;color:#142C47}",
+    ".fli-bar-search input:focus::placeholder{color:#5C5C5C}",
+    ".fli-bar-search svg{position:absolute;left:10px;top:9px;width:18px;height:18px;color:#C9D4E0;pointer-events:none}",
+    ".fli-bar-kbd{position:absolute;right:8px;top:7px;font-size:12px;border:1px solid #8DA0B5;border-radius:5px;padding:1px 6px;color:#E6ECF2;background:#24405F;pointer-events:none}",
+    ".fli-bar-search input:focus ~ .fli-bar-kbd{display:none}",
+    ".fli-bar-sp{display:none;flex:1}",
+    ".fli-bar-avatar{width:34px;height:34px;border-radius:50%;background:#5EC3E7;color:#142C47;font-weight:700;font-size:13px;border:0;display:grid;place-items:center;flex:none;margin-left:4px;cursor:pointer;font-family:inherit}",
+    ".fli-bar-pop{position:absolute;top:48px;background:#FFFFFF;color:#142C47;border-radius:12px;box-shadow:0 10px 30px rgba(20,44,71,.25);padding:12px;width:min(340px,calc(100vw - 24px));z-index:1001}",
+    ".fli-bar-pop[hidden]{display:none}",
+    ".fli-bar-pop h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5C5C5C;margin:4px 6px 8px;font-weight:600}",
+    ".fli-bar-apps{left:8px}",
+    ".fli-bar-apps ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}",
+    ".fli-bar-apps a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:10px;color:#142C47;text-decoration:none;font-size:12px;text-align:center}",
+    ".fli-bar-apps a:hover{background:#F2F5F8}",
+    ".fli-bar-apps .fli-bar-all{grid-column:1/-1;flex-direction:row;justify-content:center;font-weight:600;color:#006B6F;font-size:13px}",
+    ".fli-bar-apps p{margin:6px;font-size:13px;color:#5C5C5C}",
+    ".fli-bar-user{right:12px}",
+    ".fli-bar-user p{margin:4px 6px 10px;font-size:14px}",
+    ".fli-bar-user small{display:block;color:#5C5C5C;font-size:12px;margin-top:2px}",
+    ".fli-bar-user a{display:block;padding:8px 6px;border-top:1px solid #E2E6EA;color:#006B6F;font-weight:600;text-decoration:none;font-size:14px}",
+    ".fli-bar-mark{width:36px;height:36px;display:block}",
+    ".fli-bar-menu[hidden],.fli-bar-msearch{display:none}",
+    "@media (max-width:900px){.fli-bar-hub{display:none}}",
+    "@media (max-width:700px){.fli-bar-search{display:none}.fli-bar-msearch{display:inline-grid}.fli-bar-sp{display:block}}"
+  ].join("\n");
+
+  var ICON = {
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    waffle: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>'
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function lum(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    if (!m) return 0;
+    var n = parseInt(m[1], 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
+      v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  /* Tool mark: rounded square in the tool's colour, slanted letter with speed lines (same family as the
+     Rapid "R" tiles; not the Rapid artwork). Letter colour is whichever of white/navy contrasts more. */
+  function mark(tool, cls) {
+    var icon = tool.icon || {}, bg = /^#[0-9a-f]{6}$/i.test(icon.colour || "") ? icon.colour : "#5C5C5C";
+    var L = lum(bg), fg = (1.05 / (L + 0.05)) >= ((L + 0.05) / (lum("#142C47") + 0.05)) ? "#FFFFFF" : "#142C47";
+    var letter = esc(String(icon.letter || tool.name || "?").charAt(0).toUpperCase());
+    return '<svg class="' + (cls || "") + '" viewBox="0 0 44 44" aria-hidden="true" focusable="false">' +
+      '<rect width="44" height="44" rx="10" fill="' + bg + '"/>' +
+      (bg.toUpperCase() === "#142C47" ? '<rect x="1" y="1" width="42" height="42" rx="9" fill="none" stroke="#5EC3E7" stroke-width="2"/>' : "") +
+      '<g fill="' + fg + '" opacity=".55"><rect x="7" y="13" width="9" height="2.6" rx="1.3"/><rect x="5" y="19" width="9" height="2.6" rx="1.3"/><rect x="3" y="25" width="9" height="2.6" rx="1.3"/></g>' +
+      '<text x="25" y="32" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="25" font-weight="900" font-style="italic" fill="' + fg + '">' + letter + "</text></svg>";
+  }
+  function initials(name) {
+    var p = String(name || "").trim().split(/\s+/).filter(Boolean);
+    return ((p[0] || "?").charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase();
+  }
+
+  var bar, els = {};
+  function build() {
+    var st = document.createElement("style");
+    st.setAttribute("data-fli-bar-style", "");
+    st.textContent = CSS;
+    document.head.appendChild(st);
+
+    bar = document.createElement("nav");
+    bar.className = "fli-bar";
+    bar.setAttribute("data-fli-bar", "");
+    bar.setAttribute("aria-label", "FLI platform");
+    bar.innerHTML =
+      '<button type="button" class="fli-bar-btn fli-bar-menu" aria-label="Open navigation" aria-expanded="false" hidden>' + ICON.menu + "</button>" +
+      '<button type="button" class="fli-bar-btn fli-bar-appsbtn" aria-label="App switcher" aria-expanded="false" aria-controls="fli-bar-apps">' + ICON.waffle + "</button>" +
+      '<a class="fli-bar-brand" href="' + hubUrl("#home") + '" aria-label="Frontline Integrity Hub, home">' +
+        '<span class="fli-bar-wm" aria-hidden="true"><b>FRONTLINE</b><i>INTEGRITY</i></span><span class="fli-bar-hub" aria-hidden="true">Hub</span></a>' +
+      '<form class="fli-bar-search" role="search"><div>' + ICON.search +
+        '<label for="fli-bar-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Search the Hub</label>' +
+        '<input id="fli-bar-q" type="search" autocomplete="off" maxlength="200" placeholder="Search tools… or ask a question">' +
+        '<span class="fli-bar-kbd" aria-hidden="true">Ctrl K</span></div></form>' +
+      '<span class="fli-bar-sp"></span>' +
+      '<button type="button" class="fli-bar-btn fli-bar-msearch" aria-label="Search">' + ICON.search + "</button>" +
+      '<button type="button" class="fli-bar-btn fli-bar-bell" disabled aria-label="Notifications (arrive in Phase 2)" title="Notifications arrive in Phase 2">' + ICON.bell + "</button>" +
+      '<button type="button" class="fli-bar-avatar" aria-label="Account" aria-expanded="false" aria-controls="fli-bar-user">?</button>' +
+      '<div class="fli-bar-pop fli-bar-apps" id="fli-bar-apps" hidden><h2>Your tools</h2><ul></ul></div>' +
+      '<div class="fli-bar-pop fli-bar-user" id="fli-bar-user" hidden><p class="fli-bar-who">Signed in</p>' +
+        '<a href="' + hubUrl("#tools") + '">All tools</a><a href="' + (inHub() ? "" : hubOrigin) + '/.auth/logout">Sign out</a></div>';
+    document.body.insertBefore(bar, document.body.firstChild);
+
+    els.menu = bar.querySelector(".fli-bar-menu");
+    els.apps = bar.querySelector(".fli-bar-appsbtn");
+    els.appsPop = bar.querySelector(".fli-bar-apps");
+    els.user = bar.querySelector(".fli-bar-avatar");
+    els.userPop = bar.querySelector(".fli-bar-user");
+    els.q = bar.querySelector("#fli-bar-q");
+
+    els.apps.addEventListener("click", function () { toggle(els.appsPop, els.apps); });
+    els.user.addEventListener("click", function () { toggle(els.userPop, els.user); });
+    bar.querySelector(".fli-bar-search").addEventListener("submit", function (e) {
+      e.preventDefault();
+      openSearch(els.q.value.trim());
+      els.q.blur();
+    });
+    bar.querySelector(".fli-bar-msearch").addEventListener("click", function () { openSearch(""); });
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest || e.target.closest(".fli-bar-pop,.fli-bar-appsbtn,.fli-bar-avatar")) return;
+      closeAll();
+    });
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === "k") {
+        e.preventDefault();
+        closeAll();
+        openSearch(null);
+      } else if (e.key === "Escape") {
+        closeAll();
+      }
+    });
+    renderApps(null);
+  }
+
+  function toggle(pop, btn) {
+    var open = pop.hidden;
+    closeAll();
+    pop.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    if (open) { var f = pop.querySelector("a"); if (f) f.focus(); }
+  }
+  function closeAll() {
+    [[els.appsPop, els.apps], [els.userPop, els.user]].forEach(function (p) {
+      if (!p[0].hidden) { p[0].hidden = true; p[1].setAttribute("aria-expanded", "false"); }
+    });
+  }
+  /* q === null: Ctrl+K. In the hub, the page shows its search view. In a tool, focus the bar's box if it is
+     visible, otherwise go to the hub's search view. */
+  function openSearch(q) {
+    if (inHub()) {
+      window.dispatchEvent(new CustomEvent("fli-bar:search", { detail: { q: q || "" } }));
+      return;
+    }
+    if (q === null && els.q.offsetParent) { els.q.focus(); return; }
+    location.href = hubUrl("#search" + (q ? "/" + encodeURIComponent(q) : ""));
+  }
+
+  function launchHref(t) { return t && t.launch && t.launch.url ? t.launch.url : hubUrl("#tools"); }
+  function renderApps(tools) {
+    var ul = els.appsPop.querySelector("ul"), h = "";
+    if (tools) {
+      var mine = tools.filter(function (t) { return t.available; });
+      mine.forEach(function (t) {
+        var desk = t.launch && t.launch.type === "desktop";
+        h += '<li><a href="' + esc(launchHref(t)) + '"' + (desk ? "" : ' target="_blank" rel="noopener"') + ">" +
+          mark(t, "fli-bar-mark") + esc(t.name) + "</a></li>";
+      });
+      if (!mine.length) h += '<li style="grid-column:1/-1"><p>No tools assigned to you yet.</p></li>';
+    }
+    h += '<li style="grid-column:1/-1"><a class="fli-bar-all" href="' + hubUrl("#tools") + '">All tools</a></li>';
+    ul.innerHTML = h;
+  }
+
+  var api = {
+    version: "1",
+    setUser: function (me) {
+      if (!me) return;
+      els.user.textContent = initials(me.name);
+      els.user.setAttribute("aria-label", "Account: " + (me.name || "signed in"));
+      els.userPop.querySelector(".fli-bar-who").innerHTML = "<strong>" + esc(me.name) + "</strong><small>" +
+        esc((me.roles || []).length + " hub role" + ((me.roles || []).length === 1 ? "" : "s")) + "</small>";
+    },
+    setTools: function (tools) { renderApps(tools || []); },
+    setMenu: function (fn, controls) {
+      els.menu.hidden = !fn;
+      if (controls) els.menu.setAttribute("aria-controls", controls);
+      els.menu.onclick = fn ? function () { fn(els.menu); } : null;
+    },
+    setMenuExpanded: function (open) { els.menu.setAttribute("aria-expanded", String(!!open)); },
+    focusMenu: function () { els.menu.focus(); },
+    mark: mark
+  };
+
+  function start() {
+    build();
+    window.FLIBar = api;
+    window.dispatchEvent(new CustomEvent("fli-bar:ready"));
+    if (!inHub()) {
+      var get = function (p) {
+        return fetch(hubOrigin + p, { credentials: "include" }).then(function (r) {
+          if (!r.ok) throw new Error(p + " " + r.status);
+          return r.json();
+        });
+      };
+      get("/api/me").then(api.setUser).catch(function () {});
+      get("/api/tools").then(function (d) { api.setTools(d.tools); }).catch(function () {});
+    }
+  }
+  window.FLIBar = null;
+  if (document.body) start();
+  else document.addEventListener("DOMContentLoaded", start);
+})();
