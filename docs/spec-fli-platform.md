@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft 3, 2026-11-30. Plan-reviewer verdict on draft 1: APPROVED WITH CHANGES (7), all applied (see §13). Lewis answered D3, D5, D7 and D8 on 2026-11-30 (§10). D1 (the name) is still open. |
+| Status | Draft 4, 2026-12-01: AC4 amended per P1. Draft 3, 2026-11-30. Plan-reviewer verdict on draft 1: APPROVED WITH CHANGES (7), all applied (see §13). Lewis answered D3, D5, D7 and D8 on 2026-11-30 (§10). D1 (the name) is still open. |
 | Working name | **FLI Hub** (to be decided, see D1) |
 | Evidence | [research-platform-consolidation.md](research-platform-consolidation.md) (sources S1 to S24) and the project survey in §3 |
 | Mockup | [mockup/index.html](mockup/index.html) (static, sample data only) |
@@ -315,8 +315,10 @@ The plan turns each of these into a CHECK/EXPECT pair.
 3. **AC3.** Adding a valid entry to `tools.json` makes the new tile appear with no other code change. An
    invalid entry fails the schema check, which runs as a local test (`npm test`) and in the hub repo's CI. The
    repo host and CI are set in the plan, and pushing needs Lewis's approval.
-4. **AC4.** Rapid RAG's tile shows Asleep when the VM is deallocated or outside the `hosting.yaml` window,
-   Live when it is running, and Down when the power-state call fails. This is tested against recorded Azure
+4. **AC4** (amended in draft 4, per Lewis's P1 answer on 2026-12-01).
+   - Rapid RAG's tile shows **Live** whenever the VM is running, including the idle period after the window.
+   - It shows **Asleep** when the VM is deallocated, stopped, starting, stopping or deallocating.
+   - It shows **Down** when the power-state call fails or returns an unknown state. This is tested against recorded Azure
    Resource Manager responses, then checked once by hand against the live VM. Tools with `source: none`
    show their registry status with the label "not monitored".
 5. **AC5.** Ask box: submitting text opens Rapid RAG at `?q=<text>`. The box warns that this asks the question

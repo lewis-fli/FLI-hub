@@ -1,6 +1,6 @@
 # Plan: FLI Hub MVP (Phase 0 and Phase 1)
 
-Spec of record: [spec-fli-platform.md](spec-fli-platform.md), draft 3, 2026-11-30.
+Spec of record: [spec-fli-platform.md](spec-fli-platform.md), draft 4, 2026-12-01.
 
 This is revision 3, 2026-12-01. Revision 2 was written overnight on 2026-11-30, and revision 3 applies the
 round-2 review.
@@ -27,11 +27,11 @@ around. Steps that cannot be automated are marked **MANUAL**, with an owner.
 | D9 (spec) | Where do the CGA and Rotate downloads live? | **Answered by Lewis, 2026-12-01:** "its a staff only download but the goal is that it gets hosted as well when this platform is ready to go". **MVP:** a SharePoint library that only FLI staff can open, with the registry linking to it. **Later:** the hub hosts the downloads itself, behind its own sign-in (follow-up F5). |
 | D1 (spec) | Product name | Still open. `HUB_HOST` is a parameter until it's chosen; the build can start without a name. A name is needed before change-list item 8 (DNS). |
 | D10 | Rapid Link / Report / Info (on AWS): who owns them, their URLs, and how people sign in today | Lewis names the owner, and the owner supplies the URLs and sign-in method. Until then the registry uses `https://example.invalid/…` placeholders and the build goes ahead. Real values are needed before go-live (step 9). Moving their sign-in to Entra is an AWS-side change and out of scope (F3). |
-| P1 | AC4: what should Rapid RAG's tile show while the VM is running *outside* its window (the 60-minute idle tail)? | **Live**, because the VM really does answer then (`hosting.yaml:14-17`). This means amending spec AC4 to "Asleep when the VM is deallocated, starting, stopping or deallocating". |
-| P2 | Where does AC3's CI run? | A private GitHub repo with an Actions workflow, written but **not pushed** until Lewis approves. This matches `rapid-rag-github`. |
+| P1 | AC4: what should Rapid RAG's tile show while the VM is running outside its window? | **Lewis, 2026-12-01: "Live"**. Spec AC4 is amended (spec draft 4). |
+| P2 | Where does AC3's CI run? | **Lewis, 2026-12-01: a private GitHub repo.** The Actions workflow is written locally. No repo is created and nothing is pushed until Lewis approves a push. |
 | P3 | First-commit guard | Lewis chose "No client names to list" (2026-12-01). A denylist that has to hold at least one name can't be satisfied, so **proposed change PC1 (below) replaces it with a guard that needs no names. Awaiting Lewis's approval of PC1.** |
 | P4 | Approve this plan: `git init` here (branch `main` holds the docs; work happens on `hub-mvp-draft`), then steps 0 to 8 | |
-| P5 | Where does the Rotate Coordinates version come from for AC6? Its `dist/` has no version in any name, and the repo has no tags. | A **manual** step-9 check, with the values recorded in `docs/evidence/`. The automated release check covers CGA only. The other option would change the tool's repo, which is stop condition 4. |
+| P5 | Where does the Rotate Coordinates version come from for AC6? | **Lewis, 2026-12-01: "auto check"**, and he rejected the manual check. See **PC2** below. It needs no change to Rotate's repo. |
 
 If P1 is accepted, spec AC4 is amended (spec draft 4) before the build starts. This is a reviewer ruling.
 
@@ -180,6 +180,49 @@ on any of these:
 **Note for Lewis.** "No client names to list" fits the hub repo, which will hold no client data. The project
 survey did find client data in other folders: `ML modelling/data/raw` and Rapid CGA's `CLIENT-DATA` folder.
 PC1's path and file-type rules are what stop those from ever being copied in here.
+
+## Proposed change PC2: an automated Rotate Coordinates release check (P5, for Lewis to approve)
+
+**What we have** (checked 2026-12-01):
+- `app-amin/dist/RotateCoordinates.zip` and `RotateCoordinates/RotateCoordinates.exe` were built
+  2026-08-18 09:20.
+- The exe's Windows version resource is empty (`FileVersion` and `ProductVersion` are both blank).
+- There are no git tags and no version in any name.
+- So the tool carries no version of its own to read.
+
+**Recommended: a hash-pinned release record in the hub repo.** This needs no change to Rotate's repo.
+1. `registry/releases.json` holds one record per desktop release, with these fields:
+   - `id`
+   - `version`, which is a hub-assigned label
+   - `published` (YYYY-MM-DD)
+   - `artifact`, the file name
+   - `sha256` of the artifact
+   - `size`
+
+   Rotate's label is date-based, `2026.08.18`, because the tool has no version.
+2. `scripts/release-check.mjs --rotate <dist dir>` hashes `RotateCoordinates.zip` and compares it with the
+   record that matches the registry's `version`:
+   - **Same hash:** prints `rotate: registry 2026.08.18 = artifact sha256 ok`.
+   - **Different hash:** a new build exists that has not been released. It **fails** with
+     `rotate: artifact changed since 2026.08.18; add a release record`.
+   - **Missing artifact:** fails.
+3. The same check is added for CGA, as a second guard alongside the folder-name rule. This catches a
+   rebuilt `v3.0.1` folder.
+4. Releasing a new Rotate build means adding a record (new label, date and hash). That is one line in the hub
+   repo, and Rotate's repo is never touched.
+
+**Alternatives considered**
+- **The exe's version resource.** Empty today. Filling it would change Rotate's build, which is stop
+  condition 4.
+- **The file's build timestamp alone.** It changes on a copy or unzip, so it is not reliable. It is recorded
+  for information only.
+- **The manual check.** Rejected by Lewis.
+
+**CHECK** `node scripts/release-check.mjs --cga C:\Users\LewisCox\dev\cga\releases --rotate C:\Users\LewisCox\dev\app-amin\dist`.
+EXPECT `(?m)^cga: registry v3\.0\.1 = latest v3\.0\.1; rotate: registry 2026\.08\.18 = artifact sha256 ok$`.
+The check also needs a negative fixture: a modified copy of the zip in a temporary directory must fail.
+
+The step-9 manual P5 item is withdrawn if PC2 is approved.
 
 ## Steps
 
