@@ -156,10 +156,14 @@ def principal_checks(principal):
             health = page.request.get(srv.base + "/api/health").json()["health"]
             me = page.request.get(srv.base + "/api/me").json()
 
-            if is_admin:
-                tokens += admin_tokens(run, page, srv, registry, by_id)
-            else:
-                tokens += user_tokens(run, page, ctx, srv, registry, by_id, expect_avail, health, me)
+            # tokens is filled in place, so a crash mid-run still logs what was decided before it
+            try:
+                if is_admin:
+                    admin_tokens(run, page, srv, registry, by_id, tokens)
+                else:
+                    user_tokens(run, page, ctx, srv, registry, by_id, expect_avail, health, me, tokens)
+            finally:
+                log("tokens so far: " + "; ".join(tokens))
             ctx.close()
             browser.close()
     finally:
@@ -172,8 +176,7 @@ def principal_checks(principal):
     return "; ".join(tokens) + f"; {run.failures} failures"
 
 
-def user_tokens(run, page, ctx, srv, registry, by_id, expect_avail, health, me):
-    t = []
+def user_tokens(run, page, ctx, srv, registry, by_id, expect_avail, health, me, t):
     # 1. available tiles on home == tools whose role the principal holds
     shown = set(page.eval_on_selector_all("#toolGroups .tile", "els => els.map(e => e.dataset.tool)"))
     tok = ",".join(sorted(expect_avail)) + " available" if expect_avail else "none available"
@@ -245,7 +248,7 @@ def user_tokens(run, page, ctx, srv, registry, by_id, expect_avail, health, me):
     # 6. Ctrl+K opens search (view shown, box focused) and registry search finds a tool
     page.goto(srv.base + "/#home")
     page.wait_for_selector("html[data-loaded='tools']")
-    page.locator("h1").click()
+    page.locator("#h-home").click()  # every view has its own h1; target the visible home one
     page.keyboard.press("Control+K")
     probs = []
     try:
@@ -336,8 +339,7 @@ def bar_problems(page, me, expect_avail):
     return probs
 
 
-def admin_tokens(run, page, srv, registry, by_id):
-    t = []
+def admin_tokens(run, page, srv, registry, by_id, t):
     ok = page.is_visible("#adminNav") and page.locator(".nav a[href='#admin']").count() == 1
     page.goto(srv.base + "/#admin")
     try:
