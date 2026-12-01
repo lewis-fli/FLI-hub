@@ -1,0 +1,127 @@
+# FLI Hub infrastructure
+
+`main.bicep` describes the hub's Azure hosting (plan step 7). **It has not been built or deployed.**
+
+> **Lewis-gated. Do not run any command below until Lewis has approved, in his own words:**
+> 1. installing the Azure CLI (a new dependency; it is not installed on the build machine);
+> 2. the spend (one Linux B1 plan in UK South, about £9.86/month, or £0 extra on an existing shared plan);
+> 3. the change list, [`docs/change-list-entra-dns.md`](../docs/change-list-entra-dns.md), which the tenant
+>    admin carries out (D8).
+>
+> The build sessions never run `az`. This page is the hand-over for plan step 9.
+
+## What the template creates
+
+| Resource | Notes |
+|---|---|
+| App Service plan, Linux **B1**, 1 instance | Only when `existingPlanId` is empty. Pass the shared plan's resource ID to reuse it (D7). |
+| User-assigned managed identity `id-fli-hub` | The **only** identity. Used for the Easy Auth federated credential and for reading the Rapid RAG VM's power state. |
+| Web app, Node 22 (`NODE\|22-lts`), HTTPS only, startup `node src/server.mjs` | App settings: `OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID` and `AZURE_CLIENT_ID` (both the identity's client ID), `RAG_VM_RESOURCE_ID`, `NODE_ENV`, `SCM_DO_BUILD_DURING_DEPLOYMENT=false`. Basic-auth publishing is off. |
+| Easy Auth v2 | Entra, single tenant, sign-in required, unauthenticated requests redirected to login. Client assertion comes from the managed identity's federated credential. |
+| Custom domain + free managed certificate | Only when `hubHost` is non-empty. |
+
+It does **not** create the app registration, the federated credential, app roles, groups, the Reader role
+assignment or DNS records. Those are tenant changes in the change list.
+
+No credential is stored anywhere: no secure parameter, no `*_SECRET` app setting, no Key Vault reference.
+`node scripts/verify.mjs bicep-secrets` checks this.
+
+## Parameters
+
+Copy `params.example.json` to a file **outside the repo** (it will hold real IDs) and fill in:
+
+| Parameter | Value |
+|---|---|
+| `appName` | Globally unique web app name. |
+| `location` | `uksouth` (D7). |
+| `existingPlanId` | Empty, or the resource ID of the shared B1 plan. |
+| `identityName` | `id-fli-hub`. |
+| `tenantId` | The FLI tenant ID. |
+| `entraClientId` | Application (client) ID of the `FLI Hub` app registration (change list item 2). |
+| `ragVmResourceId` | Resource ID of the Rapid RAG VM. |
+| `hubHost` | Empty on the first deploy. The chosen host name (D1) on the second deploy, once DNS exists. |
+
+## Deploy order (plan step 9, Lewis-gated)
+
+The custom domain needs the app's domain verification ID for the `asuid` TXT record, and that ID exists only
+once the app exists. So the template is deployed twice.
+
+1. **Tenant admin:** change list item 2 (app registration). Note its client ID for `entraClientId`.
+2. **Lewis:** check the template and preview the changes (the MANUAL step in plan step 7):
+
+   ```
+   az bicep build --file infra/main.bicep
+   ```
+
+   ```
+   az deployment group what-if --resource-group <resource-group> --template-file infra/main.bicep --parameters @<path-to-your-params.json>
+   ```
+
+   Confirm the runtime string before the first deploy (`NODE|22-lts` is from memory, see below):
+
+   ```
+   az webapp list-runtimes --os linux
+   ```
+
+3. **Lewis:** first deploy, with `hubHost` empty:
+
+   ```
+   az deployment group create --resource-group <resource-group> --name fli-hub --template-file infra/main.bicep --parameters @<path-to-your-params.json>
+   ```
+
+4. Read the outputs. The tenant admin needs `identityPrincipalId` (FIC subject, Reader assignee),
+   `identityClientId` (to confirm the app setting), `redirectUriDefault`, `defaultHostName` and
+   `customDomainVerificationId`:
+
+   ```
+   az deployment group show --resource-group <resource-group> --name fli-hub --query properties.outputs
+   ```
+
+5. **Tenant admin:** change list items 3 to 9. Sign-in fails until item 3 (the federated credential) exists.
+6. **Lewis:** second deploy with `hubHost` set. **The DNS CNAME `<HUB_HOST>` → `<appName>.azurewebsites.net`
+   and the TXT record `asuid.<subdomain>` must already resolve**, or the host-name binding fails. The CNAME
+   must point *directly* at `azurewebsites.net` (no intermediate CNAME), or the free certificate is not
+   issued.
+
+   ```
+   az deployment group create --resource-group <resource-group> --name fli-hub --template-file infra/main.bicep --parameters @<path-to-your-params.json> hubHost=<HUB_HOST>
+   ```
+
+7. Deploy the code as a zip of the repo's `src/`, `public/`, `registry/`, `content/` and `package.json`
+   (not verified this session, from memory; check the `az webapp deploy` reference first):
+
+   ```
+   az webapp deploy --resource-group <resource-group> --name <app-name> --src-path <path-to-hub.zip> --type zip
+   ```
+
+8. Run the step-9 manual checks (AC1, AC2, AC4, AC8) and record them in `docs/evidence/`.
+
+## Undo
+
+- Remove the custom domain: redeploy with `hubHost` empty does **not** delete the binding (deployments are
+  incremental). Delete it in the portal (app > Custom domains) or with `az webapp config hostname delete`
+  (not verified this session).
+- Remove everything the template created: delete the web app, the identity `id-fli-hub`, the managed
+  certificate and, if this template created it, the plan. Deleting the identity breaks sign-in until the
+  change list's federated credential is pointed at a new identity.
+
+## Sources checked (2026-12-01)
+
+- [Configure Microsoft Entra authentication](https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-provider-aad),
+  section "Use a managed identity instead of a secret" (updated 2026-11-25).
+- [authsettingsV2 template reference](https://learn.microsoft.com/en-us/azure/templates/microsoft.web/sites/config-authsettingsv2).
+- [hostNameBindings template reference](https://learn.microsoft.com/en-us/azure/templates/microsoft.web/sites/hostnamebindings)
+  and [certificates template reference](https://learn.microsoft.com/en-us/azure/templates/microsoft.web/certificates).
+- [Set up an existing custom domain](https://learn.microsoft.com/en-us/azure/app-service/app-service-web-tutorial-custom-domain)
+  (CNAME + `asuid.<subdomain>` TXT, updated 2026-11-25).
+- [Install a TLS/SSL certificate](https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate)
+  (free managed certificate prerequisites, updated 2026-11-25).
+- [Configure Node.js apps](https://learn.microsoft.com/en-us/azure/app-service/configure-language-nodejs)
+  (`PORT`, startup command, updated 2026-11-25).
+- [az deployment group](https://learn.microsoft.com/en-us/cli/azure/deployment/group?view=azure-cli-latest)
+  (`create`, `what-if`, `show`, `--parameters @file` and `KEY=VALUE`).
+
+**Not verified (from memory):** the `NODE|22-lts` runtime string; the inline nested deployment that re-binds
+the host name with SNI; `az bicep build`, `az webapp list-runtimes`, `az webapp deploy` and
+`az webapp config hostname delete` flags; the `customDomainVerificationId` site property used in the output.
+`az bicep build` and `what-if` (step 2 above) are the check for the template items.

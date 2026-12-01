@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "appName": { "value": "<app-name>" },
+    "location": { "value": "uksouth" },
+    "existingPlanId": { "value": "" },
+    "identityName": { "value": "id-fli-hub" },
+    "tenantId": { "value": "<tenant-id>" },
+    "entraClientId": { "value": "<fli-hub-app-registration-client-id>" },
+    "ragVmResourceId": { "value": "/subscriptions/<subscription-id>/resourceGroups/<rag-resource-group>/providers/Microsoft.Compute/virtualMachines/<rag-vm-name>" },
+    "hubHost": { "value": "" }
+  }
+}

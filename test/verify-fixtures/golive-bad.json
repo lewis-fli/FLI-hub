@@ -1,0 +1,15 @@
+{
+  "_fixture": "NEGATIVE FIXTURE for node scripts/verify.mjs golive <this file>. Must FAIL with 3 placeholders: two placeholder URLs and one to-be-confirmed owner contact.",
+  "tools": [
+    {
+      "id": "rapid-link",
+      "launch": { "type": "web", "url": "https://example.invalid/rapid-link" },
+      "ownerContact": "owner-tbc@example.invalid"
+    },
+    {
+      "id": "rapid-report",
+      "launch": { "type": "web", "url": "https://report.example.invalid/" },
+      "ownerContact": "team@example.com"
+    }
+  ]
+}
