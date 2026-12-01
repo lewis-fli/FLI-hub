@@ -24,7 +24,7 @@ deploy). Builder C had already flagged this path as unverified (ruling C1).
 
 I left both unchanged. They need the second deploy, after D1 and DNS, to prove either way.
 
-## Blocked: the `what-if` needs Lewis's sign-in
+## Was blocked (resolved 20:25): the `what-if` needed Lewis's sign-in
 
 `az account show` gives "Please run 'az login' to setup account". Signing in needs Lewis's Entra account and
 MFA, through Windows' sign-in broker (WAM, the default since CLI 2.61;
@@ -39,6 +39,33 @@ MFA, through Windows' sign-in broker (WAM, the default since CLI 2.61;
 - After it: `az webapp list-runtimes --os linux`, to confirm the `NODE|22-lts` string.
 - Where the hub finally lives (its own new group or a shared one) is part of the deploy approval, and that
   approval stays with Lewis.
+
+## What-if results (2026-12-01, about 20:30, after Lewis signed in)
+
+**Sign-in.** `az account show` gives subscription **FLI-Staging** (Enabled), the only one listed. The plan and
+spec name no subscription, so nothing conflicts. Resource groups: `Internal_Onboarding_Tool_Resource_Group`
+(uksouth, PipeLearn's) and `rg-rapidrag-prod-uks`. The dry run targeted the PipeLearn group so it stayed clear
+of Rapid RAG's production group. Parameters: placeholders, kept outside the repo.
+
+| # | Command | Result |
+|---|---|---|
+| W1 | `az deployment group what-if -g Internal_Onboarding_Tool_Resource_Group --template-file infra/main.bicep` (plan created by the template, as designed) | **Failed preflight:** `SubscriptionIsOverQuotaForSku`, "Current Limit (B1 App Service instances): 0 … Amount required … 1". **FLI-Staging cannot create a B1 plan until its quota is raised.** Azure's suggested fix: request quota at https://aka.ms/azure-quota (Provider: App Service), or use another region or SKU. |
+| W2 | The same, with `existingPlanId` set to a plan ID that doesn't exist, to skip the plan and check the rest | **Succeeded.** It would **Create** 6 resources: `userAssignedIdentities/id-fli-hub`, `sites/fli-hub-whatif`, `basicPublishingCredentialsPolicies/ftp` and `/scm`, `config/authsettingsV2`, `config/slotConfigNames`. The group's 8 existing PipeLearn resources show as **Ignore**. Nothing would be modified or deleted. |
+| R1 | `az webapp list-runtimes --os linux` | 40 runtimes. Node: `NODE:26` (Active, EOL 2029-04-30), `NODE:24-lts` (Active, EOL 2028-04-30), `NODE:22-lts` (**support "Near"**, EOL 2027-04-30). |
+| — | `az webapp list`, `az appservice plan list` | Both empty: FLI-Staging has no App Service apps or plans. |
+
+**Runtime string.** The CLI lists runtimes with a colon (`NODE:22-lts`), and Learn's Node page (updated
+2026-11-25) shows only the CLI form `--runtime "NODE:26"`. The template sets the ARM property `linuxFxVersion`
+to `NODE|22-lts`. The pipe form is that property's usual format, but this is **from memory and not verified**.
+The subscription has no live app to compare against, and W2 passing doesn't prove the value (preflight may not
+check it). Node 22 reaches end of support on 2027-04-30, and the build machine runs Node 24. Whether to move
+to `NODE|24-lts` is a plan change, so it goes back to Lewis.
+
+## Stop
+
+The plan assumes a new B1 plan in UK South (D7). W1 shows FLI-Staging's B1 quota is 0, so that result missed
+the plan's expectation. Raising the quota is a live setting, and choosing another region, SKU or subscription
+changes D7, so the decision goes back to Lewis. Nothing was created and nothing was spent.
 
 ## Rulings I made
 
