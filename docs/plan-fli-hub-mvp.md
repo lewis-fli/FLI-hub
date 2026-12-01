@@ -106,7 +106,7 @@ Any one of these stops the build and goes back to Lewis:
 5. The secretless Easy Auth route fails in the tenant (step 9).
 6. A client name is found in the hub repo.
 
-## Proposed change PC1: a first-commit guard that needs no names (for Lewis to approve)
+## Change PC1: a first-commit guard that needs no names. Approved by Lewis, 2026-12-01; built in step 0 (commit 77b7ec0)
 
 **Why.** Lewis has no client names to list (P3). The revision 3 scanner fails closed on an empty list, so
 step 0 could never pass. Dropping the guard would remove the protection the reviewer asked for in round 1
@@ -181,7 +181,7 @@ on any of these:
 survey did find client data in other folders: `ML modelling/data/raw` and Rapid CGA's `CLIENT-DATA` folder.
 PC1's path and file-type rules are what stop those from ever being copied in here.
 
-## Proposed change PC2: an automated Rotate Coordinates release check (P5, for Lewis to approve)
+## Change PC2: an automated Rotate Coordinates release check (P5). Approved by Lewis, 2026-12-01 ("Approve PC2 (Recommended)")
 
 **What we have** (checked 2026-12-01):
 - `app-amin/dist/RotateCoordinates.zip` and `RotateCoordinates/RotateCoordinates.exe` were built
@@ -222,7 +222,14 @@ PC1's path and file-type rules are what stop those from ever being copied in her
 EXPECT `(?m)^cga: registry v3\.0\.1 = latest v3\.0\.1; rotate: registry 2026\.08\.18 = artifact sha256 ok$`.
 The check also needs a negative fixture: a modified copy of the zip in a temporary directory must fail.
 
-The step-9 manual P5 item is withdrawn if PC2 is approved.
+PC2 is approved, so the step-9 manual P5 item is withdrawn.
+
+**Built 2026-12-01 (commit 92b1a72).**
+- The release records are in `registry/releases.json`.
+- CGA's `published` date is corrected to **2026-09-30**, the exe's build date and its release-notes date. It had
+  been 2026-11-30, copied from the mockup's sample data.
+- The CHECK printed exactly the expected line.
+- A one-byte-modified copy of the zip fails with `rotate: artifact changed since 2026.08.18; add a release record`.
 
 ## Steps
 
@@ -353,8 +360,7 @@ The step-9 manual P5 item is withdrawn if PC2 is approved.
   `(?m)^pipelearn available; 9 greyed with mailto request-access; admin hidden; bar ok; bar.js served; ctrl-k opens search; announcements shown; ask maxlength 1000; ask warning shown; ask href ok; not-monitored label ok; 0 failures$`.
 - CHECK `python -I scripts/ui_check.py --principal Hub.Admin,Hub.RapidCGA.User,Hub.RotateCoordinates.User`.
   EXPECT `(?m)^admin visible; health and schema shown; cga v3\.0\.1 link ok; rotate link ok; 0 failures$`.
-- CHECK `node scripts/release-check.mjs --cga C:\Users\LewisCox\dev\cga\releases`. EXPECT
-  `(?m)^cga: registry v3\.0\.1 = latest v3\.0\.1$`.
+- CHECK: the release check now uses PC2's two-tool CHECK and EXPECT (see PC2).
 
 ### 5. Responsive, accessibility, client names (AC7, AC9)
 - `ui_check.py --a11y` visits all four views at widths 390 and 1280. It checks:
@@ -405,8 +411,7 @@ The step-9 manual P5 item is withdrawn if PC2 is approved.
 ### 9. Deploy and manual checks (Lewis-gated, in this order)
 1. **D10 values are in.** CHECK `node scripts/verify.mjs golive`. EXPECT `(?m)^golive: 0 placeholders$`.
    It fails while any `example.invalid` URL or `owner-tbc` contact remains.
-2. **MANUAL (Lewis), P5:** record Rotate Coordinates' version and published date in `docs/evidence/`, and
-   confirm the registry matches.
+2. *(Withdrawn: PC2 automates the Rotate check.)*
 3. Lewis approves the spend (about £9.86/month), the Azure CLI install, and the change list.
 4. The tenant admin carries out the change list.
 5. The resources are deployed.
