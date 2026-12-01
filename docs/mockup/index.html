@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLI Hub (mockup)</title>
+<style>
+:root{
+  --navy:#142C47; --blue:#5EC3E7; --orange:#EF7A35; --teal:#00B0BE; --dteal:#007C80;
+  --green:#3AAA35; --yellow:#FAD108; --red:#E6332A; --purple:#775AA2; --grey:#5C5C5C; --lgrey:#E8E8E8;
+  --bg:#F6F8FA; --card:#FFFFFF; --ink:#142C47; --muted:#5C5C5C; --line:#E2E6EA;
+  --red-text:#B3261E; --green-text:#23701F; --orange-text:#A84C12;
+  --radius:12px; --shadow:0 1px 2px rgba(20,44,71,.06),0 2px 8px rgba(20,44,71,.05);
+  --bar:52px; --nav:232px;
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;overflow-x:hidden}
+a{color:var(--dteal)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--dteal);outline-offset:2px;border-radius:6px}
+.bar :focus-visible{outline-color:var(--blue)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:#fff;padding:8px 12px;z-index:100;border-radius:6px}
+.skip:focus{top:8px}
+
+/* ---------- platform bar ---------- */
+.bar{position:sticky;top:0;z-index:50;height:var(--bar);background:var(--navy);color:#fff;display:flex;align-items:center;gap:6px;padding:0 12px}
+.iconbtn{background:none;border:0;color:#fff;width:40px;height:40px;border-radius:8px;display:inline-grid;place-items:center;position:relative;flex:none}
+.iconbtn:hover{background:rgba(255,255,255,.1)}
+.iconbtn svg{width:22px;height:22px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;margin-left:4px;flex:none}
+.wordmark{display:flex;flex-direction:column;line-height:1;font-weight:800;letter-spacing:.06em}
+.wordmark .f{color:var(--blue);font-size:15px}
+.wordmark .i{color:#fff;font-size:9.5px;letter-spacing:.32em;margin-top:2px;padding-left:14px}
+.hubname{font-weight:600;font-size:15px;border-left:1px solid rgba(255,255,255,.3);padding-left:12px}
+.search{flex:1;display:flex;justify-content:center;min-width:0;padding:0 16px}
+.search form{width:100%;max-width:560px;position:relative}
+.search input{width:100%;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;padding:0 70px 0 36px}
+.search input::placeholder{color:#D3DCE6}
+.search input:focus{background:#fff;color:var(--ink)}
+.search input:focus::placeholder{color:var(--muted)}
+.search .mag{position:absolute;left:10px;top:9px;width:18px;height:18px;color:#D3DCE6;pointer-events:none}
+.kbd{position:absolute;right:8px;top:7px;font-size:12px;border:1px solid rgba(255,255,255,.35);border-radius:5px;padding:1px 6px;color:#E6ECF2;pointer-events:none}
+.search input:focus ~ .kbd{color:var(--muted);border-color:var(--line)}
+.badge{position:absolute;top:4px;right:3px;background:var(--orange);color:var(--navy);font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--blue);color:var(--navy);font-weight:700;font-size:13px;display:grid;place-items:center;border:0;flex:none;margin-left:4px}
+.menu-btn{display:none}
+.search-mobile{display:none}
+
+/* popovers */
+.pop{position:absolute;top:calc(var(--bar) - 4px);background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 10px 30px rgba(20,44,71,.2);padding:12px;z-index:60;width:min(340px,calc(100vw - 24px))}
+.pop[hidden]{display:none}
+.pop h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:4px 6px 8px}
+.waffle{left:8px}
+.waffle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.waffle-grid button{background:none;border:0;border-radius:10px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;text-align:center}
+.waffle-grid button:hover{background:var(--bg)}
+.notif{right:12px}
+.notif ul{list-style:none;margin:0;padding:0}
+.notif li{padding:8px 6px;border-top:1px solid var(--line);font-size:14px}
+.notif li:first-child{border-top:0}
+.notif small{color:var(--muted);display:block}
+
+/* ---------- layout ---------- */
+.shell{display:flex;min-height:calc(100vh - var(--bar))}
+.nav{width:var(--nav);flex:none;background:#fff;border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto}
+.nav h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 12px 6px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:9px 12px;border-radius:8px;text-align:left;font-size:14px;font-weight:500;color:var(--ink)}
+.nav button svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.nav button:hover{background:var(--bg)}
+.nav button[aria-current="page"]{background:#E3F4F5;color:#00585B;font-weight:600}
+.nav button[aria-current="page"] svg{color:var(--dteal)}
+.nav .navtool .mk{width:20px;height:20px}
+.nav-note{margin:18px 12px 0;font-size:12px;color:var(--muted)}
+main{flex:1;min-width:0;padding:28px 32px 80px}
+.wrap{max-width:1160px;margin:0 auto}
+.scrim{display:none}
+
+h1{font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 20px;max-width:720px}
+h2.sec{font-size:15px;font-weight:700;margin:28px 0 12px;display:flex;align-items:center;gap:10px}
+h3.grp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px;font-weight:600}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;border:1px solid transparent;padding:8px 14px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:#1F3F63}
+.btn-teal{background:var(--dteal);color:#fff}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{background:var(--bg)}
+.btn-sm{padding:5px 10px;font-size:13px}
+.btn svg{width:16px;height:16px}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap;line-height:1.5}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9}
+.p-live{background:#E5F4E4;color:var(--green-text)}
+.p-live::before{background:var(--green)}
+.p-pilot{background:#FDEBDD;color:var(--orange-text)}
+.p-pilot::before{background:var(--orange)}
+.p-asleep{background:var(--lgrey);color:#444}
+.p-asleep::before{background:var(--grey)}
+.p-desktop{background:#DDF0F0;color:#00585B}
+.p-desktop::before{background:var(--dteal)}
+.p-locked{background:var(--lgrey);color:#444}
+.p-locked::before{display:none}
+.pills{display:inline-flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.nm{font-size:11px;color:var(--muted);font-style:italic;white-space:nowrap}
+
+/* monogram mark */
+.mk{width:44px;height:44px;border-radius:10px;flex:none;display:block}
+
+/* ---------- home ---------- */
+.hero{display:grid;gap:14px;margin-bottom:8px}
+.ask{padding:20px;background:linear-gradient(135deg,#142C47 0%,#1C3A5C 100%);color:#fff;border:0}
+.ask label{font-weight:700;font-size:17px;display:flex;align-items:center;gap:10px}
+.ask .row{display:flex;gap:8px;margin-top:12px}
+.ask input{flex:1;min-width:0;height:46px;border-radius:10px;border:0;padding:0 14px;color:var(--ink);background:#fff}
+.ask .btn{background:var(--blue);color:var(--navy);height:46px;padding:0 18px}
+.ask .meta{font-size:13px;color:#D3DCE6;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 12px;font-size:13px}
+.chip:hover{background:rgba(255,255,255,.2)}
+.ask .pill{background:rgba(255,255,255,.14);color:#fff}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tile{display:flex;gap:12px;align-items:flex-start;padding:14px;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.tile:hover{border-color:#B9C6D3;transform:translateY(-1px)}
+.tile .t-name{font-weight:700;font-size:15px;display:block}
+.tile .t-sub{font-size:12.5px;color:var(--muted);display:block;margin:2px 0 6px}
+.tile .t-note{font-size:12px;color:var(--muted);display:block;margin-top:4px}
+
+.widgets{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.w{padding:16px 18px;grid-column:span 4;min-width:0}
+.w.span6{grid-column:span 6}
+.w h3{font-size:15px;margin:0;display:flex;align-items:center;gap:8px}
+.w .src{font-size:12px;color:var(--muted);font-weight:500}
+.w .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.big{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.big small{font-size:14px;color:var(--muted);font-weight:500}
+.week{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;height:110px;margin:12px 0 4px;border-bottom:1px solid var(--line);position:relative}
+.week .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.week .b{width:100%;max-width:34px;background:var(--dteal);border-radius:4px 4px 0 0}
+.week .b.short{background:var(--teal)}
+.week .b.none{height:2px!important;background:var(--lgrey)}
+.week .v{font-size:11px;color:var(--muted)}
+.target{position:absolute;left:0;right:0;border-top:1.5px dashed var(--grey)}
+.target span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--muted);background:#fff;padding:0 2px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center;font-size:12px;color:var(--muted)}
+.wfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap;font-size:13px}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:10px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px}
+.list li:first-child{border-top:0;padding-top:0}
+.list .sub{font-size:12px;color:var(--muted);display:block}
+.due-soon{color:var(--red-text);font-weight:600}
+.xp{display:flex;gap:18px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.xp b{display:block;font-size:20px;color:var(--ink)}
+.burn{height:8px;background:var(--lgrey);border-radius:4px;overflow:hidden;margin-top:6px}
+.burn i{display:block;height:100%;border-radius:4px}
+.jobrow{display:block!important}
+.jobrow .top{display:flex;justify-content:space-between;gap:8px}
+.ann .tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dteal)}
+.linkbtn{background:none;border:0;padding:0;color:var(--dteal);font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- catalogue ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.filters .field{position:relative;flex:1 1 260px}
+.filters input[type=search]{width:100%;height:40px;border:1px solid #C9D2DB;border-radius:8px;padding:0 12px 0 36px;background:#fff}
+.filters .field svg{position:absolute;left:10px;top:11px;width:18px;height:18px;color:var(--muted)}
+.filters select{height:40px;border:1px solid #C9D2DB;border-radius:8px;padding:0 10px;background:#fff}
+.filters label.cb{display:flex;gap:6px;align-items:center;font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid #C9D2DB;background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tc{padding:16px;display:flex;flex-direction:column;gap:10px}
+.tc .top{display:flex;gap:12px;align-items:flex-start}
+.tc h3{margin:0;font-size:16px}
+.tc p{margin:0;font-size:14px;color:var(--muted)}
+.tc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
+.tc dt{color:var(--muted)}
+.tc dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.tc code{font-size:12px;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+.tc .acts{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tc.locked{background:#F3F4F6;box-shadow:none}
+.tc.locked .mk{filter:grayscale(1);opacity:.55}
+.tc.locked h3,.tc.locked p,.tc.locked dd{color:#555}
+.count{color:var(--muted);font-size:14px;margin:0 0 12px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+
+/* ---------- search ---------- */
+.results{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.answer{padding:20px;border-left:4px solid var(--purple)}
+.answer h2{margin:0 0 4px;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.answer p{margin:10px 0}
+.answer sup a{font-weight:700;text-decoration:none;padding:0 2px}
+.cites{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.cites li{display:flex;gap:10px;font-size:13.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.cites .n{font-weight:700;color:#5A3F86}
+.cites code{font-size:12px;font-weight:700}
+.rgroup{padding:16px 18px;margin-top:14px}
+.rgroup h2{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.rgroup h2 span{font-size:12px;color:var(--muted);font-weight:500}
+.ritem{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ritem:first-of-type{border-top:0}
+.ritem .grow{flex:1;min-width:0}
+.ritem b{display:block;font-size:14px}
+.ritem .sub{font-size:12.5px;color:var(--muted)}
+.ico{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--bg);color:var(--navy);border:1px solid var(--line)}
+.ico svg{width:18px;height:18px}
+mark{background:#FDF3B8;color:inherit;padding:0 1px;border-radius:2px}
+.facets{padding:16px}
+.facets h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.facets label{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.facets label span{color:var(--muted)}
+
+/* ---------- tool open ---------- */
+.crumb{background:#fff;border-bottom:1px solid var(--line);height:40px;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:14px;position:sticky;top:var(--bar);z-index:20}
+.crumb ol{list-style:none;margin:0;padding:0;display:flex;gap:6px;align-items:center;min-width:0}
+.crumb li{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.crumb li+li::before{content:"›";color:var(--muted)}
+.crumb .sp{flex:1}
+.crumb .hint{font-size:12px;color:var(--muted)}
+#view-open main{padding:0}
+.embed-note{max-width:1160px;margin:14px auto 0;padding:0 16px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.embed{margin:10px auto 40px;max-width:1160px;border:2px dashed #9FB2C4;border-radius:14px;overflow:hidden;background:#F7F8FA;position:relative}
+.embed-tag{position:absolute;top:-1px;right:16px;background:#9FB2C4;color:var(--navy);font-size:11px;font-weight:700;padding:2px 8px;border-radius:0 0 6px 6px;letter-spacing:.04em}
+.pl-head{background:#fff;height:62px;display:flex;align-items:center;padding:0 22px;gap:14px;box-shadow:0 1px 0 var(--line)}
+.pl-logo{display:flex;flex-direction:column;line-height:1;font-weight:800;letter-spacing:.06em}
+.pl-logo .f{color:#1A7FA6;font-size:14px}
+.pl-logo .i{color:var(--navy);font-size:8.5px;letter-spacing:.32em;padding-left:12px;margin-top:2px}
+.pl-app{border-left:1px solid var(--line);padding-left:14px;letter-spacing:.14em;font-size:12.5px;font-weight:600;color:#333}
+.pl-nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pl-nav span{background:#EEF0F3;border-radius:999px;padding:6px 13px;font-size:12.5px;letter-spacing:.06em;font-weight:600;color:#444;white-space:nowrap}
+.pl-nav span.on{background:#DDF3F4;color:#00585B}
+.pl-nav .dot{background:var(--navy);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:4px}
+.pl-body{padding:34px 42px 40px}
+.pl-body h2{font-size:32px;margin:0 0 6px;font-weight:800}
+.pl-body p.l{color:var(--muted);margin:0 0 20px;max-width:640px}
+.pl-tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:20px;font-size:14px}
+.pl-tabs span{padding:8px 4px;color:#555}
+.pl-tabs span.on{color:#00585B;border-bottom:2px solid var(--dteal);font-weight:600}
+.pl-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.pl-stats div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.pl-stats b{display:block;font-size:24px}
+.pl-stats small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;padding:12px 14px;background:#FAFBFC;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:middle}
+tr:first-child td{border-top:0}
+
+/* ---------- admin ---------- */
+.admin-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+.admin-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.reg{font-size:13.5px}
+.reg th,.reg td{padding:10px 10px}
+.reg td code{font-size:12px;overflow-wrap:anywhere}
+.reg td:first-child code,.reg td code.role{white-space:nowrap;overflow-wrap:normal}
+.reg tbody tr{cursor:pointer}
+.reg tbody tr:hover{background:#F8FAFB}
+.reg tbody tr[aria-selected="true"]{background:#E9F6F7}
+.reg .rowbtn{background:none;border:0;padding:0;font-weight:700;text-align:left;color:var(--ink)}
+.health{display:inline-flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap}
+.health i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.json{padding:0;overflow:hidden;position:sticky;top:calc(var(--bar) + 16px)}
+.json header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.json h2{font-size:14px;margin:0}
+.json pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:16px;background:#0F2238;color:#E6EEF6;font-size:12.5px;line-height:1.6;overflow-x:auto;font-family:"Cascadia Code",Consolas,"SFMono-Regular",Menlo,monospace}
+.json .k{color:#8FD6EE}.json .s{color:#C6E7A3}.json .p{color:#9FB2C4}
+.json footer{padding:12px 16px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
+
+/* mockup badge + toast */
+.mockup{position:fixed;left:12px;bottom:12px;z-index:70;background:var(--yellow);color:var(--navy);font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.15);letter-spacing:.02em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:80;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+.toast[hidden]{display:none}
+.role-switch{position:fixed;right:12px;bottom:12px;z-index:70;background:#fff;border:1.5px dashed var(--navy);border-radius:10px;padding:5px 6px 5px 10px;font-size:12px;display:flex;gap:6px;align-items:center;box-shadow:var(--shadow)}
+.role-switch select{border:1px solid var(--line);border-radius:6px;padding:3px 4px;font-size:12px;background:#fff}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .w{grid-column:span 6}
+  .results{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:1500px){
+  .admin-grid{grid-template-columns:minmax(0,1fr)}
+  .json{position:static}
+}
+@media (max-width:900px){
+  .menu-btn{display:inline-grid}
+  .nav{position:fixed;left:0;top:var(--bar);z-index:45;transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.15)}
+  body.nav-open .nav{transform:none}
+  body.nav-open .scrim{display:block;position:fixed;inset:var(--bar) 0 0 0;background:rgba(20,44,71,.35);z-index:40}
+  .hubname{display:none}
+  main{padding:20px 16px 90px}
+}
+@media (max-width:700px){
+  .search{display:none}
+  .search-mobile{display:inline-grid}
+  .bar .sp{flex:1}
+  .w,.w.span6{grid-column:1/-1}
+  h1{font-size:24px}
+  .tiles{grid-template-columns:1fr}
+  .cat-grid{grid-template-columns:1fr}
+  .ask .row{flex-direction:column}
+  .pl-head{height:auto;flex-wrap:wrap;padding:12px 14px}
+  .pl-nav{margin-left:0;flex-wrap:wrap}
+  .pl-body{padding:20px 14px}
+  .pl-body h2{font-size:24px}
+  .pl-stats{grid-template-columns:repeat(2,1fr)}
+  .crumb .hint{display:none}
+  .ritem{flex-wrap:wrap}
+  .ritem .grow{flex:1 1 calc(100% - 52px)}
+  .ritem > .btn,.ritem > .pills{margin-left:48px}
+  .embed{margin:10px 10px 90px}
+  .mockup{position:sticky;top:var(--bar);left:auto;bottom:auto;border-radius:0;text-align:center;z-index:30;box-shadow:none}
+  .role-switch{position:static;margin:0 16px 16px;justify-content:center}
+}
+@media (min-width:701px){ .bar .sp{display:none} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar" role="banner">
+  <button class="iconbtn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <button class="iconbtn" id="waffleBtn" aria-label="App switcher" aria-expanded="false" aria-controls="waffle">
+    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
+  </button>
+  <a class="brand" href="#home" aria-label="Frontline Integrity Hub, home">
+    <span class="wordmark" aria-hidden="true"><span class="f">FRONTLINE</span><span class="i">INTEGRITY</span></span>
+    <span class="hubname" aria-hidden="true">Hub</span>
+  </a>
+  <div class="search" role="search">
+    <form id="topSearch">
+      <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="sr" for="q">Search the Hub</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Search tools, jobs, papers… or ask a question">
+      <span class="kbd" aria-hidden="true">Ctrl K</span>
+    </form>
+  </div>
+  <span class="sp"></span>
+  <button class="iconbtn search-mobile" id="searchMobile" aria-label="Search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  </button>
+  <button class="iconbtn" id="bellBtn" aria-label="Notifications, 3 unread" aria-expanded="false" aria-controls="notif">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+    <span class="badge" aria-hidden="true">3</span>
+  </button>
+  <button class="avatar" aria-label="Account: Lewis">LC</button>
+
+  <div class="pop waffle" id="waffle" hidden>
+    <h2>Your tools</h2>
+    <div class="waffle-grid" id="waffleGrid"></div>
+  </div>
+  <div class="pop notif" id="notif" hidden>
+    <h2>Notifications</h2>
+    <ul>
+      <li><b>Timesheet approval waiting</b><small>FLI Time · 1 entry from your team for w/c 23 Nov</small></li>
+      <li><b>Test due Friday</b><small>PipeLearn · Crack assessment fundamentals</small></li>
+      <li><b>Rapid CGA v3.0.1 released</b><small>Downloads · fixes report export</small></li>
+    </ul>
+  </div>
+</header>
+<div class="mockup" role="note">Mockup, sample data</div>
+
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="Hub">
+    <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
+    <button data-go="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>All tools</button>
+    <button data-go="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</button>
+    <h2>Pinned</h2>
+    <div id="pinned"></div>
+    <div id="adminNav">
+      <h2>Admin</h2>
+      <button data-go="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tool registry</button>
+    </div>
+    <p class="nav-note">Sample data only. Nothing here connects to a live system.</p>
+  </nav>
+  <div class="scrim" id="scrim"></div>
+
+  <main id="main" tabindex="-1">
+    <!-- HOME -->
+    <section class="view" id="view-home" aria-labelledby="h-home">
+      <div class="wrap">
+        <h1 id="h-home">Good afternoon, Lewis</h1>
+        <p class="lede">Everything FLI runs on, in one place. Monday 30 November 2026.</p>
+
+        <form class="card ask hero" id="askForm">
+          <label for="askInput">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+            Ask Rapid RAG
+          </label>
+          <div class="row">
+            <input id="askInput" type="text" placeholder="Ask about papers, standards, past jobs…">
+            <button class="btn" type="submit">Ask in Rapid RAG</button>
+          </div>
+          <div class="chips" aria-label="Example questions">
+            <button type="button" class="chip">Hydrogen blending crack growth</button>
+            <button type="button" class="chip">Dent-with-gouge acceptance criteria</button>
+            <button type="button" class="chip">Which ILI tools detect SCC?</button>
+            <button type="button" class="chip">Fatigue in liquids lines, pressure cycling</button>
+          </div>
+          <div class="meta"><span><b style="color:#fff">Opens Rapid RAG and asks</b> your question straight away.</span><span><span class="pill">Asleep</span> VM wakes on request, about 3 minutes. Answers cite their sources.</span></div>
+        </form>
+
+        <h2 class="sec">Your tools <span class="pill p-desktop" style="font-weight:500" id="roleLabel">Filtered to your role</span></h2>
+        <div id="toolGroups"></div>
+
+        <h2 class="sec">At a glance</h2>
+        <div class="widgets">
+          <article class="card w" aria-labelledby="w-week">
+            <div class="head"><h3 id="w-week">My week</h3><span class="src">from FLI Time</span></div>
+            <div class="big">29.0 <small>of 37.5 h booked</small></div>
+            <div class="week" role="img" aria-label="Hours booked: Monday 7.5, Tuesday 8, Wednesday 7.5, Thursday 6, Friday none yet. Daily target 7.5.">
+              <div class="target" style="bottom:calc(7.5 / 9 * 100%)"><span>7.5 h</span></div>
+              <div class="col"><span class="v">7.5</span><div class="b" style="height:calc(7.5/9*86%)"></div></div>
+              <div class="col"><span class="v">8.0</span><div class="b" style="height:calc(8/9*86%)"></div></div>
+              <div class="col"><span class="v">7.5</span><div class="b" style="height:calc(7.5/9*86%)"></div></div>
+              <div class="col"><span class="v">6.0</span><div class="b short" style="height:calc(6/9*86%)"></div></div>
+              <div class="col"><span class="v">–</span><div class="b none"></div></div>
+            </div>
+            <div class="days" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+            <div class="wfoot">
+              <button class="linkbtn" data-toast="Opens FLI Time on the approvals page.">1 pending approval</button>
+              <button class="btn btn-primary btn-sm" data-toast="Opens FLI Time with this week's timesheet ready to submit.">Submit timesheet</button>
+            </div>
+          </article>
+
+          <article class="card w" aria-labelledby="w-train">
+            <div class="head"><h3 id="w-train">My training</h3><span class="src">from PipeLearn</span></div>
+            <ul class="list">
+              <li><span>Crack assessment fundamentals<span class="sub">Assigned test · 20 questions</span></span><span class="due-soon">Due Fri 4 Dec</span></li>
+              <li><span>SCC: detection and sizing<span class="sub">Assigned test · new module</span></span><span class="sub">Due 18 Dec</span></li>
+            </ul>
+            <div class="xp"><span><b>1,240</b>XP</span><span><b>6 days</b>streak</span><span><b>12</b>tests passed</span></div>
+            <div class="wfoot"><span></span><button class="btn btn-ghost btn-sm" data-open="pipelearn">Open PipeLearn</button></div>
+          </article>
+
+          <article class="card w" aria-labelledby="w-rag">
+            <div class="head"><h3 id="w-rag">Recent on Rapid RAG</h3><span class="src">your questions</span></div>
+            <ul class="list">
+              <li><button class="linkbtn" data-q="hydrogen blending crack growth">Hydrogen blending crack growth rates</button><span class="sub">2 h ago</span></li>
+              <li><button class="linkbtn" data-q="dent strain assessment">Dent strain assessment methods</button><span class="sub">Thu</span></li>
+              <li><button class="linkbtn" data-q="girth weld anomalies ILI">Girth weld anomalies from ILI</button><span class="sub">Tue</span></li>
+            </ul>
+          </article>
+
+          <article class="card w span6" aria-labelledby="w-jobs">
+            <div class="head"><h3 id="w-jobs">Jobs I'm on</h3><span class="src">budget burn, from FLI Time</span></div>
+            <ul class="list">
+              <li class="jobrow"><div class="top"><span><b>J26-0142</b> · Client A · Crack growth assessment</span><span>72%</span></div><div class="burn" role="img" aria-label="72% of budget used"><i style="width:72%;background:var(--dteal)"></i></div></li>
+              <li class="jobrow"><div class="top"><span><b>J26-0118</b> · Client B · ILI data review</span><span class="due-soon">94%</span></div><div class="burn" role="img" aria-label="94% of budget used, near limit"><i style="width:94%;background:var(--orange)"></i></div></li>
+              <li class="jobrow"><div class="top"><span><b>J25-0377</b> · Client C · Digital twin pilot</span><span>38%</span></div><div class="burn" role="img" aria-label="38% of budget used"><i style="width:38%;background:var(--dteal)"></i></div></li>
+            </ul>
+          </article>
+
+          <article class="card w span6 ann" aria-labelledby="w-ann">
+            <div class="head"><h3 id="w-ann">Announcements</h3></div>
+            <ul class="list">
+              <li><span><span class="tag">Release</span><br>Rapid CGA v3.0.1 released<span class="sub">Fixes report export; download from All tools.</span></span><span class="sub">Today</span></li>
+              <li><span><span class="tag">Learning</span><br>PipeLearn: SCC module added<span class="sub">Detection, sizing and assessment, with a test.</span></span><span class="sub">Fri</span></li>
+              <li><span><span class="tag">Pilot</span><br>Digital Twin pilot opens to two more jobs<span class="sub">Ask in the registry if you want access.</span></span><span class="sub">Wed</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOGUE -->
+    <section class="view" id="view-tools" aria-labelledby="h-tools" hidden>
+      <div class="wrap">
+        <h1 id="h-tools">All tools</h1>
+        <p class="lede">Every tool in the registry. Greyed cards need an access role you don't have yet.</p>
+        <div class="filters">
+          <div class="field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <label class="sr" for="catQ">Filter tools</label>
+            <input type="search" id="catQ" placeholder="Filter by name, description or owner">
+          </div>
+          <label class="sr" for="catStatus">Status</label>
+          <select id="catStatus">
+            <option value="">Any status</option><option value="live">Live</option><option value="pilot">Pilot</option><option value="asleep">Asleep</option><option value="desktop">Desktop download</option>
+          </select>
+          <label class="cb"><input type="checkbox" id="catMine"> Only tools I can use</label>
+        </div>
+        <div class="seg" role="group" aria-label="Category" id="catSeg" style="margin-bottom:16px"></div>
+        <p class="count" id="catCount" aria-live="polite"></p>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="view" id="view-search" aria-labelledby="h-search" hidden>
+      <div class="wrap">
+        <h1 id="h-search">Results for “<span id="sq">hydrogen blending crack growth</span>”</h1>
+        <p class="lede">Searched tools, jobs, training, downloads and the Rapid RAG paper library.</p>
+        <div class="results">
+          <div>
+            <article class="card answer" aria-labelledby="ans-h">
+              <h2 id="ans-h">Answer from Rapid RAG <span class="pill p-live">Woke 2 min ago</span></h2>
+              <p>Blending hydrogen into natural gas lines raises fatigue crack growth rates in common line-pipe steels, most sharply at higher hydrogen partial pressures and low cycling frequencies. Published test data show growth several times faster than in natural gas alone at the same stress intensity range<sup><a href="#c1" aria-label="Source 1">1</a></sup>. Fracture toughness also drops, so critical flaw sizes shrink<sup><a href="#c2" aria-label="Source 2">2</a></sup>. Several operators therefore derate allowable pressure cycling or shorten re-inspection intervals for blended service<sup><a href="#c3" aria-label="Source 3">3</a></sup>.</p>
+              <ol class="cites">
+                <li id="c1"><span class="n">1</span><span><code>IPC2024-0187</code> · Fatigue crack growth of vintage line pipe in hydrogen-blended gas · p. 4–6</span></li>
+                <li id="c2"><span class="n">2</span><span><code>IPC2022-0412</code> · Fracture toughness of X52 and X65 steels in gaseous hydrogen · Table 3</span></li>
+                <li id="c3"><span class="n">3</span><span><code>PPIM2025-031</code> · Integrity management of pipelines converted to hydrogen blends · §5.2</span></li>
+              </ol>
+              <div class="wfoot"><span class="sub" style="color:var(--muted);font-size:12.5px">AI-generated from the paper library. Check the cited pages before you rely on it.</span><button class="btn btn-ghost btn-sm" data-open="rapid-rag">Continue in Rapid RAG</button></div>
+            </article>
+
+            <section class="card rgroup" aria-labelledby="rg-tools">
+              <h2 id="rg-tools">Tools <span>2</span></h2>
+              <div class="ritem" id="rTools1"></div>
+              <div class="ritem" id="rTools2"></div>
+            </section>
+
+            <section class="card rgroup" aria-labelledby="rg-jobs">
+              <h2 id="rg-jobs">Jobs <span>FLI Time · 2</span></h2>
+              <div class="ritem"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></span><div class="grow"><b>J26-0142 · Client A</b><span class="sub"><mark>Hydrogen blending</mark> feasibility: <mark>crack growth</mark> assessment · 72% budget used</span></div><button class="btn btn-ghost btn-sm" data-toast="Opens the job in FLI Time.">Open</button></div>
+              <div class="ritem"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></span><div class="grow"><b>J25-0291 · Client D</b><span class="sub"><mark>Hydrogen</mark> readiness review, closed March 2026</span></div><button class="btn btn-ghost btn-sm" data-toast="Opens the job in FLI Time.">Open</button></div>
+            </section>
+
+            <section class="card rgroup" aria-labelledby="rg-train">
+              <h2 id="rg-train">Training <span>PipeLearn · 2</span></h2>
+              <div class="ritem"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c3 2 9 2 12 0v-5"/></svg></span><div class="grow"><b><mark>Hydrogen</mark> in pipelines</b><span class="sub">Module · 5 lessons · includes <mark>crack growth</mark> in H₂ service</span></div><button class="btn btn-ghost btn-sm" data-open="pipelearn">Open</button></div>
+              <div class="ritem"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><div class="grow"><b>Crack assessment fundamentals</b><span class="sub">Test · assigned to you · due Fri 4 Dec</span></div><button class="btn btn-ghost btn-sm" data-open="pipelearn">Open</button></div>
+            </section>
+
+            <section class="card rgroup" aria-labelledby="rg-dl">
+              <h2 id="rg-dl">Downloads <span>2</span></h2>
+              <div class="ritem"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v3h16v-3"/></svg></span><div class="grow"><b>Rapid CGA v3.0.1 · published 30 Nov 2026</b><span class="sub">Desktop <mark>crack growth</mark> assessment for Windows · 84 MB</span></div><button class="btn btn-ghost btn-sm" data-toast="Downloads the signed installer. FLI staff only.">Download (FLI staff only)</button></div>
+              <div class="ritem"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span><div class="grow"><b>H₂ <mark>crack growth</mark> parameters template</b><span class="sub">Spreadsheet · for use with Rapid CGA · v1.2</span></div><button class="btn btn-ghost btn-sm" data-toast="Downloads the template.">Download</button></div>
+            </section>
+          </div>
+
+          <aside class="card facets" aria-label="Refine results">
+            <h2>Refine</h2>
+            <label><span style="color:var(--ink)"><input type="checkbox" checked> Rapid RAG answer</span><span>1</span></label>
+            <label><span style="color:var(--ink)"><input type="checkbox" checked> Tools</span><span>2</span></label>
+            <label><span style="color:var(--ink)"><input type="checkbox" checked> Jobs</span><span>2</span></label>
+            <label><span style="color:var(--ink)"><input type="checkbox" checked> Training</span><span>2</span></label>
+            <label><span style="color:var(--ink)"><input type="checkbox" checked> Downloads</span><span>2</span></label>
+            <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">Results only include items your roles can open. Jobs come from FLI Time; papers from the Rapid RAG library.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="view" id="view-admin" aria-labelledby="h-admin" hidden>
+      <div class="wrap">
+        <div class="admin-head">
+          <div><h1 id="h-admin">Admin › Tool registry</h1><p class="lede" style="margin:0">One manifest entry per tool. The Hub builds tiles, search and access checks from this list.</p></div>
+          <button class="btn btn-primary" data-toast="Opens a form that writes a new manifest entry.">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add tool</button>
+        </div>
+        <div class="admin-grid">
+          <div class="table-wrap">
+            <table class="reg">
+              <caption class="sr">Tool registry entries. Select a row to preview its manifest.</caption>
+              <thead><tr><th scope="col">id</th><th scope="col">Name</th><th scope="col">URL / launch type</th><th scope="col">Entra app role</th><th scope="col">Health check</th><th scope="col">Status</th><th scope="col">Owner</th></tr></thead>
+              <tbody id="regBody"></tbody>
+            </table>
+          </div>
+          <section class="card json" aria-labelledby="json-h">
+            <header><h2 id="json-h">Manifest preview · <span id="jsonId">pipelearn</span></h2><button class="btn btn-ghost btn-sm" data-toast="Copied to clipboard (mock).">Copy</button></header>
+            <pre id="jsonPre" tabindex="0" aria-label="Manifest JSON"></pre>
+            <footer><code>&lt;domain&gt;</code> stands in for the company domain. Roles are Entra ID app roles on the Hub app registration.</footer>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- TOOL OPEN (full-width under the bar) -->
+<div id="view-open" class="view" hidden>
+  <nav class="crumb" aria-label="Breadcrumb">
+    <ol><li><a href="#home">Hub</a></li><li aria-current="page" id="openName">PipeLearn</li></ol>
+    <span class="sp"></span>
+    <span class="hint">Opens in Hub · owner: Training lead</span>
+    <button class="btn btn-ghost btn-sm" data-toast="Opens PipeLearn in its own tab.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>New tab</button>
+  </nav>
+  <p class="embed-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>Below the breadcrumb is the tool itself. It keeps its own header and navigation; the Hub adds only the bar and breadcrumb.</p>
+  <div class="embed" role="region" aria-label="PipeLearn, embedded (placeholder)">
+    <span class="embed-tag">PIPELEARN'S OWN APP</span>
+    <div class="pl-head">
+      <span class="pl-logo" aria-hidden="true"><span class="f">FRONTLINE</span><span class="i">INTEGRITY</span></span>
+      <span class="pl-app">PIPELEARN</span>
+      <span class="pl-nav" aria-label="PipeLearn navigation (placeholder)"><span>HOME</span><span>CURRICULUM ▾</span><span>ASSIGNED<span class="dot">2</span></span><span>TEST ▾</span><span class="on">MANAGE</span><span>1,240 XP</span></span>
+    </div>
+    <div class="pl-body">
+      <h2>Dashboard</h2>
+      <p class="l">Every learner's progress and who has completed what, visible to managers and the admin, never to other learners.</p>
+      <div class="pl-tabs"><span class="on">Dashboard</span><span>Tests</span><span>Reading</span></div>
+      <div class="pl-stats">
+        <div><small>Learners</small><b>18</b></div>
+        <div><small>Tests passed</small><b>142</b></div>
+        <div><small>Avg accuracy</small><b>81%</b></div>
+        <div><small>Overdue</small><b>3</b></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Learner</th><th scope="col">Accuracy</th><th scope="col">XP</th><th scope="col">Tests passed</th><th scope="col">Last active</th></tr></thead>
+          <tbody>
+            <tr><td>Learner 01</td><td>86%</td><td>1,940</td><td>14</td><td>Today</td></tr>
+            <tr><td>Learner 02</td><td>78%</td><td>1,120</td><td>9</td><td>Yesterday</td></tr>
+            <tr><td>Learner 03</td><td>91%</td><td>2,310</td><td>17</td><td>Fri</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="role-switch"><span class="lbl"><b>DEMO</b> view as</span>
+  <label class="sr" for="role">View as role</label>
+  <select id="role"><option value="eng">Engineer + admin</option><option value="grad">Graduate engineer</option></select>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+var C={navy:"#142C47",blue:"#5EC3E7",orange:"#EF7A35",teal:"#00B0BE",dteal:"#007C80",green:"#3AAA35",yellow:"#FAD108",red:"#E6332A",purple:"#775AA2",grey:"#5C5C5C"};
+
+/* hsrc: health source = "http" | "azure-vm" | "none" (spec review) */
+var TOOLS=[
+ {id:"rapid-link",name:"Rapid Link",letter:"R",color:C.teal,cat:"integrity",mcat:"integrity",status:"live",launch:"tab",url:"https://link.<domain>",role:"Hub.RapidLink.User",owner:"Integrity engineering lead",desc:"Analyse historic ILI data, assess tool performance and plan digs with predictive analysis.",hsrc:"http",health:"/api/health",hs:"ok"},
+ {id:"rapid-report",name:"Rapid Report",letter:"R",color:C.orange,cat:"integrity",mcat:"integrity",status:"live",launch:"tab",url:"https://report.<domain>",role:"Hub.RapidReport.User",owner:"Integrity engineering lead",desc:"Assess new ILI data straight away and generate a repair plan for all threats.",hsrc:"http",health:"/api/health",hs:"ok"},
+ {id:"rapid-info",name:"Rapid Info",letter:"R",color:C.blue,cat:"integrity",mcat:"integrity",status:"live",launch:"tab",url:"https://info.<domain>",role:"Hub.RapidInfo.User",owner:"Integrity engineering lead",desc:"View, interrogate and manage pipeline design and integrity information.",hsrc:"http",health:"/api/health",hs:"ok"},
+ {id:"rapid-cga",name:"Rapid CGA",letter:"R",color:C.green,cat:"integrity",mcat:"integrity",status:"desktop",launch:"desktop",version:"v3.0.1",published:"30 Nov 2026",url:"downloads/rapid-cga-3.0.1.msi",role:"Hub.RapidCGA.User",owner:"Integrity engineering lead",desc:"Desktop crack growth assessment, with fatigue and SCC growth models.",hsrc:"none"},
+ {id:"rapid-scc",name:"Rapid SCC Scan",letter:"R",color:C.red,cat:"integrity",mcat:"integrity",status:"pilot",launch:"hub",url:"https://scc.<domain>",role:"Hub.RapidSCC.Pilot",owner:"Integrity engineering lead",desc:"Screen ILI and dig data for stress corrosion cracking susceptibility.",hsrc:"http",health:"/health",hs:"ok",grad:false},
+ {id:"digital-twin",name:"Digital Twin",letter:"D",color:C.purple,cat:"integrity",mcat:"integrity",status:"pilot",launch:"tab",url:"https://twin.<domain>",role:"Hub.DigitalTwin.Pilot",owner:"Digital lead",desc:"A live model of a pipeline system, combining ILI, CP and operating data.",hsrc:"none",grad:false},
+ {id:"rapid-rag",name:"Rapid RAG",letter:"R",color:C.yellow,cat:"knowledge",mcat:"knowledge",status:"asleep",launch:"hub",url:"https://rag.<domain>",role:"Hub.RapidRAG.User",owner:"Digital lead",desc:"Ask questions across the paper library and past reports, with cited answers.",note:"Wakes on request, ~3 min",hsrc:"azure-vm",hs:"sleep"},
+ {id:"pipelearn",name:"PipeLearn",letter:"P",color:C.teal,cat:"knowledge",mcat:"learning",status:"live",launch:"hub",url:"https://learn.<domain>",role:"Hub.PipeLearn.User",owner:"Training lead",desc:"Pipeline-integrity training and self-assessment: modules, assigned tests, XP and progress.",summary:"Pipeline-integrity training and self-assessment",hsrc:"none"},
+ {id:"fli-time",name:"FLI Time",letter:"T",color:C.navy,ring:true,cat:"projects",mcat:"projects",status:"live",launch:"tab",url:"https://time.<domain>",role:"Hub.Time.User",owner:"Operations lead",desc:"Timesheets, job budgets and approvals.",hsrc:"http",health:"/api/health",hs:"ok"},
+ {id:"rotate-coords",name:"Rotate Coordinates",letter:"C",color:C.grey,cat:"utilities",mcat:"utilities",status:"desktop",launch:"desktop",version:"v1.2.0",published:"14 Mar 2026",url:"downloads/rotate-coords-1.2.0.zip",role:"Hub.Utilities.User",owner:"Integrity engineering lead",desc:"Rotate and convert survey coordinates between local and national grids.",hsrc:"none",grad:true}
+];
+var CATS={integrity:"Integrity engineering",knowledge:"Knowledge & learning",projects:"Projects & time",utilities:"Utilities"};
+var STATUS={live:["Live","p-live"],pilot:["Pilot","p-pilot"],asleep:["Asleep","p-asleep"],desktop:["Desktop download","p-desktop"]};
+var LAUNCH={tab:"Opens in new tab",hub:"Opens in Hub",desktop:"Desktop download"};
+var role="eng";
+function can(t){ if(role==="eng") return true; if(t.grad===false) return false; if(t.id==="rapid-cga") return false; return true; }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+/* stylised monogram: rounded square, slanted letter with speed lines */
+function mark(t,size){
+  var dark=(t.color===C.yellow||t.color===C.blue||t.color===C.teal);
+  var fg=dark?C.navy:"#fff";
+  var bg=t.color;
+  return '<svg class="mk" '+(size?'style="width:'+size+'px;height:'+size+'px" ':'')+'viewBox="0 0 44 44" aria-hidden="true" focusable="false">'+
+    '<rect width="44" height="44" rx="10" fill="'+bg+'"/>'+(t.ring?'<rect x="1" y="1" width="42" height="42" rx="9" fill="none" stroke="'+C.blue+'" stroke-width="2"/>':'')+
+    '<g fill="'+fg+'" opacity=".55"><rect x="7" y="13" width="9" height="2.6" rx="1.3"/><rect x="5" y="19" width="9" height="2.6" rx="1.3"/><rect x="3" y="25" width="9" height="2.6" rx="1.3"/></g>'+
+    '<text x="25" y="32" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="25" font-weight="900" font-style="italic" fill="'+fg+'">'+t.letter+'</text></svg>';
+}
+function pill(s){return '<span class="pill '+STATUS[s][1]+'">'+STATUS[s][0]+'</span>';}
+/* status pill + health provenance: registry status with "not monitored" when no health source; RAG from VM power state */
+function spill(t){
+  var p=pill(t.status);
+  if(t.hsrc==="none") p+=' <span class="nm">not monitored</span>';
+  else if(t.hsrc==="azure-vm") p+=' <span class="nm">VM power state</span>';
+  return '<span class="pills">'+p+'</span>';
+}
+function verLine(t){return t.name+" "+t.version+" · published "+t.published;}
+function byId(id){for(var i=0;i<TOOLS.length;i++) if(TOOLS[i].id===id) return TOOLS[i];}
+
+/* home tiles */
+function renderHome(){
+  var h="";
+  Object.keys(CATS).forEach(function(c){
+    var list=TOOLS.filter(function(t){return t.cat===c&&can(t);});
+    if(!list.length) return;
+    h+='<h3 class="grp">'+CATS[c]+'</h3><div class="tiles">';
+    list.forEach(function(t){
+      var sub=t.launch==="desktop"?esc(verLine(t)):LAUNCH[t.launch];
+      h+='<button class="tile" data-open="'+t.id+'">'+mark(t)+'<span><span class="t-name">'+esc(t.name)+(t.launch==="desktop"?" <span style=\"font-weight:500;color:var(--muted)\">(desktop)</span>":"")+'</span><span class="t-sub">'+sub+'</span>'+spill(t)+(t.note?'<span class="t-note">'+t.note+'</span>':'')+(t.launch==="desktop"?'<span class="t-note">Download (FLI staff only)</span>':'')+'</span></button>';
+    });
+    h+='</div>';
+  });
+  document.getElementById("toolGroups").innerHTML=h;
+  document.getElementById("roleLabel").textContent=role==="eng"?"Filtered to: Engineer + admin":"Filtered to: Graduate engineer";
+  var w="";
+  TOOLS.filter(can).forEach(function(t){w+='<button data-open="'+t.id+'">'+mark(t,36)+esc(t.name)+'</button>';});
+  document.getElementById("waffleGrid").innerHTML=w;
+  var p="";
+  ["pipelearn","rapid-cga","fli-time"].map(byId).filter(can).forEach(function(t){p+='<button class="navtool" data-open="'+t.id+'">'+mark(t,20)+esc(t.name)+'</button>';});
+  document.getElementById("pinned").innerHTML=p;
+  document.getElementById("adminNav").hidden=(role!=="eng");
+}
+
+/* catalogue */
+var catFilter="";
+function renderSeg(){
+  var h='<button aria-pressed="'+(catFilter===""?"true":"false")+'" data-cat="">All</button>';
+  Object.keys(CATS).forEach(function(c){h+='<button aria-pressed="'+(catFilter===c?"true":"false")+'" data-cat="'+c+'">'+CATS[c]+'</button>';});
+  document.getElementById("catSeg").innerHTML=h;
+}
+function renderCat(){
+  var q=document.getElementById("catQ").value.trim().toLowerCase();
+  var st=document.getElementById("catStatus").value;
+  var mine=document.getElementById("catMine").checked;
+  var list=TOOLS.filter(function(t){
+    if(catFilter&&t.cat!==catFilter) return false;
+    if(st&&t.status!==st) return false;
+    if(mine&&!can(t)) return false;
+    if(q&&(t.name+" "+t.desc+" "+t.owner).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  var h="";
+  list.forEach(function(t){
+    var ok=can(t);
+    var how=t.launch==="desktop"?"Desktop download · "+t.version+" · published "+t.published:LAUNCH[t.launch];
+    var act;
+    if(!ok) act='<button class="btn btn-ghost btn-sm" data-toast="Opens an email (or Teams chat) to the '+esc(t.owner)+', asking for '+esc(t.role)+'.">Request access (email owner)</button>';
+    else if(t.launch==="desktop") act='<button class="btn btn-teal btn-sm" data-toast="Downloads '+esc(t.name)+' '+t.version+'. FLI staff only.">Download (FLI staff only)</button>';
+    else act='<button class="btn btn-primary btn-sm" data-open="'+t.id+'">'+(t.launch==="hub"?"Open in Hub":"Open")+'</button>';
+    h+='<article class="card tc'+(ok?"":" locked")+'" aria-label="'+esc(t.name)+(ok?"":", no access")+'">'+
+      '<div class="top">'+mark(t)+'<div style="min-width:0"><h3>'+esc(t.name)+'</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'+spill(t)+(ok?"":'<span class="pill p-locked">🔒 No access</span>')+'</div></div></div>'+
+      '<p>'+esc(t.desc)+(t.note?" "+t.note+".":"")+'</p>'+
+      '<dl><dt>Owner</dt><dd>'+esc(t.owner)+'</dd><dt>Opens</dt><dd>'+how+'</dd><dt>Access</dt><dd><code>'+esc(t.role)+'</code></dd></dl>'+
+      '<div class="acts">'+act+'</div></article>';
+  });
+  document.getElementById("catGrid").innerHTML=h||'<div class="card empty">No tools match. Clear the filters to see everything.</div>';
+  var locked=list.filter(function(t){return !can(t);}).length;
+  document.getElementById("catCount").textContent=list.length+" of "+TOOLS.length+" tools"+(locked?" · "+locked+" need access":"");
+}
+
+/* search tool rows */
+function renderSearchTools(){
+  [["rTools1","rapid-cga","Desktop <mark>crack growth</mark> assessment, including H₂ growth curves"],["rTools2","rapid-rag","Ask follow-up questions across the paper library"]].forEach(function(r){
+    var t=byId(r[1]);
+    document.getElementById(r[0]).innerHTML=mark(t,36)+'<div class="grow"><b>'+t.name+'</b><span class="sub">'+r[2]+'</span></div>'+spill(t);
+  });
+}
+
+/* admin registry */
+var sel="pipelearn";
+function manifest(t){
+  var health=t.hsrc==="http"?{source:"http",path:t.health}:{source:t.hsrc};
+  var o={id:t.id,name:t.name,category:t.mcat,summary:t.summary||t.desc.replace(/\.$/,""),
+    launch:t.launch==="desktop"?{type:"desktop",download:t.url,version:t.version.slice(1),published:t.published}:{type:"web",url:t.url},
+    role:t.role,health:health,status:t.status,owner:t.owner,icon:{letter:t.letter,colour:t.color}};
+  return JSON.stringify(o,null,2).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];})
+    .replace(/"([^"]+)":/g,'<span class="k">"$1"</span><span class="p">:</span>')
+    .replace(/: "([^"]*)"/g,': <span class="s">"$1"</span>');
+}
+function renderAdmin(){
+  var h="";
+  TOOLS.forEach(function(t){
+    var lt=t.launch==="desktop"?"desktop · "+t.version+" · published "+t.published:"web · "+(t.launch==="hub"?"opens in Hub":"new tab");
+    var hc;
+    if(t.hsrc==="http") hc='<span class="health"><i style="background:'+C.green+'"></i><code>http</code></span><br><span style="font-size:12px;color:var(--muted)">'+esc(t.health)+' · 200 OK</span>';
+    else if(t.hsrc==="azure-vm") hc='<span class="health"><i style="background:'+C.grey+'"></i><code>azure-vm</code></span><br><span style="font-size:12px;color:var(--muted)">VM deallocated → Asleep</span>';
+    else hc='<span class="health"><i style="background:#fff;border:1.5px solid '+C.grey+'"></i><code>none</code></span><br><span style="font-size:12px;color:var(--muted)">not monitored</span>';
+    h+='<tr aria-selected="'+(t.id===sel)+'" data-sel="'+t.id+'"><td><code>'+t.id+'</code></td><td><button class="rowbtn" data-sel="'+t.id+'">'+esc(t.name)+'</button></td>'+
+      '<td><code>'+esc(t.url)+'</code><br><span style="font-size:12px;color:var(--muted)">'+lt+'</span></td><td><code class="role">'+esc(t.role).replace(/\./g,".<wbr>")+'</code></td>'+
+      '<td>'+hc+'</td>'+
+      '<td>'+pill(t.status)+'</td><td style="white-space:nowrap">'+esc(t.owner)+'</td></tr>';
+  });
+  document.getElementById("regBody").innerHTML=h;
+  document.getElementById("jsonId").textContent=sel;
+  document.getElementById("jsonPre").innerHTML=manifest(byId(sel));
+}
+
+/* routing */
+var views=["home","tools","search","admin","open"];
+function show(v,arg){
+  if(v==="admin"&&role!=="eng") v="home";
+  views.forEach(function(n){document.getElementById("view-"+n).hidden=(n!==v);});
+  document.querySelector(".shell").hidden=(v==="open");
+  document.querySelectorAll(".nav [data-go]").forEach(function(b){
+    if(b.getAttribute("data-go")===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+  });
+  if(v==="search"&&arg){document.getElementById("sq").textContent=arg;}
+  if(v==="open"){var t=byId(arg||"pipelearn");document.getElementById("openName").textContent=t.name;}
+  closeNav(); closePops();
+  window.scrollTo(0,0);
+}
+function route(){
+  var h=decodeURIComponent(location.hash.slice(1)||"home");
+  var parts=h.split("/");
+  show(views.indexOf(parts[0])>=0?parts[0]:"home",parts.slice(1).join("/"));
+}
+function go(v,arg){
+  var h="#"+v+(arg?"/"+encodeURIComponent(arg):"");
+  if(location.hash===h) route(); else location.hash=h;
+}
+function openTool(id){
+  var t=byId(id);
+  if(!can(t)){toast("You need "+t.role+" to open "+t.name+". Request access from All tools.");return;}
+  if(id==="pipelearn"){go("open","pipelearn");return;}
+  if(t.launch==="desktop"){toast("Downloads "+t.name+" "+t.version+" (desktop app).");return;}
+  if(t.status==="asleep"){toast(t.name+" is waking up, about 3 minutes. It opens in the Hub when ready.");return;}
+  toast(t.launch==="hub"?"Opens "+t.name+" in the Hub, under the bar.":"Opens "+t.name+" in a new tab, signed in with your FLI account.");
+}
+
+/* toast */
+var tt;
+function toast(msg){var el=document.getElementById("toast");el.textContent=msg;el.hidden=false;clearTimeout(tt);tt=setTimeout(function(){el.hidden=true;},3200);}
+
+/* nav drawer + popovers */
+var menuBtn=document.getElementById("menuBtn");
+function closeNav(){document.body.classList.remove("nav-open");menuBtn.setAttribute("aria-expanded","false");}
+function closePops(except){
+  [["waffle","waffleBtn"],["notif","bellBtn"]].forEach(function(p){
+    if(p[0]===except) return;
+    document.getElementById(p[0]).hidden=true;document.getElementById(p[1]).setAttribute("aria-expanded","false");
+  });
+}
+function togglePop(id,btn){
+  var el=document.getElementById(id);var open=el.hidden;closePops(id);
+  el.hidden=!open;btn.setAttribute("aria-expanded",String(open));
+}
+menuBtn.addEventListener("click",function(){var o=!document.body.classList.contains("nav-open");document.body.classList.toggle("nav-open",o);menuBtn.setAttribute("aria-expanded",String(o));});
+document.getElementById("scrim").addEventListener("click",closeNav);
+document.getElementById("waffleBtn").addEventListener("click",function(e){togglePop("waffle",e.currentTarget);});
+document.getElementById("bellBtn").addEventListener("click",function(e){togglePop("notif",e.currentTarget);});
+document.getElementById("searchMobile").addEventListener("click",function(){go("search","hydrogen blending crack growth");});
+
+/* delegated clicks */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-go],[data-open],[data-toast],[data-q],[data-cat],[data-sel],.chip");
+  if(!b){ if(!e.target.closest(".pop,#waffleBtn,#bellBtn")) closePops(); return; }
+  if(b.hasAttribute("data-go")) go(b.getAttribute("data-go"));
+  else if(b.hasAttribute("data-open")) {closePops();openTool(b.getAttribute("data-open"));}
+  else if(b.hasAttribute("data-toast")) toast(b.getAttribute("data-toast"));
+  else if(b.hasAttribute("data-q")) go("search",b.getAttribute("data-q"));
+  else if(b.hasAttribute("data-cat")) {catFilter=b.getAttribute("data-cat");renderSeg();renderCat();}
+  else if(b.hasAttribute("data-sel")) {sel=b.getAttribute("data-sel");renderAdmin();}
+  else if(b.classList.contains("chip")) {document.getElementById("askInput").value=b.textContent;askRag(b.textContent);}
+});
+document.getElementById("topSearch").addEventListener("submit",function(e){e.preventDefault();var v=document.getElementById("q").value.trim()||"hydrogen blending crack growth";document.getElementById("q").blur();go("search",v);});
+function askRag(v){toast("Opens Rapid RAG at ?q="+encodeURIComponent(v)+" and asks straight away (waking the VM first, ~3 min).");}
+document.getElementById("askForm").addEventListener("submit",function(e){e.preventDefault();askRag(document.getElementById("askInput").value.trim()||"hydrogen blending crack growth");});
+["catQ","catStatus","catMine"].forEach(function(id){document.getElementById(id).addEventListener("input",renderCat);document.getElementById(id).addEventListener("change",renderCat);});
+document.getElementById("role").addEventListener("change",function(e){role=e.target.value;renderHome();renderCat();route();});
+document.addEventListener("keydown",function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();var q=document.getElementById("q");if(q.offsetParent) q.focus(); else go("search","hydrogen blending crack growth");}
+  if(e.key==="Escape"){closePops();closeNav();}
+});
+window.addEventListener("hashchange",route);
+
+/* demo hooks for screenshots: ?role=grad */
+var m=/[?&]role=(\w+)/.exec(location.search); if(m&&(m[1]==="grad"||m[1]==="eng")){role=m[1];document.getElementById("role").value=role;}
+
+renderHome();renderSeg();renderCat();renderSearchTools();renderAdmin();route();
+})();
+</script>
+</body>
+</html>

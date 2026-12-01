@@ -1,0 +1,3 @@
+#!/bin/sh
+# Names-free commit guard (plan PC1). Fails closed.
+exec node scripts/check-commit-guard.mjs --staged

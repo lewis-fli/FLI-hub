@@ -1,0 +1,2 @@
+# GUIDs allowed past rule 4 of scripts/check-commit-guard.mjs, one per line, lowercase.
+# Each addition is reviewed like code. Empty to start (plan PC1).

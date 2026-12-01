@@ -1,0 +1,8 @@
+[
+  { "rule": 1, "path": "data/CLIENT-DATA/run1.txt", "content": "made-up sample\n" },
+  { "rule": 2, "path": "docs/sample-export.xlsx", "content": "made-up sample\n" },
+  { "rule": 3, "path": "content/contacts.md", "content": "Contact jo.bloggs@made-up-domain.test for access.\n" },
+  { "rule": 4, "path": "infra/params.json", "content": "{\"tenantId\": \"12345678-1234-4abc-8def-123456789abc\"}\n" },
+  { "rule": 5, "path": "src/config.mjs", "content": "const token = \"ghp_FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE1234\";\n" },
+  { "rule": 6, "path": "registry/tools.json", "content": "{\"summary\": \"Pilot for Client Madeupco\"}\n" }
+]
