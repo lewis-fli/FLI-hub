@@ -170,9 +170,10 @@
   }
   function card(t) {
     var ok = t.available, act;
+    /* UI rule R6: card actions are secondary (ghost); All tools has no primary action (Lewis, 2026-12-02). */
     if (!ok) act = '<a class="btn btn-ghost btn-sm" data-request href="' + esc(mailto(t)) + '">Request access (email owner)</a>';
-    else if (isDesktop(t)) act = '<a class="btn btn-teal btn-sm" ' + launchAttrs(t) + ">Download (FLI staff only)</a>";
-    else act = '<a class="btn btn-primary btn-sm" ' + launchAttrs(t) + ">" + (isRag(t) ? "Open Rapid RAG" : "Open") +
+    else if (isDesktop(t)) act = '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">Download (FLI staff only)</a>";
+    else act = '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">" + (isRag(t) ? "Open Rapid RAG" : "Open") +
       '<span class="sr"> ' + esc(t.name) + " (new tab)</span></a>";
     return '<article class="card tc' + (ok ? "" : " locked") + '" data-tool="' + esc(t.id) + '" data-available="' + ok + '">' +
       '<div class="top">' + mark(t) + '<div style="min-width:0"><h3>' + esc(t.name) + "</h3>" +
@@ -285,10 +286,19 @@
   function focusSearch() { var i = $("searchInput"); i.focus(); i.select(); }
 
   /* ---------- nav drawer (narrow screens) ---------- */
+  /* UI rule R7: the drawer stays visible (.nav-closing) while it slides out, then hides. Under
+     prefers-reduced-motion there is no transition, so it hides at once (transitionend would never fire). */
   function closeNav() {
-    if (!document.body.classList.contains("nav-open")) return;
-    document.body.classList.remove("nav-open");
+    var b = document.body;
+    if (!b.classList.contains("nav-open")) return;
+    b.classList.remove("nav-open");
     if (window.FLIBar) window.FLIBar.setMenuExpanded(false);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !window.matchMedia("(max-width:900px)").matches) return;
+    b.classList.add("nav-closing");
+    var done = function () { b.classList.remove("nav-closing"); $("nav").removeEventListener("transitionend", done); };
+    $("nav").addEventListener("transitionend", done);
+    setTimeout(done, 300);
   }
   function wireBar() {
     if (!window.FLIBar) return;
@@ -384,6 +394,18 @@
   $("searchInput").addEventListener("input", renderSearch);
   $("searchAskBtn").addEventListener("click", function () { askRag($("searchInput").value); });
   $("scrim").addEventListener("click", closeNav);
+  /* UI rule R5: arrow keys move focus within each list of tools; Enter opens the focused tool natively. */
+  [["toolGroups", ".tile"], ["catGrid", ".acts a, .acts button"], ["searchResults", ".ritem a, .ritem button"]].forEach(function (l) {
+    $(l[0]).addEventListener("keydown", function (e) {
+      var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      var items = Array.prototype.slice.call($(l[0]).querySelectorAll(l[1]));
+      var i = items.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      items[Math.max(0, Math.min(items.length - 1, i + step))].focus();
+    });
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && document.body.classList.contains("nav-open")) { closeNav(); if (window.FLIBar) window.FLIBar.focusMenu(); }
   });
