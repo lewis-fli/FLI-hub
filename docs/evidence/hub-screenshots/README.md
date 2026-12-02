@@ -5,7 +5,15 @@ place of the real Entra sign-in. Nothing touched Azure. The browser run was book
 (queue row 101, SHARED-SENSITIVE, lock 07:49 to about 07:53, released, 0 leftover browsers). Result:
 `HUB-SHOTS 8 saved; 0 failures`.
 
-**Re-shot 2026-12-02 at 08:11** (queue row 107; lock released; 0 leftovers), after the tool-mark fix that
+**Re-shot 2026-12-02 at 10:04** (queue row 135), after plan step 11 (UI rules R1 to R12, docs/ui-rules.md):
+- outline card actions, so "Ask in Rapid RAG" is the one filled action (R6);
+- the neutral boundary grey (R2) and 24 px targets (R3);
+- relative dates with the absolute date on hover (R10);
+- the admin layout is unchanged.
+
+Detail: docs/evidence/ui-rules-conformance.md.
+
+**Earlier re-shoot, 2026-12-02 at 08:11** (queue row 107; lock released; 0 leftovers), after the tool-mark fix that
 followed Lewis's "your icons are off":
 - **Before the fix**, every mark sat about 3 to 4 units left of centre, with its speed lines nearly touching the
   tile's left edge, and locked cards turned every mark grey, so the Rapid tools became identical grey "R"s.

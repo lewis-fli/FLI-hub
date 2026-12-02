@@ -1,0 +1,8 @@
+/* NEGATIVE FIXTURE for `node scripts/verify.mjs ui-rules <this file> ui-rules-bad.mjs`. Every token must FAIL.
+   Faults on purpose: off-scale spacing (10px, 7px), broken nesting (.tiles gap below .tile gap, .tc padding
+   above .cat-grid gap), a transition on width lasting 1s with no easing, and no reduced-motion block. */
+.tiles{gap:8px}
+.tile{gap:12px;padding:10px}
+.cat-grid{gap:12px}
+.tc{padding:16px;gap:7px}
+.nav{transform:translateX(-100%);transition:width 1s}

@@ -20,7 +20,36 @@
   }
   function fmtTime(iso) {
     var d = new Date(iso);
-    return isNaN(d) ? "–" : d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    return isNaN(d) ? "" : d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  }
+  /* UI rule R10: relative text, with the absolute date or time in the title (docs/ui-rules.md). */
+  function plural(n, unit) { return n + " " + unit + (n === 1 ? "" : "s") + " ago"; }
+  function relDate(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd || "");
+    if (!m) return esc(ymd || "");
+    var then = new Date(+m[1], +m[2] - 1, +m[3]), now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((today - then) / 86400000), text;
+    if (days === 0) text = "today";
+    else if (days === 1) text = "yesterday";
+    else if (days === -1) text = "tomorrow";
+    else if (days < 0) text = "in " + (-days) + " days";
+    else if (days < 14) text = plural(days, "day");
+    else if (days < 63) text = plural(Math.round(days / 7), "week");
+    else if (days < 365) text = plural(Math.round(days / 30.4), "month");
+    else text = plural(Math.round(days / 365), "year");
+    return '<time datetime="' + esc(m[0]) + '" title="' + fmtDate(ymd) + '">' + text + "</time>";
+  }
+  function relTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var mins = Math.round((Date.now() - d.getTime()) / 60000), text;
+    if (mins < 1) text = "less than a minute ago";
+    else if (mins < 60) text = mins + " min ago";
+    else if (mins < 1440) text = plural(Math.round(mins / 60), "hour");
+    else text = plural(Math.round(mins / 1440), "day");
+    var abs = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " + fmtTime(iso);
+    return '<time datetime="' + esc(d.toISOString()) + '" title="' + esc(abs) + '">' + text + "</time>";
   }
   function ver(v) { v = String(v || ""); return /^v/i.test(v) ? v : "v" + v; }
   function mark(t, cls) { return window.FLIBar ? window.FLIBar.mark(t, "mk" + (cls ? " " + cls : "")) : ""; }
@@ -43,8 +72,9 @@
     return "mailto:" + t.ownerContact + "?subject=" + encodeURIComponent("Access request: " + t.name + " (" + t.role + ")") +
       "&body=" + encodeURIComponent("Please add me to the group for " + t.role + " so I can use " + t.name + ".");
   }
+  /* Returns HTML (the published date is a <time> element). */
   function howOpens(t) {
-    if (isDesktop(t)) return "Desktop download · " + ver(t.version) + " · published " + fmtDate(t.published);
+    if (isDesktop(t)) return "Desktop download · " + esc(ver(t.version)) + " · published " + relDate(t.published);
     if (isRag(t)) return "Opens Rapid RAG in a new tab";
     return "Opens in a new tab";
   }
@@ -64,6 +94,24 @@
     return '<span class="pills" data-status="' + s + '">' + pill(s) +
       (t.status !== "live" && PILL[t.status] ? pill(t.status) : "") +
       (h.label ? ' <span class="nm">' + esc(h.label) + "</span>" : "") + "</span>";
+  }
+
+  /* UI rule R8: when health arrives, update each status in place. Lists are never rebuilt under the user,
+     so focus and reading position survive. Only the [data-status] element's own children change. */
+  function updateStatuses() {
+    var byId = {};
+    state.tools.forEach(function (t) { byId[t.id] = t; });
+    ["toolGroups", "catGrid", "searchResults"].forEach(function (id) {
+      $(id).querySelectorAll("[data-tool]").forEach(function (box) {
+        var t = byId[box.getAttribute("data-tool")], el = box.querySelector("[data-status]");
+        if (!t || !el) return;
+        var tmp = document.createElement("div");
+        tmp.innerHTML = statusHtml(t);
+        var fresh = tmp.firstChild;
+        el.setAttribute("data-status", fresh.getAttribute("data-status"));
+        el.innerHTML = fresh.innerHTML;
+      });
+    });
   }
 
   function launchAttrs(t) {
@@ -90,7 +138,7 @@
       any = true;
       h += '<h3 class="grp">' + CATS[c] + '</h3><div class="tiles">';
       list.forEach(function (t) {
-        var sub = isDesktop(t) ? esc(ver(t.version)) + " · published " + fmtDate(t.published) : esc(howOpens(t));
+        var sub = isDesktop(t) ? esc(ver(t.version)) + " · published " + relDate(t.published) : howOpens(t);
         h += '<a class="tile" data-tool="' + esc(t.id) + '" ' + launchAttrs(t) + ">" + mark(t) +
           '<span><span class="t-name">' + esc(t.name) + (isDesktop(t) ? " (desktop)" : "") + "</span>" +
           '<span class="t-sub">' + sub + "</span>" + statusHtml(t) +
@@ -100,14 +148,16 @@
       h += "</div>";
     });
     $("toolGroups").innerHTML = any ? h :
-      '<div class="card empty">No tools are assigned to you yet. <a href="#tools">Browse all tools</a> to request access.</div>';
+      '<div class="card empty">Your tools appear here. There are none yet because your account isn\'t in any tool\'s access group. <a href="#tools">Browse all tools</a> to request access.</div>';
+    $("toolGroups").setAttribute("aria-busy", "false");
   }
 
   function renderAnnouncements(items) {
     $("annList").innerHTML = items.length ? items.map(function (a) {
       return '<li><span class="tag">' + esc(a.tag) + '</span><span class="title">' + esc(a.title) + "</span>" +
-        '<time datetime="' + esc(a.date) + '">' + fmtDate(a.date) + '</time><span class="body">' + esc(a.body) + "</span></li>";
-    }).join("") : '<li><span class="body">No announcements.</span></li>';
+        relDate(a.date) + '<span class="body">' + esc(a.body) + "</span></li>";
+    }).join("") : '<li><span class="body">Hub news and new tool releases appear here. There are none yet because nothing has been posted.</span></li>';
+    $("annList").setAttribute("aria-busy", "false");
   }
 
   /* ---------- catalogue ---------- */
@@ -120,15 +170,16 @@
   }
   function card(t) {
     var ok = t.available, act;
+    /* UI rule R6: card actions are secondary (ghost); All tools has no primary action (Lewis, 2026-12-02). */
     if (!ok) act = '<a class="btn btn-ghost btn-sm" data-request href="' + esc(mailto(t)) + '">Request access (email owner)</a>';
-    else if (isDesktop(t)) act = '<a class="btn btn-teal btn-sm" ' + launchAttrs(t) + ">Download (FLI staff only)</a>";
-    else act = '<a class="btn btn-primary btn-sm" ' + launchAttrs(t) + ">" + (isRag(t) ? "Open Rapid RAG" : "Open") +
+    else if (isDesktop(t)) act = '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">Download (FLI staff only)</a>";
+    else act = '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">" + (isRag(t) ? "Open Rapid RAG" : "Open") +
       '<span class="sr"> ' + esc(t.name) + " (new tab)</span></a>";
     return '<article class="card tc' + (ok ? "" : " locked") + '" data-tool="' + esc(t.id) + '" data-available="' + ok + '">' +
       '<div class="top">' + mark(t) + '<div style="min-width:0"><h3>' + esc(t.name) + "</h3>" +
       '<div class="pills">' + statusHtml(t) + (ok ? "" : pill("locked", "No access")) + "</div></div></div>" +
       "<p>" + esc(t.summary) + "</p>" +
-      "<dl><dt>Owner</dt><dd>" + esc(t.owner) + "</dd><dt>Opens</dt><dd>" + esc(howOpens(t)) + "</dd>" +
+      "<dl><dt>Owner</dt><dd>" + esc(t.owner) + "</dd><dt>Opens</dt><dd>" + howOpens(t) + "</dd>" +
       "<dt>Access</dt><dd><code>" + esc(t.role) + "</code></dd></dl>" +
       '<div class="acts">' + act + "</div></article>";
   }
@@ -142,7 +193,8 @@
       return true;
     });
     $("catGrid").innerHTML = list.map(card).join("") ||
-      '<div class="card empty">No tools match. Clear the filters to see everything.</div>';
+      '<div class="card empty">Tools appear here. None show because the filters exclude every tool. Clear the filters to see everything.</div>';
+    $("catGrid").setAttribute("aria-busy", "false");
     var locked = list.filter(function (t) { return !t.available; }).length;
     $("catCount").textContent = list.length + " of " + state.tools.length + " tools" + (locked ? " · " + locked + " need access" : "");
   }
@@ -162,7 +214,11 @@
       return words.every(function (w) { return h.indexOf(w) >= 0; });
     });
     $("searchCount").textContent = list.length + " tool" + (list.length === 1 ? "" : "s") + " match “" + q + "”";
-    $("searchResults").hidden = !list.length;
+    $("searchResults").hidden = false;
+    if (!list.length) {
+      $("searchResults").innerHTML = '<p class="empty">No tool matches “' + esc(q) + '” because no tool\'s name, purpose, owner or category contains every word you typed. Try fewer words, or <a href="#tools">browse all tools</a>.</p>';
+      return;
+    }
     $("searchResults").innerHTML = list.map(function (t) {
       var act = t.available
         ? '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">" + (isDesktop(t) ? "Download" : "Open") + '<span class="sr"> ' + esc(t.name) + "</span></a>"
@@ -179,19 +235,20 @@
     $("admErrors").hidden = rep.schema.ok;
     $("admErrors").innerHTML = (rep.schema.errors || []).map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("");
     var times = Object.keys(rep.health || {}).map(function (k) { return rep.health[k].checkedAt; }).filter(Boolean).sort();
-    $("admChecked").textContent = times.length ? fmtTime(times[times.length - 1]) : "–";
+    $("admChecked").innerHTML = times.length ? relTime(times[times.length - 1]) : "Not checked yet";
     $("regBody").innerHTML = state.tools.map(function (t) {
       var h = (rep.health || {})[t.id] || {}, src = (t.health && t.health.source) || "none";
-      var launch = esc(t.launch.type) + (isDesktop(t) ? " · " + esc(ver(t.version)) + " · published " + fmtDate(t.published) : "");
-      var hs = h.state ? (h.state === "unmonitored" ? "not monitored" : (PILL[h.state] || h.state)) : "–";
+      var launch = esc(t.launch.type) + (isDesktop(t) ? " · " + esc(ver(t.version)) + " · published " + relDate(t.published) : "");
+      var hs = h.state ? (h.state === "unmonitored" ? "not monitored" : (PILL[h.state] || h.state)) : "not checked yet";
       return '<tr data-tool="' + esc(t.id) + '"><td><code class="nw">' + esc(t.id) + "</code></td><td><b>" + esc(t.name) + "</b></td>" +
         "<td><code>" + esc(t.launch.url) + '</code><span class="sub">' + launch + "</span></td>" +
         "<td><code>" + esc(t.role).replace(/\./g, ".<wbr>") + "</code></td>" +
         '<td data-health><code class="nw">' + esc(src) + '</code><span class="sub">' + esc(hs) + (h.label ? " · " + esc(h.label) : "") +
-        (h.checkedAt ? " · " + fmtTime(h.checkedAt) : "") + "</span></td>" +
+        (h.checkedAt ? " · " + relTime(h.checkedAt) : "") + "</span></td>" +
         "<td>" + pill(PILL[t.status] ? t.status : "retired", PILL[t.status] || t.status) + "</td>" +
         "<td>" + esc(t.owner) + '<span class="sub">' + esc(t.ownerContact) + "</span></td></tr>";
     }).join("");
+    $("regBody").setAttribute("aria-busy", "false");
   }
 
   /* ---------- routing ---------- */
@@ -212,9 +269,16 @@
       var admin = !!(state.me && state.me.isAdmin);
       $("adminDenied").hidden = admin;
       $("adminBody").hidden = !admin;
+      /* Non-admins get no registry rows at all, not even loading skeletons. */
+      if (!admin && state.me) { $("regBody").innerHTML = ""; $("regBody").setAttribute("aria-busy", "false"); }
       if (admin && !adminLoaded) {
         adminLoaded = true;
-        getJson("/api/registry-report").then(renderAdmin).catch(function (e) { adminLoaded = false; showError(e); });
+        getJson("/api/registry-report").then(renderAdmin).catch(function (e) {
+          adminLoaded = false;
+          ["admEntries", "admSchema", "admChecked"].forEach(function (id) { $(id).textContent = "Not loaded"; });
+          $("regBody").innerHTML = ""; $("regBody").setAttribute("aria-busy", "false");
+          showError(e);
+        });
       }
     }
     closeNav();
@@ -222,10 +286,19 @@
   function focusSearch() { var i = $("searchInput"); i.focus(); i.select(); }
 
   /* ---------- nav drawer (narrow screens) ---------- */
+  /* UI rule R7: the drawer stays visible (.nav-closing) while it slides out, then hides. Under
+     prefers-reduced-motion there is no transition, so it hides at once (transitionend would never fire). */
   function closeNav() {
-    if (!document.body.classList.contains("nav-open")) return;
-    document.body.classList.remove("nav-open");
+    var b = document.body;
+    if (!b.classList.contains("nav-open")) return;
+    b.classList.remove("nav-open");
     if (window.FLIBar) window.FLIBar.setMenuExpanded(false);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !window.matchMedia("(max-width:900px)").matches) return;
+    b.classList.add("nav-closing");
+    var done = function () { b.classList.remove("nav-closing"); $("nav").removeEventListener("transitionend", done); };
+    $("nav").addEventListener("transitionend", done);
+    setTimeout(done, 300);
   }
   function wireBar() {
     if (!window.FLIBar) return;
@@ -245,15 +318,25 @@
   /* ---------- data ---------- */
   function getJson(p) {
     return fetch(p, { credentials: "same-origin", headers: { Accept: "application/json" } }).then(function (r) {
-      if (!r.ok) { var e = new Error(p + " returned " + r.status); e.status = r.status; throw e; }
+      if (!r.ok) { var e = new Error(p + " returned " + r.status); e.status = r.status; e.endpoint = p; throw e; }
       return r.json();
-    });
+    }, function (err) { var e = new Error(p + " could not be reached"); e.endpoint = p; e.network = true; throw e; });
   }
+  /* UI rule R11: every error says what failed (the endpoint) and what to check. */
+  var WHAT = { "/api/me": "your account", "/api/tools": "your tools", "/api/health": "tool health",
+    "/api/announcements": "announcements", "/api/registry-report": "the registry report" };
+  function errorText(e) {
+    var ep = (e && e.endpoint) || "the Hub", what = WHAT[ep] || "the Hub";
+    if (e && e.status === 401) return "You're not signed in, so " + what + " (" + ep + ") didn't load. Reload the page to sign in.";
+    return "Couldn't load " + what + " (" + (e && e.message ? e.message : ep + " failed") + "). Check you're still signed in " +
+      "(reload to sign in again) and that your network connection works. If both are fine, the Hub itself may be down: /healthz shows its status.";
+  }
+  var errors = [];
   function showError(e) {
     var el = $("loadError");
+    errors.push(errorText(e));
     el.hidden = false;
-    el.textContent = e && e.status === 401 ? "You're not signed in. Reload the page to sign in." :
-      "Something went wrong loading the Hub (" + (e && e.message ? e.message : "unknown error") + "). Reload to try again.";
+    el.innerHTML = errors.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("");
   }
   function rerenderStatus() { renderHome(); renderCat(); if (!$("view-search").hidden) renderSearch(); }
 
@@ -271,14 +354,23 @@
       document.documentElement.setAttribute("data-loaded", "tools");
       return getJson("/api/health").then(function (d) {
         state.health = d.health || {};
-        rerenderStatus();
+        updateStatuses();
         document.documentElement.setAttribute("data-health", "loaded");
       });
-    }).catch(showError);
+    }).catch(function (e) {
+      if (e && e.endpoint !== "/api/health") {
+        ["toolGroups", "catGrid"].forEach(function (id) { $(id).innerHTML = ""; $(id).setAttribute("aria-busy", "false"); });
+      }
+      showError(e);
+    });
     getJson("/api/announcements").then(function (d) {
       renderAnnouncements(d.items || []);
       document.documentElement.setAttribute("data-announcements", "loaded");
-    }).catch(function () { renderAnnouncements([]); });
+    }).catch(function (e) {
+      /* Never show a failure as an empty list (R11). */
+      $("annList").innerHTML = '<li class="err" role="alert"><span class="body">' + esc(errorText(e)) + "</span></li>";
+      $("annList").setAttribute("aria-busy", "false");
+    });
   }
 
   /* ---------- events ---------- */
@@ -302,6 +394,18 @@
   $("searchInput").addEventListener("input", renderSearch);
   $("searchAskBtn").addEventListener("click", function () { askRag($("searchInput").value); });
   $("scrim").addEventListener("click", closeNav);
+  /* UI rule R5: arrow keys move focus within each list of tools; Enter opens the focused tool natively. */
+  [["toolGroups", ".tile"], ["catGrid", ".acts a, .acts button"], ["searchResults", ".ritem a, .ritem button"]].forEach(function (l) {
+    $(l[0]).addEventListener("keydown", function (e) {
+      var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      var items = Array.prototype.slice.call($(l[0]).querySelectorAll(l[1]));
+      var i = items.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      items[Math.max(0, Math.min(items.length - 1, i + step))].focus();
+    });
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && document.body.classList.contains("nav-open")) { closeNav(); if (window.FLIBar) window.FLIBar.focusMenu(); }
   });

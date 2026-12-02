@@ -52,7 +52,7 @@ of Rapid RAG's production group. Parameters: placeholders, kept outside the repo
 | W1 | `az deployment group what-if -g Internal_Onboarding_Tool_Resource_Group --template-file infra/main.bicep` (plan created by the template, as designed) | **Failed preflight:** `SubscriptionIsOverQuotaForSku`, "Current Limit (B1 App Service instances): 0 … Amount required … 1". **FLI-Staging cannot create a B1 plan until its quota is raised.** Azure's suggested fix: request quota at https://aka.ms/azure-quota (Provider: App Service), or use another region or SKU. |
 | W2 | The same, with `existingPlanId` set to a plan ID that doesn't exist, to skip the plan and check the rest | **Succeeded.** It would **Create** 6 resources: `userAssignedIdentities/id-fli-hub`, `sites/fli-hub-whatif`, `basicPublishingCredentialsPolicies/ftp` and `/scm`, `config/authsettingsV2`, `config/slotConfigNames`. The group's 8 existing PipeLearn resources show as **Ignore**. Nothing would be modified or deleted. |
 | R1 | `az webapp list-runtimes --os linux` | 40 runtimes. Node: `NODE:26` (Active, EOL 2029-04-30), `NODE:24-lts` (Active, EOL 2028-04-30), `NODE:22-lts` (**support "Near"**, EOL 2027-04-30). |
-| — | `az webapp list`, `az appservice plan list` | Both empty: FLI-Staging has no App Service apps or plans. |
+| none | `az webapp list`, `az appservice plan list` | Both empty: FLI-Staging has no App Service apps or plans. |
 
 **Runtime string.** The CLI lists runtimes with a colon (`NODE:22-lts`), and Learn's Node page (updated
 2026-11-25) shows only the CLI form `--runtime "NODE:26"`. The template sets the ARM property `linuxFxVersion`

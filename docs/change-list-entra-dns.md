@@ -106,7 +106,7 @@ stops working; there is no fallback because no client secret exists.
 
 | Value | Description | Registry id |
 |---|---|---|
-| `Hub.Admin` | Hub admin view (registry, health, schema) | — |
+| `Hub.Admin` | Hub admin view (registry, health, schema) | none |
 | `Hub.RapidLink.User` | Rapid Link tile | `rapid-link` |
 | `Hub.RapidReport.User` | Rapid Report tile | `rapid-report` |
 | `Hub.RapidInfo.User` | Rapid Info tile | `rapid-info` |
