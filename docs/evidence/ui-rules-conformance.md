@@ -93,6 +93,24 @@ network request, popup or URL change. A `mailto:` request-access link does none 
 like a failure even though the link was activated. The check now records the link's activation (the click that
 Enter fires) and prevents the hand-off to the mail client. This is a ruling (11-5).
 
+**Gate round 1 fix (narrowed).** The gate review found that d2dc312 accepted a recorded activation for every
+link, which is looser than the plan's proof for launch links. The fix:
+- Activation now counts only for `mailto:` links.
+- Launch links must show a popup, an external request or a URL change.
+- The red proof used a temporary worktree (never committed) whose `app.js` cancelled Enter on the home tiles.
+  Booked row 138, exit 1:
+
+  ```
+  rules: 14 view-widths; targets ok (238 elements); one primary (14 views); boundaries ok (11 pairs); states ok (22 classes); arrows FAIL; escape ok (2 popovers); no reflow (3 lists); times ok (46 times); skeleton empty error ok (7 cases); 1 failures
+  FAIL [arrows] home tiles: Enter did not open 'https://example.invalid/downloads/rapid-cga'
+  ```
+
+- The worktree was then removed, and the real repo was re-run green at booked row 139, exit 0:
+
+  ```
+  rules: 14 view-widths; targets ok (238 elements); one primary (14 views); boundaries ok (11 pairs); states ok (22 classes); arrows ok (4 lists); escape ok (2 popovers); no reflow (3 lists); times ok (46 times); skeleton empty error ok (7 cases); 0 failures
+  ```
+
 ## Final results, step 11 (UI at `85f34c9`)
 
 | CHECK | Output | EXPECT met |
@@ -125,8 +143,9 @@ Enter fires) and prevents the hand-off to the mail client. This is a ruling (11-
   verb.
 - **11-4.** An empty state passes R11's "says why" when it contains "because". The copy is written to that
   shape.
-- **11-5.** The `--rules` arrows token counts a link's activation on Enter as "opens", because `mailto:` links
-  fire no request.
+- **11-5** (narrowed after gate round 1). The `--rules` arrows token counts a link's activation on Enter as
+  "opens" **only for `mailto:` links**, because they fire no request. Launch links still need a popup, an
+  external request or a URL change, as the plan says.
 - **11-6.** Arrow keys move linearly through each list (Left/Up previous, Right/Down next), not
   column-by-column, so focus order matches reading order across the separate category groups on Home.
 - **11-7.** For non-admins, the admin skeleton rows are removed, so the "admin hidden" CHECK (0 registry rows)
