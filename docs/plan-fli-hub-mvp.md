@@ -518,6 +518,9 @@ neutral grey"**.
 - Both reviewer rulings stand: the per-tool Open and Download buttons become outline (secondary) buttons, and
   Ask stays the one primary.
 - Merging needs his own words again after the end gate. No push unless he asks.
+- **Revision 3** (Lewis, 2026-12-02, about 09:20, his own selection, relayed by claude-config-ad): **"PC4 rev 3:
+  build" ("Yes, build")**. The build starts at 11.1. Before every booked run, check `.hw-lock` and wait while
+  an EXCLUSIVE lock is held.
 
 **Why.** Lewis, 2026-12-02: "make sure that moving forward these changes and additions are following our UX/UI
 specs md file". The same day he ruled that the hub follows the "UI rules" section of
