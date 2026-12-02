@@ -509,7 +509,15 @@ Each check is recorded in `docs/evidence/`.
 The plan-reviewer reviews in gate mode. No merge to `main` until the gate passes and Lewis approves the merge
 in his own words. No push until Lewis approves (P2).
 
-### 11. UI rules conformance (PC4, revision 2, 2026-12-02): AWAITING LEWIS'S APPROVAL OF PC4. Build nothing until it is approved.
+### 11. UI rules conformance (PC4, revision 2, 2026-12-02): APPROVED by Lewis, build after the re-review clears
+
+**Lewis's approval** (2026-12-02, about 09:20, his own selection, relayed by claude-config-ad): **"Approve, new
+neutral grey"**.
+- PC4 is approved for build as amended.
+- The field, ghost and toggle borders use a darker neutral grey that is not a brand colour.
+- Both reviewer rulings stand: the per-tool Open and Download buttons become outline (secondary) buttons, and
+  Ask stays the one primary.
+- Merging needs his own words again after the end gate. No push unless he asks.
 
 **Why.** Lewis, 2026-12-02: "make sure that moving forward these changes and additions are following our UX/UI
 specs md file". The same day he ruled that the hub follows the "UI rules" section of
