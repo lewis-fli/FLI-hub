@@ -1,0 +1,79 @@
+# UI rules conformance (plan step 11, PC4): evidence
+
+**Rules:** [docs/ui-rules.md](../ui-rules.md), R1 to R12.
+
+**Approval:** Lewis, 2026-12-02: "Approve, new neutral grey", then "PC4 rev 3: build".
+
+Every browser run was booked through `hw_lock.run_booked` (SHARED-SENSITIVE). The lock was released each time,
+with 0 leftovers. Em-dash findings are recorded as file:line only, never as the character.
+
+## 11.1 Harness, red on the unchanged UI (UI as at 01c8240)
+
+### Static: `node scripts/verify.mjs ui-rules` (exit 1)
+
+```
+ui-rules: FAIL spacing; FAIL nesting; FAIL motion; FAIL em dashes; FAIL dash placeholders; us spellings 0
+```
+
+| Token | Finding |
+|---|---|
+| spacing | **68** off-scale declarations: 51 in `public/styles.css`, 13 in the `public/bar.js` CSS, 4 in `public/bar-demo.html`. The full list is in the command output, as file:line, selector and declaration. |
+| nesting | 2 broken pairs: `.tile` gap 12 is not below `.tiles` gap 12, and `.tc` padding 16 is not below `.cat-grid` gap 14. The other 5 pairs pass. |
+| motion | `public/styles.css:164` `.nav` animates `visibility`; the drawer base has no ease-in; the drawer open rule `body.nav-open .nav` has no ease-out. |
+| em dashes | 3: `docs/change-list-entra-dns.md:109`, `docs/evidence/hub-mvp-build-report.md:33`, `docs/evidence/step9-part1.md:55`. |
+| dash placeholders | 6: `public/app.js:23, 182, 186`; `public/index.html:124, 125, 126`. |
+| us spellings | **Green** on the unchanged UI. The fault-injection proof is the negative fixture below, which fails with "color" and "gray". |
+
+### Static negative fixture (exit 1, EXPECT met)
+
+`node scripts/verify.mjs ui-rules test/verify-fixtures/ui-rules-bad.css scripts/verify/fixtures/ui-rules-bad.mjs`
+
+```
+ui-rules: FAIL spacing; FAIL nesting; FAIL motion; FAIL em dashes; FAIL dash placeholders; FAIL us spellings
+```
+
+The fixture module is at `scripts/verify/fixtures/`, not `test/verify-fixtures/`. Builder ruling: `node --test`
+treats every `.mjs` under `test/` as a test file, and would count the fixture as a passing test, inflating the
+suite to 57.
+
+### Browser: `python -I scripts/ui_check.py --rules` (booked row 118, 09:30; exit 1)
+
+```
+rules: 14 view-widths; targets FAIL; one primary FAIL; boundaries FAIL; states FAIL; arrows FAIL; escape FAIL; no reflow FAIL; times FAIL; skeleton empty error FAIL; 9 failures
+```
+
+Detail is in the log (`test-output/ui_check.log`). In summary:
+
+| Token | Red on the unchanged UI |
+|---|---|
+| targets | `#catMine` is 13 × 13 on All tools (both principals, both widths). The Home "Request access (email owner)" link is 168 × 17. |
+| one primary | Home: 0 `.btn-primary`, with the Ask button and 3 chips filled. All tools: the PipeLearn "Open" is primary, and the ghost "Request access" links read as filled. |
+| boundaries | Field and select borders `#8A99A8`: 2.74:1 (lower side, against `#F6F8FA`). `.btn-ghost` `#B9C6D3`: 1.56:1. Also the `.chip` and bar-search borders, the `.tile` edge, and the ring on the navy card. |
+| states | Missing `:active` on all 22 classes; missing hover or disabled on many (for example `.btn`, `.seg button`, `.field input`, `#catMine`). |
+| arrows | ArrowRight leaves focus at index 0 in all 4 lists. |
+| escape | Both popovers close, but focus doesn't return to their button. |
+| no reflow | `#toolGroups`, `#catGrid` and `#searchResults` are rebuilt when health arrives, and the focused tile is lost. |
+| times | Every `<time>` is absolute ("1 Dec 2026", "30 Sep 2026") with no `title`. |
+| skeleton empty error | No `aria-busy` or skeletons while `/api/tools` loads. Errors say "Something went wrong loading the Hub" without naming what to check. Empty states don't say why. |
+
+### Existing CHECKs on the unchanged UI, with the harness in place (booked row 121, 09:31)
+
+| CHECK | Output | EXPECT met |
+|---|---|---|
+| `--principal Hub.PipeLearn.User` | `pipelearn available; 9 greyed with mailto request-access; admin hidden; bar ok; bar.js served; ctrl-k opens search; announcements shown; ask maxlength 1000; ask warning shown; ask href ok; not-monitored label ok; 0 failures` | yes |
+| `--principal Hub.Admin,Hub.RapidCGA.User,Hub.RotateCoordinates.User` | `admin visible; health and schema shown; cga v3.0.1 link ok; rotate link ok; 0 failures` | yes |
+| `--a11y` | `8 view-widths; 0 failures` | yes |
+| `--icons` | `icons: 10 marks checked; 0 failures` | yes |
+| `node --test` | `tests 56, pass 56, fail 0` (after the fixture move) | yes |
+
+## Rulings I made (step 11)
+
+- **11-1.** The fixture module is in `scripts/verify/fixtures/`, because `node --test` would count it as a test.
+- **11-2.** The R4 class count is 22, with the `.btn` variants listed separately (`.btn`, `.btn-primary`,
+  `.btn-ghost`, `.btn-teal`). 13 of them are buttons or form controls; revision 3 said "12 B". `.btn-sm` is a
+  size modifier only.
+- **11-3.** The US-spelling scan covers `public/`, `docs/*.md` and `docs/evidence/*.md`. "license" is flagged
+  only as a noun (after "a", "the", "this", "its" or "their"), because British English uses "license" as a
+  verb.
+- **11-4.** An empty state passes R11's "says why" when it contains "because". The copy is written to that
+  shape.

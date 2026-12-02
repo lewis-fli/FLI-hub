@@ -16,6 +16,7 @@ Book the laptop first (C:/Users/LewisCox/dev/HW-BOOKING.md); this script does no
 import argparse
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -564,16 +565,367 @@ def icon_checks():
     return f"icons: {marks} marks checked; {run.failures} failures"
 
 
+# ---------------------------------------------------------------- --rules (plan step 11, PC4; docs/ui-rules.md)
+# Browser half of the UI rules: R2, R3, R4, R5, R6, R8, R10 and R11. Each token prints only when it passes,
+# with its count; a failing token prints "<name> FAIL" and its detail goes to the log.
+RULES_USER = "Hub.PipeLearn.User"
+RULES_ADMIN = "Hub.Admin,Hub.PipeLearn.User,Hub.RapidCGA.User,Hub.RotateCoordinates.User,Hub.RapidRAG.User"
+RULES_VIEWS = {RULES_USER: ["#home", "#tools", "#search/rapid"], RULES_ADMIN: ["#home", "#tools", "#search/rapid", "#admin"]}
+# R4 interactive classes (plan step 11, R4 row). key -> (needs disabled, page)
+STATE_CLASSES = {
+    ".btn": (True, "hub"), ".btn-primary": (True, "hub"), ".btn-ghost": (True, "hub"), ".btn-teal": (True, "hub"),
+    ".chip": (True, "hub"), ".seg button": (True, "hub"), ".tile": (False, "hub"),
+    ".nav a": (False, "hub"), ".skip": (False, "hub"), ".field input": (True, "hub"),
+    ".filters select": (True, "hub"), "#catMine": (True, "hub"), ".ask textarea": (True, "hub"),
+    ".ask .meta a": (False, "hub"), ".empty a": (False, "hub"), ".fli-bar-btn": (True, "hub"),
+    ".fli-bar-avatar": (True, "hub"), ".fli-bar-brand": (False, "hub"), ".fli-bar-search input": (True, "hub"),
+    ".fli-bar-apps a": (False, "hub"), ".fli-bar-user a": (False, "hub"), ".tool-head a": (False, "demo"),
+}
+STATE_COUNT = len(STATE_CLASSES)  # 22 (plan step 11, R4); .btn-sm is a size modifier, not a separate class
+INTERACTIVE = 'a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])'
+
+RULES_PAGE_JS = r"""(SEL) => {
+  const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !e.closest('[hidden]'); };
+  const solid = c => { const m = c.match(/[\d.]+/g); return m && (m.length < 4 || +m[3] === 1) ? m.slice(0, 3).map(Number) : null; };
+  const bgOf = e => { for (let x = e; x; x = x.parentElement) { const c = solid(getComputedStyle(x).backgroundColor); if (c) return c; } return [255, 255, 255]; };
+  const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].join('.') : '')) + ' "' + (e.innerText || e.value || e.getAttribute('aria-label') || '').trim().slice(0, 30) + '"';
+  const els = [...document.querySelectorAll(SEL)].filter(vis).filter(e => !e.classList.contains('skip'));
+  const small = els.map(e => { const r = e.getBoundingClientRect(); return {w: r.width, h: r.height, n: name(e)}; })
+    .filter(x => x.w < 24 || x.h < 24).map(x => `${x.n} ${Math.round(x.w)}x${Math.round(x.h)}`);
+  const main = document.querySelector('main');
+  const acts = [...main.querySelectorAll('.btn,.chip,button')].filter(vis)
+    .filter(e => !e.hasAttribute('aria-pressed') && e.getAttribute('aria-current') == null);
+  const primaries = acts.filter(e => e.classList.contains('btn-primary')).map(name);
+  const filled = acts.filter(e => !e.classList.contains('btn-primary')).filter(e => {
+    const own = solid(getComputedStyle(e).backgroundColor); if (!own) return false;
+    const under = bgOf(e.parentElement); return own.some((v, i) => Math.abs(v - under[i]) > 2); }).map(name);
+  const times = [...document.querySelectorAll('time')].filter(vis).map(t => ({n: name(t), dt: t.getAttribute('datetime'), title: t.getAttribute('title'), text: t.textContent.trim()}));
+  return {count: els.length, small, primaries, filled, times};
+}"""
+
+STATES_JS = r"""(keys) => {
+  const sels = [];
+  for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; }
+    const walk = list => { for (const r of list) { if (r.selectorText) sels.push(...r.selectorText.split(',').map(s => s.trim())); if (r.cssRules) walk(r.cssRules); } };
+    walk(rs); }
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\#]/g, '\\$&');
+  const has = (key, states) => sels.some(s => states.some(st => new RegExp('(^|\\s)' + esc(key) + '(\\[[^\\]]*\\]|\\.[\\w-]+)*' + esc(st) + '(\\s|$|::|\\[|:)').test(s)));
+  const globalFocus = sels.some(s => s === ':focus-visible' || s === '*:focus-visible');
+  const barFocus = sels.some(s => s === '.fli-bar :focus-visible');
+  const out = {};
+  for (const [key, needsDisabled] of keys) {
+    const miss = [];
+    if (!has(key, [':hover'])) miss.push('hover');
+    if (!(has(key, [':focus-visible']) || globalFocus || (barFocus && key.startsWith('.fli-bar')))) miss.push('focus-visible');
+    if (!has(key, [':active'])) miss.push('active');
+    if (needsDisabled && !has(key, [':disabled', '[disabled]', '[aria-disabled="true"]'])) miss.push('disabled');
+    out[key] = miss;
+  }
+  return out;
+}"""
+
+LUM_JS = r"""() => { window.__lum = c => { const m = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+  window.__ratio = (a, b) => { const x = window.__lum(a), y = window.__lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  window.__bgOf = e => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; const m = c.match(/[\d.]+/g); if (m && (m.length < 4 || +m[3] === 1)) return c; } return 'rgb(255, 255, 255)'; };
+  return true; }"""
+
+# (label, view, selector): border measured against the control's own fill and its container's background.
+BOUNDARIES = [
+    ("search field", "#search/rapid", "#searchInput"), ("tools filter field", "#tools", "#catQ"),
+    ("status select", "#tools", "#catStatus"), ("filter chip", "#tools", ".seg button:not([aria-pressed='true'])"),
+    ("ghost button", "#tools", ".btn-ghost"), ("ask chip", "#home", ".chip"),
+    ("bar search", "#home", "#fli-bar-q"), ("tile edge", "#home", ".tile"),
+]
+# (label, view, selector): focus ring colour against the container background.
+RINGS = [("ring on light", "#home", ".tile"), ("ring on navy card", "#home", "#askInput"),
+         ("ring on navy bar", "#home", ".fli-bar-appsbtn")]
+
+
+def rules_checks():
+    run, external, console = Run(), [], []
+    log(f"\n=== {datetime.now().isoformat(timespec='seconds')} --rules")
+    vw = 0
+    n_targets, small = 0, []
+    primary_views, primary_bad = 0, []
+    times, time_bad = 0, []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            for principal, views in RULES_VIEWS.items():
+                srv = Server(principal)
+                try:
+                    for width in (390, 1280):
+                        for view in views:
+                            ctx, page = new_page(browser, srv.base, width, external, console)
+                            try:
+                                load(page, srv.base, view)
+                                page.wait_for_timeout(300)
+                                r = page.evaluate(RULES_PAGE_JS, INTERACTIVE)
+                                vw += 1
+                                n_targets += r["count"]
+                                small += [f"{principal.split(',')[0]} {view}@{width}: {s}" for s in r["small"]]
+                                primary_views += 1
+                                if len(r["primaries"]) > 1 or r["filled"]:
+                                    primary_bad.append(f"{view}@{width}: primaries {r['primaries']} filled {r['filled'][:6]}")
+                                for t in r["times"]:
+                                    times += 1
+                                    if not (t["dt"] and t["title"] and re.search(r"\b(today|yesterday|ago|tomorrow|in \d)", t["text"], re.I)):
+                                        time_bad.append(f"{view}@{width}: {t['n']} title={t['title']!r}")
+                            finally:
+                                ctx.close()
+                    if principal == RULES_ADMIN:
+                        tok_b = boundary_tokens(run, browser, srv, external, console)
+                        tok_s = state_tokens(run, browser, srv, external, console)
+                        tok_a = arrow_tokens(run, browser, srv, external, console)
+                        tok_e = escape_tokens(run, browser, srv, external, console)
+                        tok_r = reflow_tokens(run, browser, srv, external, console)
+                        tok_k = state_case_tokens(run, browser, srv, external, console)
+                finally:
+                    srv.stop()
+        finally:
+            browser.close()
+    tokens = [f"{vw} view-widths"]
+    tokens.append(f"targets ok ({n_targets} elements)" if not small else run.fail("targets", "; ".join(small[:12])))
+    tokens.append(f"one primary ({primary_views} views)" if not primary_bad else run.fail("one primary", " | ".join(primary_bad[:8])))
+    tokens += [tok_b, tok_s, tok_a, tok_e, tok_r]
+    tokens.append(f"times ok ({times} times)" if times and not time_bad else run.fail("times", "; ".join(time_bad[:8]) or "no <time> elements"))
+    tokens.append(tok_k)
+    if console:
+        log("console (not a token): " + "; ".join(console[:5]))
+    return "rules: " + "; ".join(tokens) + f"; {run.failures} failures"
+
+
+def boundary_tokens(run, browser, srv, external, console):
+    bad, n = [], 0
+    ctx, page = new_page(browser, srv.base, 1280, external, console)
+    try:
+        for label, view, sel in BOUNDARIES:
+            load(page, srv.base, view)
+            page.evaluate(LUM_JS)
+            r = page.evaluate("""(sel) => { const e = document.querySelector(sel); if (!e) return null;
+                const s = getComputedStyle(e); const own = s.backgroundColor; const under = window.__bgOf(e.parentElement);
+                const ownSolid = (own.match(/[\\d.]+/g) || []).length < 4 || +own.match(/[\\d.]+/g)[3] === 1;
+                const fill = ownSolid ? own : under;
+                return {w: s.borderTopWidth, c: s.borderTopColor, a: window.__ratio(s.borderTopColor, fill), b: window.__ratio(s.borderTopColor, under)}; }""", sel)
+            if r is None:
+                bad.append(f"{label}: {sel} not found on {view}")
+                continue
+            n += 1
+            low = min(r["a"], r["b"])
+            if r["w"] == "0px" or low < 3:
+                bad.append(f"{label} ({sel}): border {r['w']} {r['c']} {low:.2f}:1")
+        for label, view, sel in RINGS:
+            load(page, srv.base, view)
+            page.evaluate(LUM_JS)
+            page.keyboard.press("Shift")
+            page.focus(sel)
+            r = page.evaluate("""(sel) => { const e = document.querySelector(sel); const s = getComputedStyle(e);
+                return {style: s.outlineStyle, c: s.outlineColor, r: window.__ratio(s.outlineColor, window.__bgOf(e.parentElement))}; }""", sel)
+            n += 1
+            if r["style"] == "none" or r["r"] < 3:
+                bad.append(f"{label} ({sel}): outline {r['style']} {r['c']} {r['r']:.2f}:1")
+    finally:
+        ctx.close()
+    return f"boundaries ok ({n} pairs)" if not bad and n >= 9 else run.fail("boundaries", "; ".join(bad) or f"only {n} pairs")
+
+
+def state_tokens(run, browser, srv, external, console):
+    bad = []
+    keys = {"hub": [], "demo": []}
+    for k, (dis, where) in STATE_CLASSES.items():
+        keys[where].append([k, dis])
+    ctx, page = new_page(browser, srv.base, 1280, external, console)
+    try:
+        load(page, srv.base, "#home")
+        res = page.evaluate(STATES_JS, keys["hub"])
+        page.goto(srv.base + "/bar-demo.html")
+        page.wait_for_selector("[data-fli-bar]", timeout=TIMEOUT_MS)
+        res.update(page.evaluate(STATES_JS, keys["demo"]))
+    finally:
+        ctx.close()
+    for k, miss in res.items():
+        if miss:
+            bad.append(f"{k}: no {', '.join(miss)}")
+    if not res:
+        bad.append("no classes enumerated")
+    return f"states ok ({STATE_COUNT} classes)" if not bad else run.fail("states", "; ".join(bad))
+
+
+# (label, view, list item selector, open-popover selector or None)
+ARROW_LISTS = [("home tiles", "#home", "#toolGroups .tile", None),
+               ("all tools actions", "#tools", "#catGrid .tc .acts a, #catGrid .tc .acts button", None),
+               ("search results", "#search/rapid", "#searchResults .ritem a, #searchResults .ritem button", None),
+               ("app switcher", "#home", ".fli-bar-apps a", ".fli-bar-appsbtn")]
+
+
+def arrow_tokens(run, browser, srv, external, console):
+    bad = []
+    for label, view, sel, opener in ARROW_LISTS:
+        ctx, page = new_page(browser, srv.base, 1280, external, console)
+        try:
+            load(page, srv.base, view)
+            if opener:
+                page.click(opener)
+                page.wait_for_selector(sel.split(",")[0].strip(), state="visible", timeout=TIMEOUT_MS)
+            items = page.locator(sel)
+            if items.count() < 2:
+                bad.append(f"{label}: fewer than 2 items")
+                continue
+            items.nth(0).focus()
+            idx = "els => els.indexOf(document.activeElement)"
+            steps = [("ArrowRight", lambda i: i == 1), ("ArrowLeft", lambda i: i == 0),
+                     ("ArrowDown", lambda i: i > 0), ("ArrowUp", lambda i: i == 0)]
+            for key, ok in steps:
+                page.keyboard.press(key)
+                i = page.eval_on_selector_all(sel, idx)
+                if not ok(i):
+                    bad.append(f"{label}: {key} left focus at index {i}")
+                    break
+            else:
+                href = items.nth(0).get_attribute("href") or ""
+                before = len(external)
+                with_hash = page.url
+                page.keyboard.press("Enter")
+                page.wait_for_timeout(400)
+                opened = page.evaluate("window.__opened || []")
+                if not (len(external) > before or opened or page.url != with_hash or (href and href.startswith("#"))):
+                    bad.append(f"{label}: Enter did not open {href!r}")
+        except Exception as e:  # noqa: BLE001
+            bad.append(f"{label}: {e}".splitlines()[0])
+        finally:
+            ctx.close()
+    return "arrows ok (4 lists)" if not bad else run.fail("arrows", "; ".join(bad))
+
+
+def escape_tokens(run, browser, srv, external, console):
+    bad = []
+    for label, btn, pop in [("app switcher", ".fli-bar-appsbtn", ".fli-bar-apps"), ("account", ".fli-bar-avatar", ".fli-bar-user")]:
+        ctx, page = new_page(browser, srv.base, 1280, external, console)
+        try:
+            load(page, srv.base, "#home")
+            page.click(btn)
+            page.wait_for_selector(pop, state="visible", timeout=TIMEOUT_MS)
+            page.keyboard.press("Tab")
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(200)
+            shut = not page.is_visible(pop)
+            back = page.evaluate("(s) => document.activeElement === document.querySelector(s)", btn)
+            if not (shut and back):
+                bad.append(f"{label}: closed={shut} focus back on button={back}")
+        except Exception as e:  # noqa: BLE001
+            bad.append(f"{label}: {e}".splitlines()[0])
+        finally:
+            ctx.close()
+    return "escape ok (2 popovers)" if not bad else run.fail("escape", "; ".join(bad))
+
+
+OBSERVE_JS = r"""(ids) => { window.__muts = [];
+  for (const id of ids) { const el = document.getElementById(id); if (!el) { window.__muts.push(id + ' missing'); continue; }
+    new MutationObserver(recs => { for (const r of recs) { if (r.type !== 'childList') continue;
+      const t = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+      if (!(t && t.closest('[data-status]'))) window.__muts.push(id + ': ' + (t ? (t.id || t.className || t.tagName) : '?')); } })
+      .observe(el, {childList: true, subtree: true}); }
+  return true; }"""
+
+
+def reflow_tokens(run, browser, srv, external, console):
+    bad = []
+    for view, ids, focus in [("#home", ["toolGroups", "catGrid"], "#toolGroups .tile"), ("#search/rapid", ["searchResults"], None)]:
+        ctx, page = new_page(browser, srv.base, 1280, external, console)
+        held = []
+        page.route("**/api/health", lambda route: held.append(route))
+        try:
+            page.goto(srv.base + "/" + view)
+            page.wait_for_selector("html[data-loaded='tools']", timeout=TIMEOUT_MS)
+            page.wait_for_timeout(200)
+            page.evaluate(OBSERVE_JS, ids)
+            if focus:
+                page.focus(focus)
+                page.evaluate("() => { window.__focused = document.activeElement; }")
+            deadline = time.time() + 10
+            while not held and time.time() < deadline:
+                page.wait_for_timeout(50)
+            for r in held:
+                r.continue_()
+            page.wait_for_selector("html[data-health='loaded']", timeout=TIMEOUT_MS)
+            page.wait_for_timeout(300)
+            muts = page.evaluate("window.__muts")
+            for m in muts[:6]:
+                bad.append(f"{view} {m}")
+            if focus and not page.evaluate("() => window.__focused === document.activeElement && window.__focused.isConnected"):
+                bad.append(f"{view}: focused tile lost when health arrived")
+        except Exception as e:  # noqa: BLE001
+            bad.append(f"{view}: {e}".splitlines()[0])
+        finally:
+            ctx.close()
+    return "no reflow (3 lists)" if not bad else run.fail("no reflow", "; ".join(bad))
+
+
+ERROR_OK = re.compile(r"(sign[- ]in|network|/healthz)", re.I)
+
+
+def state_case_tokens(run, browser, srv, external, console):
+    bad, n = [], 0
+    # 1. skeleton while /api/tools is delayed
+    ctx, page = new_page(browser, srv.base, 1280, external, console)
+    held = []
+    page.route("**/api/tools", lambda route: held.append(route))
+    try:
+        page.goto(srv.base + "/#home")
+        page.wait_for_timeout(600)
+        sk = page.evaluate("() => ({busy: document.getElementById('toolGroups')?.getAttribute('aria-busy'), n: document.querySelectorAll('#toolGroups .skeleton').length})")
+        n += 1
+        if sk["busy"] != "true" or sk["n"] < 1:
+            bad.append(f"skeleton while /api/tools loads: aria-busy={sk['busy']} skeletons={sk['n']}")
+        for r in held:
+            r.continue_()
+    finally:
+        ctx.close()
+    # 2-5. a 500 from each endpoint shows an error naming it and what to check
+    for ep, view in [("/api/tools", "#home"), ("/api/health", "#home"), ("/api/announcements", "#home"), ("/api/registry-report", "#admin")]:
+        ctx, page = new_page(browser, srv.base, 1280, external, console)
+        page.route("**" + ep, lambda route: route.fulfill(status=500, body="test failure"))
+        try:
+            page.goto(srv.base + "/" + view)
+            page.wait_for_timeout(1200)
+            texts = page.evaluate("""() => [...document.querySelectorAll('[role=alert], .err, .notice')]
+                .filter(e => e.offsetParent !== null).map(e => e.innerText)""")
+            n += 1
+            if not any(ep in t and ERROR_OK.search(t) for t in texts):
+                bad.append(f"500 on {ep}: no error naming it and what to check (seen: {[t[:60] for t in texts]})")
+        finally:
+            ctx.close()
+    # 6. search with no matches, 7. empty announcements: the empty state says why ("because")
+    for label, view, route, sel in [("no search matches", "#search/zzqqxx", None, "#searchResults"),
+                                    ("no announcements", "#home", "**/api/announcements", "#annList")]:
+        ctx, page = new_page(browser, srv.base, 1280, external, console)
+        if route:
+            page.route(route, lambda r: r.fulfill(status=200, content_type="application/json", body='{"items":[]}'))
+        try:
+            page.goto(srv.base + "/" + view)
+            page.wait_for_timeout(1200)
+            text = page.evaluate("(s) => (document.querySelector(s) || {}).innerText || ''", sel)
+            n += 1
+            if "because" not in text.lower():
+                bad.append(f"{label}: empty state does not say why ({text.strip()[:80]!r})")
+        finally:
+            ctx.close()
+    return f"skeleton empty error ok ({n} cases)" if not bad and n >= 7 else run.fail("skeleton empty error", "; ".join(bad))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--principal", help="comma-separated roles for HUB_DEV_PRINCIPAL")
     g.add_argument("--a11y", action="store_true", help="responsive, contrast, keyboard and console checks")
     g.add_argument("--icons", action="store_true", help="tool marks centred, padded, and in colour when locked")
+    g.add_argument("--rules", action="store_true", help="UI rules R2-R6, R8, R10, R11 (plan step 11)")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     try:
-        line = icon_checks() if args.icons else a11y_checks() if args.a11y else principal_checks(args.principal)
+        line = rules_checks() if args.rules else icon_checks() if args.icons else a11y_checks() if args.a11y else principal_checks(args.principal)
     except Exception as e:  # noqa: BLE001 - one line out, detail in the log
         log(f"ERROR {type(e).__name__}: {e}")
         line = f"error: {type(e).__name__} (see test-output/ui_check.log); 1 failures"
