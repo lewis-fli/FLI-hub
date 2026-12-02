@@ -85,6 +85,34 @@ format. The window closes with the R10 UI commit, the first commit of 11.3.
 |---|---|---|---|
 | 1 | R10 (closes the 11.2 exemption) | `relDate` and `relTime` in `app.js`: "published" dates, announcement dates and admin health times show relative text in `<time datetime>` with the absolute value in `title`. The admin "Health checked" placeholder reads "Not checked yet". | Row 124: both `--principal` CHECKs, `--a11y` and `--icons` meet their EXPECTs (the admin one is green again). `--rules`: `times ok (46 times)`, and the other tokens are still red, as expected. |
 | 2 | R8, R11, R12 (placeholders) | **R8:** health updates only the `[data-status]` nodes in place (`updateStatuses`). **R11:** skeletons with `aria-busy` for tiles, cards, announcements, admin stats and the admin table. Every error names its endpoint and what to check (sign-in, network, `/healthz`). A failed announcements request shows an error, not an empty list. Every empty state says what would appear and why. Non-admins get no registry rows, not even skeletons. **R12:** the 6 dash placeholders become words or skeletons. | Row 126 found a regression: the PipeLearn-only `--principal` CHECK failed "admin hidden" (`rows 3`, the skeleton rows). It was fixed in the same commit and re-run at row 127: both `--principal` CHECKs, `--a11y` and `--icons` meet their EXPECTs; `--rules` gives `no reflow (3 lists)`, `times ok (46 times)` and `skeleton empty error ok (7 cases)`; static `dash placeholders 0`; `node --test` 56/56. |
+| 3 | R12 (em dashes) | The 3 em-dash table cells become "none", a typographic change with no other edits to those records. | Static `em dashes 0`; `verify changelist` still meets its EXPECT. |
+| 4 | R1, R2, R3, R4, R5, R6, R7 | **R1:** every spacing value snapped to the 4/8 scale (`styles.css`, `bar.js` CSS, `bar-demo.html`) with nesting held. **R2:** the new neutral grey `--edge` `#6B7B8C` for field, select, toggle, ghost and tile borders; `#8DA0B5` for chip and bar-search borders on navy; a light focus ring inside the navy Ask card. **R3:** `#catMine` 24 × 24 and links at least 24 px. **R4:** hover, active and disabled rules on all 22 classes. **R5:** arrow keys in 4 lists; Escape returns focus to its popover button. **R6:** the Ask button is `.btn-primary` (kept blue); card actions are outline buttons; ghost buttons and chips are transparent at rest. **R7:** the drawer animates transform only, 200 ms ease-in closing and 250 ms ease-out opening, and `visibility` switches through `.nav-closing` (hidden at once under reduced motion). | Static: `ui-rules: spacing 0 off-scale (123 declarations); nesting ok (7 pairs); motion ok (2 transitions); em dashes 0; dash placeholders 0; us spellings 0`. Row 132: both `--principal` CHECKs, `--a11y` and `--icons` meet their EXPECTs. Row 134 (after the harness fix below): `--rules` all green (next section). |
+
+**Harness fix (`d2dc312`, before the R1 to R7 commit).** The `--rules` arrows token treated "Enter opens" as a
+network request, popup or URL change. A `mailto:` request-access link does none of these, so Enter on it looked
+like a failure even though the link was activated. The check now records the link's activation (the click that
+Enter fires) and prevents the hand-off to the mail client. This is a ruling (11-5).
+
+## Final results, step 11 (UI at `85f34c9`)
+
+| CHECK | Output | EXPECT met |
+|---|---|---|
+| `node scripts/verify.mjs ui-rules` | `ui-rules: spacing 0 off-scale (123 declarations); nesting ok (7 pairs); motion ok (2 transitions); em dashes 0; dash placeholders 0; us spellings 0` | yes |
+| `node scripts/verify.mjs ui-rules test/verify-fixtures/ui-rules-bad.css scripts/verify/fixtures/ui-rules-bad.mjs` | `ui-rules: FAIL spacing; FAIL nesting; FAIL motion; FAIL em dashes; FAIL dash placeholders; FAIL us spellings` | yes |
+| `python -I scripts/ui_check.py --rules` (row 134) | `rules: 14 view-widths; targets ok (238 elements); one primary (14 views); boundaries ok (11 pairs); states ok (22 classes); arrows ok (4 lists); escape ok (2 popovers); no reflow (3 lists); times ok (46 times); skeleton empty error ok (7 cases); 0 failures` | yes |
+| `--principal Hub.PipeLearn.User` (row 132) | `pipelearn available; 9 greyed with mailto request-access; admin hidden; bar ok; bar.js served; ctrl-k opens search; announcements shown; ask maxlength 1000; ask warning shown; ask href ok; not-monitored label ok; 0 failures` | yes |
+| `--principal Hub.Admin,Hub.RapidCGA.User,Hub.RotateCoordinates.User` (row 132) | `admin visible; health and schema shown; cga v3.0.1 link ok; rotate link ok; 0 failures` | yes |
+| `--a11y` (row 132) | `8 view-widths; 0 failures` | yes |
+| `--icons` (row 132) | `icons: 10 marks checked; 0 failures` | yes |
+| `node --test` | `tests 56, pass 56, fail 0` | yes |
+| `check-commit-guard.mjs --self-test` / `--all` | `self-test: 6/6 rules caught` / `guard: 83 files scanned; denylist: none; 0 findings` | yes |
+| `verify changelist` / `verify bicep-secrets` | unchanged EXPECT lines | yes |
+
+**11.4 screenshots** were re-shot at row 135 (8 saved, 0 failures; lock released, 0 leftovers):
+- The admin layout is unchanged: heading, three stat cards, and the table with columns ID, Name, Launch, Entra
+  app role, Health, Status and Owner.
+- The bar search's 48 px right padding clears the "Ctrl K" hint.
+- "Ask in Rapid RAG" is the only filled action on Home; All tools shows outline buttons only.
 
 ## Rulings I made (step 11)
 
@@ -97,3 +125,9 @@ format. The window closes with the R10 UI commit, the first commit of 11.3.
   verb.
 - **11-4.** An empty state passes R11's "says why" when it contains "because". The copy is written to that
   shape.
+- **11-5.** The `--rules` arrows token counts a link's activation on Enter as "opens", because `mailto:` links
+  fire no request.
+- **11-6.** Arrow keys move linearly through each list (Left/Up previous, Right/Down next), not
+  column-by-column, so focus order matches reading order across the separate category groups on Home.
+- **11-7.** For non-admins, the admin skeleton rows are removed, so the "admin hidden" CHECK (0 registry rows)
+  keeps its meaning.
