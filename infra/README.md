@@ -77,7 +77,14 @@ once the app exists. So the template is deployed twice.
    [Learn's Bicep quickstart](https://learn.microsoft.com/en-us/azure/app-service/provision-resource-bicep)
    shows.
 
-3. **Lewis:** first deploy, with `hubHost` empty:
+3. **Lewis:** create the resource group Lewis chose (2026-12-02), once the spend and deploy are approved.
+   Groups are free. These flags are from memory and not verified; check the `az group` reference first:
+
+   ```
+   az group create --name rg-fli-hub-uks --location uksouth
+   ```
+
+   Then the first deploy, with `hubHost` empty:
 
    ```
    az deployment group create --resource-group rg-fli-hub-uks --name fli-hub --template-file infra/main.bicep --parameters @<path-to-your-params.json>
