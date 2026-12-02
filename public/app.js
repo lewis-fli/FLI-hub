@@ -96,6 +96,24 @@
       (h.label ? ' <span class="nm">' + esc(h.label) + "</span>" : "") + "</span>";
   }
 
+  /* UI rule R8: when health arrives, update each status in place. Lists are never rebuilt under the user,
+     so focus and reading position survive. Only the [data-status] element's own children change. */
+  function updateStatuses() {
+    var byId = {};
+    state.tools.forEach(function (t) { byId[t.id] = t; });
+    ["toolGroups", "catGrid", "searchResults"].forEach(function (id) {
+      $(id).querySelectorAll("[data-tool]").forEach(function (box) {
+        var t = byId[box.getAttribute("data-tool")], el = box.querySelector("[data-status]");
+        if (!t || !el) return;
+        var tmp = document.createElement("div");
+        tmp.innerHTML = statusHtml(t);
+        var fresh = tmp.firstChild;
+        el.setAttribute("data-status", fresh.getAttribute("data-status"));
+        el.innerHTML = fresh.innerHTML;
+      });
+    });
+  }
+
   function launchAttrs(t) {
     return 'href="' + esc(t.launch.url) + '"' + (isDesktop(t) ? "" : ' target="_blank" rel="noopener"');
   }
@@ -130,14 +148,16 @@
       h += "</div>";
     });
     $("toolGroups").innerHTML = any ? h :
-      '<div class="card empty">No tools are assigned to you yet. <a href="#tools">Browse all tools</a> to request access.</div>';
+      '<div class="card empty">Your tools appear here. There are none yet because your account isn\'t in any tool\'s access group. <a href="#tools">Browse all tools</a> to request access.</div>';
+    $("toolGroups").setAttribute("aria-busy", "false");
   }
 
   function renderAnnouncements(items) {
     $("annList").innerHTML = items.length ? items.map(function (a) {
       return '<li><span class="tag">' + esc(a.tag) + '</span><span class="title">' + esc(a.title) + "</span>" +
         relDate(a.date) + '<span class="body">' + esc(a.body) + "</span></li>";
-    }).join("") : '<li><span class="body">No announcements.</span></li>';
+    }).join("") : '<li><span class="body">Hub news and new tool releases appear here. There are none yet because nothing has been posted.</span></li>';
+    $("annList").setAttribute("aria-busy", "false");
   }
 
   /* ---------- catalogue ---------- */
@@ -172,7 +192,8 @@
       return true;
     });
     $("catGrid").innerHTML = list.map(card).join("") ||
-      '<div class="card empty">No tools match. Clear the filters to see everything.</div>';
+      '<div class="card empty">Tools appear here. None show because the filters exclude every tool. Clear the filters to see everything.</div>';
+    $("catGrid").setAttribute("aria-busy", "false");
     var locked = list.filter(function (t) { return !t.available; }).length;
     $("catCount").textContent = list.length + " of " + state.tools.length + " tools" + (locked ? " · " + locked + " need access" : "");
   }
@@ -192,7 +213,11 @@
       return words.every(function (w) { return h.indexOf(w) >= 0; });
     });
     $("searchCount").textContent = list.length + " tool" + (list.length === 1 ? "" : "s") + " match “" + q + "”";
-    $("searchResults").hidden = !list.length;
+    $("searchResults").hidden = false;
+    if (!list.length) {
+      $("searchResults").innerHTML = '<p class="empty">No tool matches “' + esc(q) + '” because no tool\'s name, purpose, owner or category contains every word you typed. Try fewer words, or <a href="#tools">browse all tools</a>.</p>';
+      return;
+    }
     $("searchResults").innerHTML = list.map(function (t) {
       var act = t.available
         ? '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">" + (isDesktop(t) ? "Download" : "Open") + '<span class="sr"> ' + esc(t.name) + "</span></a>"
@@ -213,7 +238,7 @@
     $("regBody").innerHTML = state.tools.map(function (t) {
       var h = (rep.health || {})[t.id] || {}, src = (t.health && t.health.source) || "none";
       var launch = esc(t.launch.type) + (isDesktop(t) ? " · " + esc(ver(t.version)) + " · published " + relDate(t.published) : "");
-      var hs = h.state ? (h.state === "unmonitored" ? "not monitored" : (PILL[h.state] || h.state)) : "–";
+      var hs = h.state ? (h.state === "unmonitored" ? "not monitored" : (PILL[h.state] || h.state)) : "not checked yet";
       return '<tr data-tool="' + esc(t.id) + '"><td><code class="nw">' + esc(t.id) + "</code></td><td><b>" + esc(t.name) + "</b></td>" +
         "<td><code>" + esc(t.launch.url) + '</code><span class="sub">' + launch + "</span></td>" +
         "<td><code>" + esc(t.role).replace(/\./g, ".<wbr>") + "</code></td>" +
@@ -222,6 +247,7 @@
         "<td>" + pill(PILL[t.status] ? t.status : "retired", PILL[t.status] || t.status) + "</td>" +
         "<td>" + esc(t.owner) + '<span class="sub">' + esc(t.ownerContact) + "</span></td></tr>";
     }).join("");
+    $("regBody").setAttribute("aria-busy", "false");
   }
 
   /* ---------- routing ---------- */
@@ -242,9 +268,16 @@
       var admin = !!(state.me && state.me.isAdmin);
       $("adminDenied").hidden = admin;
       $("adminBody").hidden = !admin;
+      /* Non-admins get no registry rows at all, not even loading skeletons. */
+      if (!admin && state.me) { $("regBody").innerHTML = ""; $("regBody").setAttribute("aria-busy", "false"); }
       if (admin && !adminLoaded) {
         adminLoaded = true;
-        getJson("/api/registry-report").then(renderAdmin).catch(function (e) { adminLoaded = false; showError(e); });
+        getJson("/api/registry-report").then(renderAdmin).catch(function (e) {
+          adminLoaded = false;
+          ["admEntries", "admSchema", "admChecked"].forEach(function (id) { $(id).textContent = "Not loaded"; });
+          $("regBody").innerHTML = ""; $("regBody").setAttribute("aria-busy", "false");
+          showError(e);
+        });
       }
     }
     closeNav();
@@ -275,15 +308,25 @@
   /* ---------- data ---------- */
   function getJson(p) {
     return fetch(p, { credentials: "same-origin", headers: { Accept: "application/json" } }).then(function (r) {
-      if (!r.ok) { var e = new Error(p + " returned " + r.status); e.status = r.status; throw e; }
+      if (!r.ok) { var e = new Error(p + " returned " + r.status); e.status = r.status; e.endpoint = p; throw e; }
       return r.json();
-    });
+    }, function (err) { var e = new Error(p + " could not be reached"); e.endpoint = p; e.network = true; throw e; });
   }
+  /* UI rule R11: every error says what failed (the endpoint) and what to check. */
+  var WHAT = { "/api/me": "your account", "/api/tools": "your tools", "/api/health": "tool health",
+    "/api/announcements": "announcements", "/api/registry-report": "the registry report" };
+  function errorText(e) {
+    var ep = (e && e.endpoint) || "the Hub", what = WHAT[ep] || "the Hub";
+    if (e && e.status === 401) return "You're not signed in, so " + what + " (" + ep + ") didn't load. Reload the page to sign in.";
+    return "Couldn't load " + what + " (" + (e && e.message ? e.message : ep + " failed") + "). Check you're still signed in " +
+      "(reload to sign in again) and that your network connection works. If both are fine, the Hub itself may be down: /healthz shows its status.";
+  }
+  var errors = [];
   function showError(e) {
     var el = $("loadError");
+    errors.push(errorText(e));
     el.hidden = false;
-    el.textContent = e && e.status === 401 ? "You're not signed in. Reload the page to sign in." :
-      "Something went wrong loading the Hub (" + (e && e.message ? e.message : "unknown error") + "). Reload to try again.";
+    el.innerHTML = errors.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("");
   }
   function rerenderStatus() { renderHome(); renderCat(); if (!$("view-search").hidden) renderSearch(); }
 
@@ -301,14 +344,23 @@
       document.documentElement.setAttribute("data-loaded", "tools");
       return getJson("/api/health").then(function (d) {
         state.health = d.health || {};
-        rerenderStatus();
+        updateStatuses();
         document.documentElement.setAttribute("data-health", "loaded");
       });
-    }).catch(showError);
+    }).catch(function (e) {
+      if (e && e.endpoint !== "/api/health") {
+        ["toolGroups", "catGrid"].forEach(function (id) { $(id).innerHTML = ""; $(id).setAttribute("aria-busy", "false"); });
+      }
+      showError(e);
+    });
     getJson("/api/announcements").then(function (d) {
       renderAnnouncements(d.items || []);
       document.documentElement.setAttribute("data-announcements", "loaded");
-    }).catch(function () { renderAnnouncements([]); });
+    }).catch(function (e) {
+      /* Never show a failure as an empty list (R11). */
+      $("annList").innerHTML = '<li class="err" role="alert"><span class="body">' + esc(errorText(e)) + "</span></li>";
+      $("annList").setAttribute("aria-busy", "false");
+    });
   }
 
   /* ---------- events ---------- */

@@ -67,6 +67,13 @@ h3.grp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--
 
 .mk{width:44px;height:44px;flex:none;display:block}
 
+/* UI rule R11: skeletons while data loads (no animation, so R7 has nothing to time) */
+.skeleton{display:block;background:#E3E8EE;border-radius:8px}
+.sk-tile{height:72px}
+.sk-card{height:160px}
+.sk-line{height:16px;width:80%}
+.sk-stat{display:inline-block;height:24px;width:64px;vertical-align:middle}
+
 /* home */
 .ask{padding:20px;background:var(--navy);color:#FFFFFF;border:0;margin-bottom:8px}
 .ask label.ttl{font-weight:700;font-size:17px;display:block}

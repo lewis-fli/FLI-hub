@@ -84,6 +84,7 @@ format. The window closes with the R10 UI commit, the first commit of 11.3.
 | # | Rule(s) | Change | Proof (booked) |
 |---|---|---|---|
 | 1 | R10 (closes the 11.2 exemption) | `relDate` and `relTime` in `app.js`: "published" dates, announcement dates and admin health times show relative text in `<time datetime>` with the absolute value in `title`. The admin "Health checked" placeholder reads "Not checked yet". | Row 124: both `--principal` CHECKs, `--a11y` and `--icons` meet their EXPECTs (the admin one is green again). `--rules`: `times ok (46 times)`, and the other tokens are still red, as expected. |
+| 2 | R8, R11, R12 (placeholders) | **R8:** health updates only the `[data-status]` nodes in place (`updateStatuses`). **R11:** skeletons with `aria-busy` for tiles, cards, announcements, admin stats and the admin table. Every error names its endpoint and what to check (sign-in, network, `/healthz`). A failed announcements request shows an error, not an empty list. Every empty state says what would appear and why. Non-admins get no registry rows, not even skeletons. **R12:** the 6 dash placeholders become words or skeletons. | Row 126 found a regression: the PipeLearn-only `--principal` CHECK failed "admin hidden" (`rows 3`, the skeleton rows). It was fixed in the same commit and re-run at row 127: both `--principal` CHECKs, `--a11y` and `--icons` meet their EXPECTs; `--rules` gives `no reflow (3 lists)`, `times ok (46 times)` and `skeleton empty error ok (7 cases)`; static `dash placeholders 0`; `node --test` 56/56. |
 
 ## Rulings I made (step 11)
 
