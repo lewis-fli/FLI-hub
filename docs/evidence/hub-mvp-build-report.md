@@ -30,7 +30,7 @@ All commits were made by fli-platform-00 after reviewing each builder's files.
 | 4 (PC2) | `node scripts/release-check.mjs --cga …\cga\releases --rotate …\app-amin\dist` | `cga: registry v3.0.1 = latest v3.0.1; rotate: registry 2026.08.18 = artifact sha256 ok` | yes |
 | 6 | `node scripts/verify.mjs changelist` | `changelist: 9 items; fic issuer/subject/audience present; secret mentions are negations only` | yes |
 | 7 | `node scripts/verify.mjs bicep-secrets` | `bicep-secrets: 0 secret params; 0 *_SECRET settings; override setting present` | yes |
-| — | `npm test` | `# tests 52 / # pass 52 / # fail 0` | yes |
+| — | `npm test` | `# tests 52 / # pass 52 / # fail 0` | yes. **Corrected 2026-12-02 (gate finding 5):** 51 real tests. `node --test` also counted the helper `scripts/verify/_node-test.mjs` as a passing test. The helper was renamed to `_suite.mjs` (9bb4dcb), and the suite now reports real tests only. |
 | 9 (early look) | `node scripts/verify.mjs golive` | `golive: 18 placeholders` | **Not met, as expected before go-live:** 8 `example.invalid` URLs (D10 and the download and tool URLs) and 10 `owner-tbc` contacts |
 
 **Browser checks:** re-run 2026-12-01 at 09:09, under `.hw-lock`, class SHARED-SENSITIVE. This re-run was

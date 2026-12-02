@@ -76,7 +76,7 @@ changes D7, so the decision goes back to Lewis. Nothing was created and nothing 
 | Still secretless | `node scripts/verify.mjs bicep-secrets`; `check()` run on the module | `0 secret params; 0 *_SECRET settings; override setting present`; module: `0 secret params; 0 *_SECRET settings; 0 kv refs` |
 | W2 unchanged | the same W2 what-if | `Succeeded`; Create 6, Ignore 8 (no Modify or Delete) |
 | Deploy package | `node scripts/build-deploy-zip.mjs` (run twice) | `deploy-zip: 13 files; 27841 bytes; sha256 d8253c1f…63c4` both times (reproducible). `tar -tf` lists the 13 forward-slash paths, and `tar -xf` extracts all 13. |
-| Tests | `npm test` | `tests 57, pass 57, fail 0` (52 before, plus 5 in `test/deploy-zip.test.mjs`, including an invalid-registry refusal and a CRC-corruption negative) |
+| Tests | `npm test` | `tests 57, pass 57, fail 0` (52 before, plus 5 in `test/deploy-zip.test.mjs`, including an invalid-registry refusal and a CRC-corruption negative). **Corrected 2026-12-02:** 56 real tests (51 + 5). The extra one was the helper file. After the rename (9bb4dcb), `node --test` gives `tests 56, pass 56, fail 0`. |
 | Node 24 | Plan **PC3**, proposed only | Not applied. It waits on Lewis (n-20261201202111-2283ed). |
 
 ## Rulings I made
