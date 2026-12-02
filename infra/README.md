@@ -67,7 +67,7 @@ once the app exists. So the template is deployed twice.
    ```
 
    ```
-   az deployment group what-if --resource-group <resource-group> --template-file infra/main.bicep --parameters @<path-to-your-params.json>
+   az deployment group what-if --resource-group rg-fli-hub-uks --template-file infra/main.bicep --parameters @<path-to-your-params.json>
    ```
 
    Done on 2026-12-01. The build passed, and the what-if (run without the plan, because of the quota) would
@@ -80,7 +80,7 @@ once the app exists. So the template is deployed twice.
 3. **Lewis:** first deploy, with `hubHost` empty:
 
    ```
-   az deployment group create --resource-group <resource-group> --name fli-hub --template-file infra/main.bicep --parameters @<path-to-your-params.json>
+   az deployment group create --resource-group rg-fli-hub-uks --name fli-hub --template-file infra/main.bicep --parameters @<path-to-your-params.json>
    ```
 
 4. Read the outputs. The tenant admin needs `identityPrincipalId` (FIC subject, Reader assignee),
@@ -88,7 +88,7 @@ once the app exists. So the template is deployed twice.
    `customDomainVerificationId`:
 
    ```
-   az deployment group show --resource-group <resource-group> --name fli-hub --query properties.outputs
+   az deployment group show --resource-group rg-fli-hub-uks --name fli-hub --query properties.outputs
    ```
 
 5. **Tenant admin:** change list items 3 to 9. Sign-in fails until item 3 (the federated credential) exists.
@@ -98,7 +98,7 @@ once the app exists. So the template is deployed twice.
    issued.
 
    ```
-   az deployment group create --resource-group <resource-group> --name fli-hub --template-file infra/main.bicep --parameters @<path-to-your-params.json> hubHost=<HUB_HOST>
+   az deployment group create --resource-group rg-fli-hub-uks --name fli-hub --template-file infra/main.bicep --parameters @<path-to-your-params.json> hubHost=<HUB_HOST>
    ```
 
 7. Build the deploy package. It is reproducible, holds only `src/`, `public/`, `registry/`, `content/` and
@@ -113,7 +113,7 @@ once the app exists. So the template is deployed twice.
    on 2026-12-01 (`--type zip` is allowed):
 
    ```
-   az webapp deploy --resource-group <resource-group> --name <app-name> --src-path test-output/hub.zip --type zip
+   az webapp deploy --resource-group rg-fli-hub-uks --name <app-name> --src-path test-output/hub.zip --type zip
    ```
 
 8. Run the step-9 manual checks (AC1, AC2, AC4, AC8) and record them in `docs/evidence/`.

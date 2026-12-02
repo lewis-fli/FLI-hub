@@ -42,7 +42,13 @@ These are needed later, at step 9: the spend, the Azure CLI install (a new depen
   and the `what-if` dry run. Nothing is created and nothing is spent. The spend, the change list and the
   deploy come back to Lewis.
 - Hub.Admin group: **"New FLI-Hub-Admins, you only (Rec.)"**. A new Entra group `FLI-Hub-Admins` with Lewis
-  as the only member, added to change-list item 6.
+  as the only member, added to change-list item 6. Lewis confirmed this on 2026-12-02 (about 08:20) through
+  Mission Control n-20261201091103-d423f7: **"Hub.Admin group: FLI-Hub-Admins, Lewis only"**.
+- Hub resource group (Lewis, 2026-12-02, about 08:20, Mission Control n-20261201234212-8e62a3): **"Hub
+  resource group: (a) new rg-fli-hub-uks"**, in UK South, in subscription FLI-Staging. The group isn't created
+  yet: creating it waits for the spend and deploy approval. The deploy commands use
+  `--resource-group rg-fli-hub-uks`.
+- B1 quota and Node 24 (n-20261201202111-2283ed): still open.
 
 ## Ground truth (verified 2026-11-30)
 
