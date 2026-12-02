@@ -520,15 +520,60 @@ def tab_problems(run, page, vw):
         run.fail("focus", f"{vw}: no visible focus outline: {no_ring[:8]}")
 
 
+# Tool marks (Lewis, 2026-12-02: "your icons are off"). For every mark on All tools (PipeLearn-only user, so
+# 9 cards are locked): the artwork inside the tile (everything but the tile background) is centred within
+# 1.5 viewBox units and keeps at least 6 units of padding on each side, and locked cards show the mark in its
+# own colour (no grayscale filter), so different tools never collapse into identical grey marks.
+ICONS_JS = """() => [...document.querySelectorAll('#catGrid .tc')].map(card => {
+  const svg = card.querySelector('svg.mk');
+  if (!svg) return {id: card.dataset.tool, missing: true};
+  const parts = [...svg.children].filter(n => !(n.tagName === 'rect' && +n.getAttribute('width') >= 42));
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const n of parts) { const b = n.getBBox(); x0 = Math.min(x0, b.x); x1 = Math.max(x1, b.x + b.width);
+    y0 = Math.min(y0, b.y); y1 = Math.max(y1, b.y + b.height); }
+  return {id: card.dataset.tool, locked: card.classList.contains('locked'),
+          filter: getComputedStyle(svg).filter, x0, x1, y0, y1};
+})"""
+
+
+def icon_checks():
+    run = Run()
+    srv = Server("Hub.PipeLearn.User")
+    marks = 0
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": 1280, "height": 900})
+            page.goto(srv.base + "/#tools")
+            page.wait_for_selector("#catGrid .tc svg.mk", timeout=TIMEOUT_MS)
+            for m in page.evaluate(ICONS_JS):
+                if m.get("missing"):
+                    run.fail("mark", f"{m['id']}: no mark")
+                    continue
+                marks += 1
+                cx = (m["x0"] + m["x1"]) / 2
+                if abs(cx - 22) > 1.5:
+                    run.fail("centred", f"{m['id']}: artwork centre x {cx:.1f}, want 22 +/- 1.5")
+                if m["x0"] < 6 or m["x1"] > 38:
+                    run.fail("padding", f"{m['id']}: artwork spans x {m['x0']:.1f} to {m['x1']:.1f}, want 6 to 38")
+                if m["locked"] and m["filter"] not in ("none", ""):
+                    run.fail("locked colour", f"{m['id']}: filter {m['filter']}")
+            browser.close()
+    finally:
+        srv.stop()
+    return f"icons: {marks} marks checked; {run.failures} failures"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--principal", help="comma-separated roles for HUB_DEV_PRINCIPAL")
     g.add_argument("--a11y", action="store_true", help="responsive, contrast, keyboard and console checks")
+    g.add_argument("--icons", action="store_true", help="tool marks centred, padded, and in colour when locked")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     try:
-        line = a11y_checks() if args.a11y else principal_checks(args.principal)
+        line = icon_checks() if args.icons else a11y_checks() if args.a11y else principal_checks(args.principal)
     except Exception as e:  # noqa: BLE001 - one line out, detail in the log
         log(f"ERROR {type(e).__name__}: {e}")
         line = f"error: {type(e).__name__} (see test-output/ui_check.log); 1 failures"

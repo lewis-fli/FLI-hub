@@ -5,6 +5,16 @@ place of the real Entra sign-in. Nothing touched Azure. The browser run was book
 (queue row 101, SHARED-SENSITIVE, lock 07:49 to about 07:53, released, 0 leftover browsers). Result:
 `HUB-SHOTS 8 saved; 0 failures`.
 
+**Re-shot 2026-12-02 at 08:11** (queue row 107; lock released; 0 leftovers), after the tool-mark fix that
+followed Lewis's "your icons are off":
+- **Before the fix**, every mark sat about 3 to 4 units left of centre, with its speed lines nearly touching the
+  tile's left edge, and locked cards turned every mark grey, so the Rapid tools became identical grey "R"s.
+- **After the fix**, every mark is centred with even padding, and locked cards keep each tool's colour.
+- **Proof** (each run booked):
+  - `ui_check.py --icons` went from 29 failures (row 103) to `icons: 10 marks checked; 0 failures` (row 106).
+  - `--principal Hub.PipeLearn.User`, the Admin principal and `--a11y` all still print their EXPECT lines
+    (rows 104 and 106).
+
 | File | Who | View |
 |---|---|---|
 | `01-home-admin-desktop.png` | Admin with CGA, Rotate, PipeLearn and Rapid RAG roles | Home |

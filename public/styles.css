@@ -127,7 +127,6 @@ h3.grp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--
 code{font-family:"Cascadia Code",Consolas,"SFMono-Regular",Menlo,monospace;font-size:12px;background:#F2F4F7;padding:1px 5px;border-radius:4px;border:1px solid var(--line);color:var(--ink)}
 .tc .acts{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tc.locked{background:#F1F3F5;box-shadow:none}
-.tc.locked .mk{filter:grayscale(1)}
 .tc.locked h3{color:#3D3D3D}
 .tc.locked p,.tc.locked dd,.tc.locked dt{color:#4A4A4A}
 .tc.locked code{background:#E8EBEF}

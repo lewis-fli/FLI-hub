@@ -93,8 +93,10 @@
     return '<svg class="' + (cls || "") + '" viewBox="0 0 44 44" aria-hidden="true" focusable="false">' +
       '<rect width="44" height="44" rx="10" fill="' + bg + '"/>' +
       (bg.toUpperCase() === "#142C47" ? '<rect x="1" y="1" width="42" height="42" rx="9" fill="none" stroke="#5EC3E7" stroke-width="2"/>' : "") +
-      '<g fill="' + fg + '" opacity=".55"><rect x="7" y="13" width="9" height="2.6" rx="1.3"/><rect x="5" y="19" width="9" height="2.6" rx="1.3"/><rect x="3" y="25" width="9" height="2.6" rx="1.3"/></g>' +
-      '<text x="25" y="32" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="25" font-weight="900" font-style="italic" fill="' + fg + '">' + letter + "</text></svg>";
+      // Speed lines start at x=8 and the letter is centred at x=26.5, so the artwork as a whole sits centred
+      // in the tile with at least 6 units of padding (checked by `ui_check.py --icons`).
+      '<g fill="' + fg + '" opacity=".55"><rect x="12" y="13" width="7" height="2.6" rx="1.3"/><rect x="10" y="19" width="7" height="2.6" rx="1.3"/><rect x="8" y="25" width="7" height="2.6" rx="1.3"/></g>' +
+      '<text x="26.5" y="32" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="25" font-weight="900" font-style="italic" fill="' + fg + '">' + letter + "</text></svg>";
   }
   function initials(name) {
     var p = String(name || "").trim().split(/\s+/).filter(Boolean);

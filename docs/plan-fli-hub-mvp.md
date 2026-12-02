@@ -425,6 +425,10 @@ value. It changes plan text, so it goes to Lewis rather than being made as a rul
   - every interactive element is reachable by Tab and has a visible focus outline;
   - there are no console errors.
 - CHECK `python -I scripts/ui_check.py --a11y`. EXPECT `(?m)^8 view-widths; 0 failures$`.
+- CHECK (added 2026-12-02 after Lewis's feedback "your icons are off") `python -I scripts/ui_check.py --icons`.
+  EXPECT `(?m)^icons: 10 marks checked; 0 failures$`. Every tool mark's artwork must be centred within 1.5
+  viewBox units, keep at least 6 units of padding, and show in colour on locked cards. Red before the fix:
+  `icons: 10 marks checked; 29 failures`.
 - ~~CHECK `node scripts/check-client-names.mjs --all`. EXPECT `(?m)^loaded [1-9]\d* names; 0 matches$`.~~
   *Superseded 2026-12-02 by PC1. Step 5's live client-names proof is PC1's
   `node scripts/check-commit-guard.mjs --all`.*
