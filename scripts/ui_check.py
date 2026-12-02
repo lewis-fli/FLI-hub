@@ -807,7 +807,10 @@ def arrow_tokens(run, browser, srv, external, console):
                 page.wait_for_timeout(400)
                 opened = page.evaluate("window.__opened || []")
                 activated = page.evaluate("window.__activated || []")
-                if not (href in activated or len(external) > before or opened or page.url != with_hash):
+                # Activation counts only for mailto: links (they fire no request). Launch links must show a
+                # popup, an external request or a URL change, as plan step 11 requires.
+                mail_ok = href.startswith("mailto:") and href in activated
+                if not (mail_ok or len(external) > before or opened or page.url != with_hash):
                     bad.append(f"{label}: Enter did not open {href[:60]!r}")
         except Exception as e:  # noqa: BLE001
             bad.append(f"{label}: {e}".splitlines()[0])
