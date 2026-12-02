@@ -146,9 +146,12 @@ link, which is looser than the plan's proof for launch links. The fix:
 - **Round 2** (re-review of a1f00c2 and e90eee8; reviewer's own `--rules` at booked row 140, exit 0, matching
   the EXPECT field by field): **PASS**, ready for Lewis's merge approval subject only to D1.
 
-**Waiting on Lewis:**
-- D1, the fixture path move and the narrowed ruling 11-5 (Mission Control n-20261202103743-9a0912);
-- his merge approval, in his own words.
+**Lewis's answer** (2026-12-02, about 11:20, his own selection, relayed by claude-config-ad):
+**"Accept both and merge"**.
+- D1 (n-20261202103743-9a0912), "Step 11 D1: (a) accept": the fixture path move (ruling 11-1) and the
+  narrowed ruling 11-5 stand.
+- It is also his merge approval, in his own words, for merging `hub-mvp-draft` (step 11) into the local
+  `main`. No push.
 
 ## Rulings I made (step 11)
 
