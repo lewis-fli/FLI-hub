@@ -20,7 +20,36 @@
   }
   function fmtTime(iso) {
     var d = new Date(iso);
-    return isNaN(d) ? "–" : d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    return isNaN(d) ? "" : d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  }
+  /* UI rule R10: relative text, with the absolute date or time in the title (docs/ui-rules.md). */
+  function plural(n, unit) { return n + " " + unit + (n === 1 ? "" : "s") + " ago"; }
+  function relDate(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd || "");
+    if (!m) return esc(ymd || "");
+    var then = new Date(+m[1], +m[2] - 1, +m[3]), now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((today - then) / 86400000), text;
+    if (days === 0) text = "today";
+    else if (days === 1) text = "yesterday";
+    else if (days === -1) text = "tomorrow";
+    else if (days < 0) text = "in " + (-days) + " days";
+    else if (days < 14) text = plural(days, "day");
+    else if (days < 63) text = plural(Math.round(days / 7), "week");
+    else if (days < 365) text = plural(Math.round(days / 30.4), "month");
+    else text = plural(Math.round(days / 365), "year");
+    return '<time datetime="' + esc(m[0]) + '" title="' + fmtDate(ymd) + '">' + text + "</time>";
+  }
+  function relTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var mins = Math.round((Date.now() - d.getTime()) / 60000), text;
+    if (mins < 1) text = "less than a minute ago";
+    else if (mins < 60) text = mins + " min ago";
+    else if (mins < 1440) text = plural(Math.round(mins / 60), "hour");
+    else text = plural(Math.round(mins / 1440), "day");
+    var abs = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " + fmtTime(iso);
+    return '<time datetime="' + esc(d.toISOString()) + '" title="' + esc(abs) + '">' + text + "</time>";
   }
   function ver(v) { v = String(v || ""); return /^v/i.test(v) ? v : "v" + v; }
   function mark(t, cls) { return window.FLIBar ? window.FLIBar.mark(t, "mk" + (cls ? " " + cls : "")) : ""; }
@@ -43,8 +72,9 @@
     return "mailto:" + t.ownerContact + "?subject=" + encodeURIComponent("Access request: " + t.name + " (" + t.role + ")") +
       "&body=" + encodeURIComponent("Please add me to the group for " + t.role + " so I can use " + t.name + ".");
   }
+  /* Returns HTML (the published date is a <time> element). */
   function howOpens(t) {
-    if (isDesktop(t)) return "Desktop download · " + ver(t.version) + " · published " + fmtDate(t.published);
+    if (isDesktop(t)) return "Desktop download · " + esc(ver(t.version)) + " · published " + relDate(t.published);
     if (isRag(t)) return "Opens Rapid RAG in a new tab";
     return "Opens in a new tab";
   }
@@ -90,7 +120,7 @@
       any = true;
       h += '<h3 class="grp">' + CATS[c] + '</h3><div class="tiles">';
       list.forEach(function (t) {
-        var sub = isDesktop(t) ? esc(ver(t.version)) + " · published " + fmtDate(t.published) : esc(howOpens(t));
+        var sub = isDesktop(t) ? esc(ver(t.version)) + " · published " + relDate(t.published) : howOpens(t);
         h += '<a class="tile" data-tool="' + esc(t.id) + '" ' + launchAttrs(t) + ">" + mark(t) +
           '<span><span class="t-name">' + esc(t.name) + (isDesktop(t) ? " (desktop)" : "") + "</span>" +
           '<span class="t-sub">' + sub + "</span>" + statusHtml(t) +
@@ -106,7 +136,7 @@
   function renderAnnouncements(items) {
     $("annList").innerHTML = items.length ? items.map(function (a) {
       return '<li><span class="tag">' + esc(a.tag) + '</span><span class="title">' + esc(a.title) + "</span>" +
-        '<time datetime="' + esc(a.date) + '">' + fmtDate(a.date) + '</time><span class="body">' + esc(a.body) + "</span></li>";
+        relDate(a.date) + '<span class="body">' + esc(a.body) + "</span></li>";
     }).join("") : '<li><span class="body">No announcements.</span></li>';
   }
 
@@ -128,7 +158,7 @@
       '<div class="top">' + mark(t) + '<div style="min-width:0"><h3>' + esc(t.name) + "</h3>" +
       '<div class="pills">' + statusHtml(t) + (ok ? "" : pill("locked", "No access")) + "</div></div></div>" +
       "<p>" + esc(t.summary) + "</p>" +
-      "<dl><dt>Owner</dt><dd>" + esc(t.owner) + "</dd><dt>Opens</dt><dd>" + esc(howOpens(t)) + "</dd>" +
+      "<dl><dt>Owner</dt><dd>" + esc(t.owner) + "</dd><dt>Opens</dt><dd>" + howOpens(t) + "</dd>" +
       "<dt>Access</dt><dd><code>" + esc(t.role) + "</code></dd></dl>" +
       '<div class="acts">' + act + "</div></article>";
   }
@@ -179,16 +209,16 @@
     $("admErrors").hidden = rep.schema.ok;
     $("admErrors").innerHTML = (rep.schema.errors || []).map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("");
     var times = Object.keys(rep.health || {}).map(function (k) { return rep.health[k].checkedAt; }).filter(Boolean).sort();
-    $("admChecked").textContent = times.length ? fmtTime(times[times.length - 1]) : "–";
+    $("admChecked").innerHTML = times.length ? relTime(times[times.length - 1]) : "Not checked yet";
     $("regBody").innerHTML = state.tools.map(function (t) {
       var h = (rep.health || {})[t.id] || {}, src = (t.health && t.health.source) || "none";
-      var launch = esc(t.launch.type) + (isDesktop(t) ? " · " + esc(ver(t.version)) + " · published " + fmtDate(t.published) : "");
+      var launch = esc(t.launch.type) + (isDesktop(t) ? " · " + esc(ver(t.version)) + " · published " + relDate(t.published) : "");
       var hs = h.state ? (h.state === "unmonitored" ? "not monitored" : (PILL[h.state] || h.state)) : "–";
       return '<tr data-tool="' + esc(t.id) + '"><td><code class="nw">' + esc(t.id) + "</code></td><td><b>" + esc(t.name) + "</b></td>" +
         "<td><code>" + esc(t.launch.url) + '</code><span class="sub">' + launch + "</span></td>" +
         "<td><code>" + esc(t.role).replace(/\./g, ".<wbr>") + "</code></td>" +
         '<td data-health><code class="nw">' + esc(src) + '</code><span class="sub">' + esc(hs) + (h.label ? " · " + esc(h.label) : "") +
-        (h.checkedAt ? " · " + fmtTime(h.checkedAt) : "") + "</span></td>" +
+        (h.checkedAt ? " · " + relTime(h.checkedAt) : "") + "</span></td>" +
         "<td>" + pill(PILL[t.status] ? t.status : "retired", PILL[t.status] || t.status) + "</td>" +
         "<td>" + esc(t.owner) + '<span class="sub">' + esc(t.ownerContact) + "</span></td></tr>";
     }).join("");

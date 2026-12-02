@@ -79,6 +79,12 @@ admin visible; health and schema shown; cga v3.0.1 link ok FAIL; rotate link ok 
 These are exactly the two failures the plan names, which proves the new assertion catches the old absolute
 format. The window closes with the R10 UI commit, the first commit of 11.3.
 
+## 11.3 UI commits
+
+| # | Rule(s) | Change | Proof (booked) |
+|---|---|---|---|
+| 1 | R10 (closes the 11.2 exemption) | `relDate` and `relTime` in `app.js`: "published" dates, announcement dates and admin health times show relative text in `<time datetime>` with the absolute value in `title`. The admin "Health checked" placeholder reads "Not checked yet". | Row 124: both `--principal` CHECKs, `--a11y` and `--icons` meet their EXPECTs (the admin one is green again). `--rules`: `times ok (46 times)`, and the other tokens are still red, as expected. |
+
 ## Rulings I made (step 11)
 
 - **11-1.** The fixture module is in `scripts/verify/fixtures/`, because `node --test` would count it as a test.
