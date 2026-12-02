@@ -22,7 +22,7 @@ ui-rules: FAIL spacing; FAIL nesting; FAIL motion; FAIL em dashes; FAIL dash pla
 | motion | `public/styles.css:164` `.nav` animates `visibility`; the drawer base has no ease-in; the drawer open rule `body.nav-open .nav` has no ease-out. |
 | em dashes | 3: `docs/change-list-entra-dns.md:109`, `docs/evidence/hub-mvp-build-report.md:33`, `docs/evidence/step9-part1.md:55`. |
 | dash placeholders | 6: `public/app.js:23, 182, 186`; `public/index.html:124, 125, 126`. |
-| us spellings | **Green** on the unchanged UI. The fault-injection proof is the negative fixture below, which fails with "color" and "gray". |
+| us spellings | **Green** on the unchanged UI. The fault-injection proof is the negative fixture below, which fails on its two planted US spellings (`color`, `gray`). |
 
 ### Static negative fixture (exit 1, EXPECT met)
 
