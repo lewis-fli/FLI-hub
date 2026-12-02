@@ -17,7 +17,7 @@ ui-rules: FAIL spacing; FAIL nesting; FAIL motion; FAIL em dashes; FAIL dash pla
 
 | Token | Finding |
 |---|---|
-| spacing | **68** off-scale declarations: 51 in `public/styles.css`, 13 in the `public/bar.js` CSS, 4 in `public/bar-demo.html`. The full list is in the command output, as file:line, selector and declaration. |
+| spacing | **68** off-scale declarations: 52 in `public/styles.css`, 12 in the `public/bar.js` CSS, 4 in `public/bar-demo.html` (counted from the output; matches the reviewer's hand count). The full list is in the command output, as file:line, selector and declaration. |
 | nesting | 2 broken pairs: `.tile` gap 12 is not below `.tiles` gap 12, and `.tc` padding 16 is not below `.cat-grid` gap 14. The other 5 pairs pass. |
 | motion | `public/styles.css:164` `.nav` animates `visibility`; the drawer base has no ease-in; the drawer open rule `body.nav-open .nav` has no ease-out. |
 | em dashes | 3: `docs/change-list-entra-dns.md:109`, `docs/evidence/hub-mvp-build-report.md:33`, `docs/evidence/step9-part1.md:55`. |
