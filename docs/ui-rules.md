@@ -32,7 +32,9 @@ Copied from the source, lines 56 to 66:
 
 ## How each rule reads for the hub
 
-Numbered for citing. Where a rule talks about "sessions", the hub reading is given.
+Numbered for citing. **Where this table and plan step 11 (PC4) differ, the plan wins.** The plan holds the
+reviewed definitions: the R4 class list (no loading state on the Ask button; `aria-busy` on data regions), the
+R5 lists, and the R6 meaning of "primary" and "filled". Where a rule talks about "sessions", the hub reading is given.
 
 | # | Rule | Hub reading |
 |---|---|---|
