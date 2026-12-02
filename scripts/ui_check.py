@@ -798,11 +798,17 @@ def arrow_tokens(run, browser, srv, external, console):
                 href = items.nth(0).get_attribute("href") or ""
                 before = len(external)
                 with_hash = page.url
+                # A keyboard Enter on a link fires its click (activation). Record it, and stop mailto: links
+                # from handing off to the OS mail client, which fires no request and leaves the URL unchanged.
+                page.evaluate("""() => { window.__activated = []; document.addEventListener('click', e => {
+                    const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+                    window.__activated.push(a.getAttribute('href')); if (a.protocol === 'mailto:') e.preventDefault(); }, true); }""")
                 page.keyboard.press("Enter")
                 page.wait_for_timeout(400)
                 opened = page.evaluate("window.__opened || []")
-                if not (len(external) > before or opened or page.url != with_hash or (href and href.startswith("#"))):
-                    bad.append(f"{label}: Enter did not open {href!r}")
+                activated = page.evaluate("window.__activated || []")
+                if not (href in activated or len(external) > before or opened or page.url != with_hash):
+                    bad.append(f"{label}: Enter did not open {href[:60]!r}")
         except Exception as e:  # noqa: BLE001
             bad.append(f"{label}: {e}".splitlines()[0])
         finally:
