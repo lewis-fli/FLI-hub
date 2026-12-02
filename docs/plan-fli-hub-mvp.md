@@ -48,7 +48,10 @@ These are needed later, at step 9: the spend, the Azure CLI install (a new depen
   resource group: (a) new rg-fli-hub-uks"**, in UK South, in subscription FLI-Staging. The group isn't created
   yet: creating it waits for the spend and deploy approval. The deploy commands use
   `--resource-group rg-fli-hub-uks`.
-- B1 quota and Node 24 (n-20261201202111-2283ed): still open.
+- B1 quota and Node 24 (n-20261201202111-2283ed): Lewis, 2026-12-02 (about 08:30), after asking what B1 is:
+  **"Hold"**. **The hub's hosting is on hold.** No quota is requested, PC3 (Node 24) is not applied, and
+  nothing changes in Azure. Step 9 parts 2 onward (spend, change list, deploy) wait until Lewis lifts the
+  hold. Work that doesn't depend on hosting carries on.
 
 ## Ground truth (verified 2026-11-30)
 
@@ -244,7 +247,7 @@ PC2 is approved, so the step-9 manual P5 item is withdrawn.
 - The CHECK printed exactly the expected line.
 - A one-byte-modified copy of the zip fails with `rotate: artifact changed since 2026.08.18; add a release record`.
 
-## Change PC3: run the hub on Node 24 LTS instead of Node 22. PROPOSED 2026-12-01; not applied. Awaiting Lewis (Mission Control n-20261201202111-2283ed)
+## Change PC3: run the hub on Node 24 LTS instead of Node 22. PROPOSED 2026-12-01; not applied. ON HOLD with the hosting (Lewis, 2026-12-02: "Hold")
 
 **Why** (checked 2026-12-01 with `az webapp list-runtimes --os linux`, signed in to FLI-Staging):
 - `NODE:22-lts` support is "Near", with end of life on **2027-04-30**, about five months after go-live.
