@@ -132,6 +132,24 @@ link, which is looser than the plan's proof for launch links. The fix:
 - The bar search's 48 px right padding clears the "Ctrl K" hint.
 - "Ask in Rapid RAG" is the only filled action on Home; All tools shows outline buttons only.
 
+## End gate (2026-12-02)
+
+**Scope.** The gate covers the whole branch for this merge.
+- `git log main..HEAD` is 18 commits, from `01c8240` (the UI rules doc and the PC4 proposal) to `e90eee8`. All
+  of it is step 11 work.
+- `main` (83aa05f) already holds everything up to `1d21817`, the merge-base, which the step 10 gate covered.
+
+**Rounds.**
+- **Round 1** (at 5009495; reviewer browser run at booked row 137): NOT CLEARED. 12 checks met, 0 unmet. There
+  was 1 blocking change (the Enter activation test, fixed in a1f00c2) and 2 should-fix changes (plan heading
+  and table row, fixed in e90eee8).
+- **Round 2** (re-review of a1f00c2 and e90eee8; reviewer's own `--rules` at booked row 140, exit 0, matching
+  the EXPECT field by field): **PASS**, ready for Lewis's merge approval subject only to D1.
+
+**Waiting on Lewis:**
+- D1, the fixture path move and the narrowed ruling 11-5 (Mission Control n-20261202103743-9a0912);
+- his merge approval, in his own words.
+
 ## Rulings I made (step 11)
 
 - **11-1.** The fixture module is in `scripts/verify/fixtures/`, because `node --test` would count it as a test.
