@@ -66,6 +66,19 @@ Detail is in the log (`test-output/ui_check.log`). In summary:
 | `--icons` | `icons: 10 marks checked; 0 failures` | yes |
 | `node --test` | `tests 56, pass 56, fail 0` (after the fixture move) | yes |
 
+## 11.2 R10 harness assertion: the named exemption (booked row 122, 09:41)
+
+`scripts/ui_check.py` admin check: the "published" text must be `v… · published ` followed by a
+`<time datetime="YYYY-MM-DD">` with relative text and the absolute date in `title`. The EXPECT string is
+unchanged. On the unchanged UI:
+
+```
+admin visible; health and schema shown; cga v3.0.1 link ok FAIL; rotate link ok FAIL; 2 failures
+```
+
+These are exactly the two failures the plan names, which proves the new assertion catches the old absolute
+format. The window closes with the R10 UI commit, the first commit of 11.3.
+
 ## Rulings I made (step 11)
 
 - **11-1.** The fixture module is in `scripts/verify/fixtures/`, because `node --test` would count it as a test.

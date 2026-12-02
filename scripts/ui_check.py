@@ -382,9 +382,20 @@ def admin_tokens(run, page, srv, registry, by_id, t):
         else:
             if tile.get_attribute("href") != tool["launch"]["url"]:
                 probs.append(f"href {tile.get_attribute('href')} != {tool['launch']['url']}")
-            want = f"{ver(tool['version'])} · published {fmt_date(tool['published'])}"
+            # UI rule R10 (plan step 11.2): "published" shows relative text inside <time datetime> with the
+            # absolute date in title. The relative wording itself is left to the browser (no midnight race here).
+            want = f"{ver(tool['version'])} · published "
+            tm = tile.locator(f"time[datetime='{tool['published']}']")
             if want not in tile.inner_text():
                 probs.append(f"tile text lacks {want!r}: {tile.inner_text()!r}")
+            if tm.count() != 1:
+                probs.append(f"no <time datetime='{tool['published']}'> in the tile")
+            else:
+                title, text = tm.get_attribute("title") or "", tm.inner_text().strip()
+                if fmt_date(tool["published"]) not in title:
+                    probs.append(f"time title {title!r} lacks {fmt_date(tool['published'])!r}")
+                if not re.search(r"\b(today|yesterday|ago|tomorrow|in \d)", text, re.I):
+                    probs.append(f"time text {text!r} is not relative")
         page.goto(srv.base + "/#tools")
         page.wait_for_selector("#catGrid .tc")
         dl = page.locator(f"#catGrid .tc[data-tool='{tool_id}'] .acts a")
