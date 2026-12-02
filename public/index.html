@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en-GB" data-fli-hub>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLI Hub</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<script src="/bar.js"></script>
+
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="Hub">
+    <a href="#home" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Home</a>
+    <a href="#tools" data-view="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>All tools</a>
+    <a href="#search" data-view="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+    <div id="adminNav" hidden>
+      <h2>Admin</h2>
+      <a href="#admin" data-view="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tool registry</a>
+    </div>
+    <p class="nav-note">Hiding a tile never grants or removes access. Each tool checks your access itself.</p>
+  </nav>
+  <div class="scrim" id="scrim"></div>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap"><div id="loadError" class="card notice err" role="alert" hidden></div></div>
+
+    <!-- HOME -->
+    <section class="view" id="view-home" aria-labelledby="h-home" hidden>
+      <div class="wrap">
+        <h1 id="h-home">Welcome</h1>
+        <p class="lede">FLI's tools in one place.</p>
+
+        <form class="card ask" id="askForm" hidden>
+          <label class="ttl" for="askInput">Ask Rapid RAG</label>
+          <div class="row">
+            <textarea id="askInput" name="q" maxlength="1000" rows="1" aria-describedby="askWarn askCount" placeholder="Ask about pipeline conference papers…"></textarea>
+            <button class="btn" type="submit">Ask in Rapid RAG</button>
+          </div>
+          <p class="warn" id="askWarn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg>
+            <span>Opens Rapid RAG in a new tab and <b>asks straight away</b>. Each question uses GPU time, and the service can take a few minutes to wake outside its hours.</span>
+          </p>
+          <div class="chips" aria-label="Example questions (fills the box; does not ask)">
+            <button type="button" class="chip">Hydrogen blending and crack growth</button>
+            <button type="button" class="chip">Dent with gouge acceptance criteria</button>
+            <button type="button" class="chip">Which ILI tools detect SCC?</button>
+          </div>
+          <div class="meta"><span id="askCount">0 / 1000 characters</span><span id="askAccess"></span></div>
+        </form>
+
+        <h2 class="sec">Your tools</h2>
+        <div id="toolGroups"><p class="empty">Loading your tools…</p></div>
+
+        <h2 class="sec">At a glance</h2>
+        <div class="widgets">
+          <article class="card w"><div class="head"><h3>My week</h3><span class="src">FLI Time</span></div><span class="soon">Coming in Phase 2</span></article>
+          <article class="card w"><div class="head"><h3>My training</h3><span class="src">PipeLearn</span></div><span class="soon">Coming in Phase 2</span></article>
+          <article class="card w"><div class="head"><h3>Recent questions</h3><span class="src">Rapid RAG</span></div><span class="soon">Coming in Phase 2</span></article>
+          <article class="card w"><div class="head"><h3>Jobs I'm on</h3><span class="src">FLI Time</span></div><span class="soon">Coming in Phase 2</span></article>
+          <article class="card w wide" aria-labelledby="h-ann" id="annCard">
+            <div class="head"><h3 id="h-ann">Announcements</h3><span class="src">from the Hub</span></div>
+            <ul class="ann" id="annList"><li><span class="body">Loading…</span></li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOGUE -->
+    <section class="view" id="view-tools" aria-labelledby="h-tools" hidden>
+      <div class="wrap">
+        <h1 id="h-tools">All tools</h1>
+        <p class="lede">Every tool in the registry. Greyed cards need an access role you don't have yet; ask the owner by email.</p>
+        <div class="filters">
+          <div class="field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <label class="sr" for="catQ">Filter tools</label>
+            <input type="search" id="catQ" placeholder="Filter by name, purpose or owner">
+          </div>
+          <label class="sr" for="catStatus">Status</label>
+          <select id="catStatus">
+            <option value="">Any status</option><option value="live">Live</option><option value="pilot">Pilot</option>
+            <option value="prototype">Prototype</option><option value="retired">Retired</option><option value="desktop">Desktop download</option>
+          </select>
+          <label class="cb"><input type="checkbox" id="catMine"> Only tools I can use</label>
+        </div>
+        <div class="seg" role="group" aria-label="Category" id="catSeg"></div>
+        <p class="count" id="catCount" aria-live="polite"></p>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="view" id="view-search" aria-labelledby="h-search" hidden>
+      <div class="wrap">
+        <h1 id="h-search">Search</h1>
+        <p class="lede">Searches the tool registry by name, purpose, owner and category. Searching papers, jobs and training arrives in a later phase.</p>
+        <form class="filters" id="searchForm" role="search">
+          <div class="field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <label class="sr" for="searchInput">Search the registry</label>
+            <input type="search" id="searchInput" autocomplete="off" maxlength="200" placeholder="Search tools">
+          </div>
+        </form>
+        <div class="card askrow" id="searchAsk" hidden>
+          <p><span id="searchAskText"></span> <span class="warn">This asks straight away.</span></p>
+          <button type="button" class="btn btn-primary btn-sm" id="searchAskBtn">Ask Rapid RAG</button>
+        </div>
+        <p class="count" id="searchCount" aria-live="polite"></p>
+        <div class="card rlist" id="searchResults" hidden></div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="view" id="view-admin" aria-labelledby="h-admin" hidden>
+      <div class="wrap">
+        <h1 id="h-admin">Tool registry</h1>
+        <p class="lede">Every entry in <code>registry/tools.json</code>, its schema check, and each tool's health. Changes to the registry go through review like code.</p>
+        <div id="adminDenied" class="card notice" hidden>This page is for Hub administrators.</div>
+        <div id="adminBody" hidden>
+          <div class="stats">
+            <div class="card"><small>Entries</small><b id="admEntries">–</b></div>
+            <div class="card"><small>Schema</small><b id="admSchema">–</b><ul class="errs" id="admErrors" hidden></ul></div>
+            <div class="card"><small>Health checked</small><b id="admChecked">–</b></div>
+          </div>
+          <div class="table-wrap">
+            <table id="regTable">
+              <caption class="sr">Registry entries with launch, role, health and owner</caption>
+              <thead><tr><th scope="col">id</th><th scope="col">Name</th><th scope="col">Launch</th><th scope="col">Entra app role</th><th scope="col">Health</th><th scope="col">Status</th><th scope="col">Owner</th></tr></thead>
+              <tbody id="regBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

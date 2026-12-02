@@ -1,0 +1,7 @@
+{
+  "_source": "Hand-written from the documented virtualMachines instanceView response shape (statuses[].code); not a live capture.",
+  "statuses": [
+    { "code": "ProvisioningState/succeeded", "level": "Info", "displayStatus": "Provisioning succeeded" },
+    { "code": "PowerState/deallocated", "level": "Info", "displayStatus": "VM deallocated" }
+  ]
+}

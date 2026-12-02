@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example tool with the FLI bar</title>
+<link rel="icon" href="data:,">
+<!-- Phase 2 pattern: a tool adds this one line. The bar sits above the tool's own navigation. -->
+<script src="/bar.js"></script>
+<style>
+  body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#F7F8FA;color:#142C47}
+  .tool-head{background:#FFFFFF;height:60px;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid #E2E6EA;flex-wrap:wrap}
+  .tool-head strong{letter-spacing:.14em;font-size:13px}
+  .tool-head nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .tool-head a{background:#EEF0F3;color:#3D3D3D;border-radius:999px;padding:6px 13px;font-size:13px;text-decoration:none;font-weight:600}
+  main{padding:28px 22px;max-width:900px}
+  :focus-visible{outline:3px solid #006B6F;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="tool-head">
+  <strong>EXAMPLE TOOL</strong>
+  <nav aria-label="Example tool"><a href="#a">Home</a><a href="#b">Reports</a><a href="#c">Settings</a></nav>
+</header>
+<main>
+  <h1>Example tool</h1>
+  <p>This page stands in for a tool such as PipeLearn. Its own header and navigation stay as they are; the FLI bar above them comes from one <code>&lt;script src="/bar.js"&gt;</code> line.</p>
+</main>
+</body>
+</html>

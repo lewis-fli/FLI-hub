@@ -1,0 +1,20 @@
+[
+  {
+    "id": "rapid-cga",
+    "version": "v3.0.1",
+    "published": "2026-09-30",
+    "artifact": "v3.0.1/RapidCGA-3.0.1.exe",
+    "sha256": "18575332fa7af8955b19ec31b44b501023c9ea8dccb065c284e383ed3c7df7e7",
+    "size": 105974208,
+    "note": "published = exe build date and release-notes-3.0.1.md date (2026-09-30)"
+  },
+  {
+    "id": "rotate-coordinates",
+    "version": "2026.08.18",
+    "published": "2026-08-18",
+    "artifact": "RotateCoordinates.zip",
+    "sha256": "34835748cbd315f25205e450b605797398a65902cd48e6e556368a2069b43cc8",
+    "size": 96293630,
+    "note": "hub-assigned date label (PC2, Lewis 2026-12-01): the tool carries no version of its own"
+  }
+]

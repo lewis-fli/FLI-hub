@@ -1,0 +1,319 @@
+/* FLI Hub front end. Data comes only from the hub API (docs/api-contract.md); no external requests. */
+(function () {
+  "use strict";
+
+  var CATS = { integrity: "Integrity engineering", learning: "Knowledge & learning", projects: "Projects & time", utilities: "Utilities" };
+  var PILL = { live: "Live", pilot: "Pilot", prototype: "Prototype", retired: "Retired", asleep: "Asleep", down: "Down", desktop: "Desktop download", checking: "Checking…" };
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var VIEWS = ["home", "tools", "search", "admin"];
+  var state = { me: null, tools: [], health: null, catFilter: "" };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmtDate(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd || "");
+    return m ? (+m[3]) + " " + MONTHS[+m[2] - 1] + " " + m[1] : esc(ymd || "");
+  }
+  function fmtTime(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? "–" : d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  }
+  function ver(v) { v = String(v || ""); return /^v/i.test(v) ? v : "v" + v; }
+  function mark(t, cls) { return window.FLIBar ? window.FLIBar.mark(t, "mk" + (cls ? " " + cls : "")) : ""; }
+  function isDesktop(t) { return t.launch && t.launch.type === "desktop"; }
+  function isRag(t) { return t.launch && t.launch.type === "rag-ask"; }
+  function ragEntry() { for (var i = 0; i < state.tools.length; i++) if (isRag(state.tools[i])) return state.tools[i]; return null; }
+
+  /* The Ask URL, exactly as the plan states: launch.url + ?q= + encodeURIComponent(text). */
+  function askHref(text) {
+    var base = ragEntry().launch.url;
+    return base + (base.indexOf("?") >= 0 ? "&" : "?") + "q=" + encodeURIComponent(text);
+  }
+  function askRag(text) {
+    text = String(text || "").trim().slice(0, 1000);
+    if (!text || !ragEntry()) return;
+    window.open(askHref(text), "_blank", "noopener");
+  }
+
+  function mailto(t) {
+    return "mailto:" + t.ownerContact + "?subject=" + encodeURIComponent("Access request: " + t.name + " (" + t.role + ")") +
+      "&body=" + encodeURIComponent("Please add me to the group for " + t.role + " so I can use " + t.name + ".");
+  }
+  function howOpens(t) {
+    if (isDesktop(t)) return "Desktop download · " + ver(t.version) + " · published " + fmtDate(t.published);
+    if (isRag(t)) return "Opens Rapid RAG in a new tab";
+    return "Opens in a new tab";
+  }
+  function pill(kind, text) { return '<span class="pill p-' + kind + '">' + esc(text || PILL[kind] || kind) + "</span>"; }
+
+  /* Status: desktop tools show "Desktop download". A tool with no health source (state "unmonitored") shows
+     its registry status plus "not monitored". Monitored tools show Live / Asleep / Down from /api/health. */
+  function statusHtml(t) {
+    if (isDesktop(t)) return '<span class="pills" data-status="desktop">' + pill("desktop") + "</span>";
+    var h = state.health ? state.health[t.id] : null;
+    if (!state.health) return '<span class="pills" data-status="checking">' + pill("checking") + "</span>";
+    if (!h || h.state === "unmonitored") {
+      return '<span class="pills" data-status="unmonitored">' + pill(PILL[t.status] ? t.status : "retired", PILL[t.status] || t.status) +
+        ' <span class="nm">not monitored</span></span>';
+    }
+    var s = PILL[h.state] ? h.state : "down";
+    return '<span class="pills" data-status="' + s + '">' + pill(s) +
+      (t.status !== "live" && PILL[t.status] ? pill(t.status) : "") +
+      (h.label ? ' <span class="nm">' + esc(h.label) + "</span>" : "") + "</span>";
+  }
+
+  function launchAttrs(t) {
+    return 'href="' + esc(t.launch.url) + '"' + (isDesktop(t) ? "" : ' target="_blank" rel="noopener"');
+  }
+
+  /* ---------- home ---------- */
+  function renderHome() {
+    var first = String((state.me && state.me.name) || "").trim().split(/\s+/)[0];
+    var hr = new Date().getHours();
+    $("h-home").textContent = (hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "");
+
+    var rag = ragEntry();
+    $("askForm").hidden = !rag;
+    if (rag) {
+      $("askAccess").innerHTML = rag.available ? "" :
+        'Rapid RAG checks your access when it opens. <a href="' + esc(mailto(rag)) + '">Request access (email owner)</a>';
+    }
+
+    var h = "", any = false;
+    Object.keys(CATS).forEach(function (c) {
+      var list = state.tools.filter(function (t) { return t.category === c && t.available; });
+      if (!list.length) return;
+      any = true;
+      h += '<h3 class="grp">' + CATS[c] + '</h3><div class="tiles">';
+      list.forEach(function (t) {
+        var sub = isDesktop(t) ? esc(ver(t.version)) + " · published " + fmtDate(t.published) : esc(howOpens(t));
+        h += '<a class="tile" data-tool="' + esc(t.id) + '" ' + launchAttrs(t) + ">" + mark(t) +
+          '<span><span class="t-name">' + esc(t.name) + (isDesktop(t) ? " (desktop)" : "") + "</span>" +
+          '<span class="t-sub">' + sub + "</span>" + statusHtml(t) +
+          (isDesktop(t) ? '<span class="t-note">Download (FLI staff only)</span>' : "") +
+          (isDesktop(t) || isRag(t) ? "" : '<span class="sr"> (opens in a new tab)</span>') + "</span></a>";
+      });
+      h += "</div>";
+    });
+    $("toolGroups").innerHTML = any ? h :
+      '<div class="card empty">No tools are assigned to you yet. <a href="#tools">Browse all tools</a> to request access.</div>';
+  }
+
+  function renderAnnouncements(items) {
+    $("annList").innerHTML = items.length ? items.map(function (a) {
+      return '<li><span class="tag">' + esc(a.tag) + '</span><span class="title">' + esc(a.title) + "</span>" +
+        '<time datetime="' + esc(a.date) + '">' + fmtDate(a.date) + '</time><span class="body">' + esc(a.body) + "</span></li>";
+    }).join("") : '<li><span class="body">No announcements.</span></li>';
+  }
+
+  /* ---------- catalogue ---------- */
+  function renderSeg() {
+    var h = '<button type="button" aria-pressed="' + (state.catFilter === "") + '" data-cat="">All</button>';
+    Object.keys(CATS).forEach(function (c) {
+      h += '<button type="button" aria-pressed="' + (state.catFilter === c) + '" data-cat="' + c + '">' + CATS[c] + "</button>";
+    });
+    $("catSeg").innerHTML = h;
+  }
+  function card(t) {
+    var ok = t.available, act;
+    if (!ok) act = '<a class="btn btn-ghost btn-sm" data-request href="' + esc(mailto(t)) + '">Request access (email owner)</a>';
+    else if (isDesktop(t)) act = '<a class="btn btn-teal btn-sm" ' + launchAttrs(t) + ">Download (FLI staff only)</a>";
+    else act = '<a class="btn btn-primary btn-sm" ' + launchAttrs(t) + ">" + (isRag(t) ? "Open Rapid RAG" : "Open") +
+      '<span class="sr"> ' + esc(t.name) + " (new tab)</span></a>";
+    return '<article class="card tc' + (ok ? "" : " locked") + '" data-tool="' + esc(t.id) + '" data-available="' + ok + '">' +
+      '<div class="top">' + mark(t) + '<div style="min-width:0"><h3>' + esc(t.name) + "</h3>" +
+      '<div class="pills">' + statusHtml(t) + (ok ? "" : pill("locked", "No access")) + "</div></div></div>" +
+      "<p>" + esc(t.summary) + "</p>" +
+      "<dl><dt>Owner</dt><dd>" + esc(t.owner) + "</dd><dt>Opens</dt><dd>" + esc(howOpens(t)) + "</dd>" +
+      "<dt>Access</dt><dd><code>" + esc(t.role) + "</code></dd></dl>" +
+      '<div class="acts">' + act + "</div></article>";
+  }
+  function renderCat() {
+    var q = $("catQ").value.trim().toLowerCase(), st = $("catStatus").value, mine = $("catMine").checked;
+    var list = state.tools.filter(function (t) {
+      if (state.catFilter && t.category !== state.catFilter) return false;
+      if (st === "desktop" ? !isDesktop(t) : (st && t.status !== st)) return false;
+      if (mine && !t.available) return false;
+      if (q && haystack(t).indexOf(q) < 0) return false;
+      return true;
+    });
+    $("catGrid").innerHTML = list.map(card).join("") ||
+      '<div class="card empty">No tools match. Clear the filters to see everything.</div>';
+    var locked = list.filter(function (t) { return !t.available; }).length;
+    $("catCount").textContent = list.length + " of " + state.tools.length + " tools" + (locked ? " · " + locked + " need access" : "");
+  }
+  function haystack(t) {
+    return [t.id, t.name, t.summary, t.owner, CATS[t.category] || t.category, (t.tags || []).join(" ")].join(" ").toLowerCase();
+  }
+
+  /* ---------- search ---------- */
+  function renderSearch() {
+    var q = $("searchInput").value.trim(), ql = q.toLowerCase(), rag = ragEntry();
+    $("searchAsk").hidden = !(q && rag);
+    if (q && rag) $("searchAskText").textContent = "Ask Rapid RAG about “" + q + "”?";
+    if (!q) { $("searchResults").hidden = true; $("searchCount").textContent = "Type to search " + state.tools.length + " tools."; return; }
+    var words = ql.split(/\s+/);
+    var list = state.tools.filter(function (t) {
+      var h = haystack(t);
+      return words.every(function (w) { return h.indexOf(w) >= 0; });
+    });
+    $("searchCount").textContent = list.length + " tool" + (list.length === 1 ? "" : "s") + " match “" + q + "”";
+    $("searchResults").hidden = !list.length;
+    $("searchResults").innerHTML = list.map(function (t) {
+      var act = t.available
+        ? '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">" + (isDesktop(t) ? "Download" : "Open") + '<span class="sr"> ' + esc(t.name) + "</span></a>"
+        : '<a class="btn btn-ghost btn-sm" data-request href="' + esc(mailto(t)) + '">Request access (email owner)<span class="sr"> for ' + esc(t.name) + "</span></a>";
+      return '<div class="ritem" data-tool="' + esc(t.id) + '">' + mark(t) + '<div class="grow"><b>' + esc(t.name) + "</b>" +
+        '<span class="sub">' + esc(t.summary) + "</span>" + statusHtml(t) + "</div>" + act + "</div>";
+    }).join("");
+  }
+
+  /* ---------- admin ---------- */
+  function renderAdmin(rep) {
+    $("admEntries").textContent = rep.entries;
+    $("admSchema").innerHTML = rep.schema.ok ? '<span class="ok">Valid</span>' : '<span class="bad">' + rep.schema.errors.length + " error" + (rep.schema.errors.length === 1 ? "" : "s") + "</span>";
+    $("admErrors").hidden = rep.schema.ok;
+    $("admErrors").innerHTML = (rep.schema.errors || []).map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("");
+    var times = Object.keys(rep.health || {}).map(function (k) { return rep.health[k].checkedAt; }).filter(Boolean).sort();
+    $("admChecked").textContent = times.length ? fmtTime(times[times.length - 1]) : "–";
+    $("regBody").innerHTML = state.tools.map(function (t) {
+      var h = (rep.health || {})[t.id] || {}, src = (t.health && t.health.source) || "none";
+      var launch = esc(t.launch.type) + (isDesktop(t) ? " · " + esc(ver(t.version)) + " · published " + fmtDate(t.published) : "");
+      var hs = h.state ? (h.state === "unmonitored" ? "not monitored" : (PILL[h.state] || h.state)) : "–";
+      return '<tr data-tool="' + esc(t.id) + '"><td><code class="nw">' + esc(t.id) + "</code></td><td><b>" + esc(t.name) + "</b></td>" +
+        "<td><code>" + esc(t.launch.url) + '</code><span class="sub">' + launch + "</span></td>" +
+        "<td><code>" + esc(t.role).replace(/\./g, ".<wbr>") + "</code></td>" +
+        '<td data-health><code class="nw">' + esc(src) + '</code><span class="sub">' + esc(hs) + (h.label ? " · " + esc(h.label) : "") +
+        (h.checkedAt ? " · " + fmtTime(h.checkedAt) : "") + "</span></td>" +
+        "<td>" + pill(PILL[t.status] ? t.status : "retired", PILL[t.status] || t.status) + "</td>" +
+        "<td>" + esc(t.owner) + '<span class="sub">' + esc(t.ownerContact) + "</span></td></tr>";
+    }).join("");
+  }
+
+  /* ---------- routing ---------- */
+  var adminLoaded = false;
+  function route() {
+    var raw = location.hash.replace(/^#/, ""), slash = raw.indexOf("/");
+    var v = slash >= 0 ? raw.slice(0, slash) : raw, arg = slash >= 0 ? decodeURIComponent(raw.slice(slash + 1)) : "";
+    if (VIEWS.indexOf(v) < 0) v = "home";
+    VIEWS.forEach(function (n) { $("view-" + n).hidden = n !== v; });
+    document.querySelectorAll(".nav a[data-view]").forEach(function (a) {
+      if (a.getAttribute("data-view") === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    if (v === "search") {
+      if (arg) $("searchInput").value = arg;
+      renderSearch();
+    }
+    if (v === "admin") {
+      var admin = !!(state.me && state.me.isAdmin);
+      $("adminDenied").hidden = admin;
+      $("adminBody").hidden = !admin;
+      if (admin && !adminLoaded) {
+        adminLoaded = true;
+        getJson("/api/registry-report").then(renderAdmin).catch(function (e) { adminLoaded = false; showError(e); });
+      }
+    }
+    closeNav();
+  }
+  function focusSearch() { var i = $("searchInput"); i.focus(); i.select(); }
+
+  /* ---------- nav drawer (narrow screens) ---------- */
+  function closeNav() {
+    if (!document.body.classList.contains("nav-open")) return;
+    document.body.classList.remove("nav-open");
+    if (window.FLIBar) window.FLIBar.setMenuExpanded(false);
+  }
+  function wireBar() {
+    if (!window.FLIBar) return;
+    var toggle = function () {
+      var open = !document.body.classList.contains("nav-open");
+      document.body.classList.toggle("nav-open", open);
+      window.FLIBar.setMenuExpanded(open);
+      if (open) { var a = document.querySelector(".nav a"); if (a) a.focus(); }
+    };
+    var mq = window.matchMedia("(max-width:900px)");
+    /* The menu button exists only while the nav is a drawer (900px and below). */
+    var apply = function () { window.FLIBar.setMenu(mq.matches ? toggle : null, "nav"); if (!mq.matches) closeNav(); };
+    if (mq.addEventListener) mq.addEventListener("change", apply); else mq.addListener(apply);
+    apply();
+  }
+
+  /* ---------- data ---------- */
+  function getJson(p) {
+    return fetch(p, { credentials: "same-origin", headers: { Accept: "application/json" } }).then(function (r) {
+      if (!r.ok) { var e = new Error(p + " returned " + r.status); e.status = r.status; throw e; }
+      return r.json();
+    });
+  }
+  function showError(e) {
+    var el = $("loadError");
+    el.hidden = false;
+    el.textContent = e && e.status === 401 ? "You're not signed in. Reload the page to sign in." :
+      "Something went wrong loading the Hub (" + (e && e.message ? e.message : "unknown error") + "). Reload to try again.";
+  }
+  function rerenderStatus() { renderHome(); renderCat(); if (!$("view-search").hidden) renderSearch(); }
+
+  function init() {
+    wireBar();
+    renderSeg();
+    route();
+    Promise.all([getJson("/api/me"), getJson("/api/tools")]).then(function (r) {
+      state.me = r[0];
+      state.tools = r[1].tools || [];
+      $("adminNav").hidden = !state.me.isAdmin;
+      if (window.FLIBar) { window.FLIBar.setUser(state.me); window.FLIBar.setTools(state.tools); }
+      rerenderStatus();
+      route();
+      document.documentElement.setAttribute("data-loaded", "tools");
+      return getJson("/api/health").then(function (d) {
+        state.health = d.health || {};
+        rerenderStatus();
+        document.documentElement.setAttribute("data-health", "loaded");
+      });
+    }).catch(showError);
+    getJson("/api/announcements").then(function (d) {
+      renderAnnouncements(d.items || []);
+      document.documentElement.setAttribute("data-announcements", "loaded");
+    }).catch(function () { renderAnnouncements([]); });
+  }
+
+  /* ---------- events ---------- */
+  $("askForm").addEventListener("submit", function (e) { e.preventDefault(); askRag($("askInput").value); });
+  $("askInput").addEventListener("input", function () { $("askCount").textContent = $("askInput").value.length + " / 1000 characters"; });
+  $("askInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("askForm").requestSubmit(); }
+  });
+  document.querySelectorAll(".chip").forEach(function (b) {
+    b.addEventListener("click", function () {
+      $("askInput").value = b.textContent; $("askInput").dispatchEvent(new Event("input")); $("askInput").focus();
+    });
+  });
+  $("catSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cat]"); if (!b) return;
+    state.catFilter = b.getAttribute("data-cat"); renderSeg(); renderCat();
+    var again = $("catSeg").querySelector('[data-cat="' + state.catFilter + '"]'); if (again) again.focus();
+  });
+  ["catQ", "catStatus", "catMine"].forEach(function (id) { $(id).addEventListener("input", renderCat); $(id).addEventListener("change", renderCat); });
+  $("searchForm").addEventListener("submit", function (e) { e.preventDefault(); renderSearch(); });
+  $("searchInput").addEventListener("input", renderSearch);
+  $("searchAskBtn").addEventListener("click", function () { askRag($("searchInput").value); });
+  $("scrim").addEventListener("click", closeNav);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && document.body.classList.contains("nav-open")) { closeNav(); if (window.FLIBar) window.FLIBar.focusMenu(); }
+  });
+  window.addEventListener("hashchange", route);
+  /* Ctrl+K and the bar's search box both arrive here (bar.js dispatches fli-bar:search in the hub). */
+  window.addEventListener("fli-bar:search", function (e) {
+    var q = e.detail && e.detail.q;
+    if (q) $("searchInput").value = q;
+    if (location.hash.indexOf("#search") !== 0) history.pushState(null, "", "#search");
+    route(); /* show the view now, so the box can take focus */
+    focusSearch();
+  });
+
+  init();
+})();

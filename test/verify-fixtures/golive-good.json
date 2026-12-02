@@ -1,0 +1,10 @@
+{
+  "_fixture": "POSITIVE CONTROL for node scripts/verify.mjs golive <this file>. Must PASS with 0 placeholders (no placeholder URL, no to-be-confirmed owner contact).",
+  "tools": [
+    {
+      "id": "rapid-link",
+      "launch": { "type": "web", "url": "https://rapid-link.example.com/" },
+      "ownerContact": "team@example.com"
+    }
+  ]
+}

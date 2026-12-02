@@ -1,6 +1,6 @@
 # Plan: FLI Hub MVP (Phase 0 and Phase 1)
 
-Spec of record: [spec-fli-platform.md](spec-fli-platform.md), draft 3, 2026-11-30.
+Spec of record: [spec-fli-platform.md](spec-fli-platform.md), draft 4, 2026-12-01.
 
 This is revision 3, 2026-12-01. Revision 2 was written overnight on 2026-11-30, and revision 3 applies the
 round-2 review.
@@ -27,15 +27,44 @@ around. Steps that cannot be automated are marked **MANUAL**, with an owner.
 | D9 (spec) | Where do the CGA and Rotate downloads live? | **Answered by Lewis, 2026-12-01:** "its a staff only download but the goal is that it gets hosted as well when this platform is ready to go". **MVP:** a SharePoint library that only FLI staff can open, with the registry linking to it. **Later:** the hub hosts the downloads itself, behind its own sign-in (follow-up F5). |
 | D1 (spec) | Product name | Still open. `HUB_HOST` is a parameter until it's chosen; the build can start without a name. A name is needed before change-list item 8 (DNS). |
 | D10 | Rapid Link / Report / Info (on AWS): who owns them, their URLs, and how people sign in today | Lewis names the owner, and the owner supplies the URLs and sign-in method. Until then the registry uses `https://example.invalid/…` placeholders and the build goes ahead. Real values are needed before go-live (step 9). Moving their sign-in to Entra is an AWS-side change and out of scope (F3). |
-| P1 | AC4: what should Rapid RAG's tile show while the VM is running *outside* its window (the 60-minute idle tail)? | **Live**, because the VM really does answer then (`hosting.yaml:14-17`). This means amending spec AC4 to "Asleep when the VM is deallocated, starting, stopping or deallocating". |
-| P2 | Where does AC3's CI run? | A private GitHub repo with an Actions workflow, written but **not pushed** until Lewis approves. This matches `rapid-rag-github`. |
-| P3 | First-commit guard | Lewis chose "No client names to list" (2026-12-01). A denylist that has to hold at least one name can't be satisfied, so **proposed change PC1 (below) replaces it with a guard that needs no names. Awaiting Lewis's approval of PC1.** |
+| P1 | AC4: what should Rapid RAG's tile show while the VM is running outside its window? | **Lewis, 2026-12-01: "Live"**. Spec AC4 is amended (spec draft 4). |
+| P2 | Where does AC3's CI run? | **Lewis, 2026-12-01: a private GitHub repo.** The Actions workflow is written locally. No repo is created and nothing is pushed until Lewis approves a push. |
+| P3 | First-commit guard | Lewis chose "No client names to list" (2026-12-01). A denylist that has to hold at least one name can't be satisfied, so **proposed change PC1 (below) replaces it with a guard that needs no names. Awaiting Lewis's approval of PC1.** *Superseded 2026-12-02: Lewis approved PC1 on 2026-12-01, and it was built in step 0 (77b7ec0).* |
 | P4 | Approve this plan: `git init` here (branch `main` holds the docs; work happens on `hub-mvp-draft`), then steps 0 to 8 | |
-| P5 | Where does the Rotate Coordinates version come from for AC6? Its `dist/` has no version in any name, and the repo has no tags. | A **manual** step-9 check, with the values recorded in `docs/evidence/`. The automated release check covers CGA only. The other option would change the tool's repo, which is stop condition 4. |
+| P5 | Where does the Rotate Coordinates version come from for AC6? | **Lewis, 2026-12-01: "auto check"**, and he rejected the manual check. See **PC2** below. It needs no change to Rotate's repo. |
 
 If P1 is accepted, spec AC4 is amended (spec draft 4) before the build starts. This is a reviewer ruling.
 
 These are needed later, at step 9: the spend, the Azure CLI install (a new dependency) and the change list.
+
+**Step 9 answers (Lewis, 2026-12-01, relayed by claude-config-ad):**
+- Step 9: **"Part 1 only (Rec.)"**. Install the Azure CLI (new dependency, approved) and run `az bicep build`
+  and the `what-if` dry run. Nothing is created and nothing is spent. The spend, the change list and the
+  deploy come back to Lewis.
+- Hub.Admin group: **"New FLI-Hub-Admins, you only (Rec.)"**. A new Entra group `FLI-Hub-Admins` with Lewis
+  as the only member, added to change-list item 6. Lewis confirmed this on 2026-12-02 (about 08:20) through
+  Mission Control n-20261201091103-d423f7: **"Hub.Admin group: FLI-Hub-Admins, Lewis only"**.
+- Hub resource group (Lewis, 2026-12-02, about 08:20, Mission Control n-20261201234212-8e62a3): **"Hub
+  resource group: (a) new rg-fli-hub-uks"**, in UK South, in subscription FLI-Staging. The group isn't created
+  yet: creating it waits for the spend and deploy approval. The deploy commands use
+  `--resource-group rg-fli-hub-uks`.
+- B1 quota and Node 24 (n-20261201202111-2283ed): Lewis, 2026-12-02 (about 08:30), after asking what B1 is:
+  **"Hold"**. **The hub's hosting is on hold.** No quota is requested, PC3 (Node 24) is not applied, and
+  nothing changes in Azure. Step 9 parts 2 onward (spend, change list, deploy) wait until Lewis lifts the
+  hold. Work that doesn't depend on hosting carries on.
+- **Gate (step 10) answers** (Lewis, 2026-12-02, about 09:20, Mission Control n-20261202075328-84a596):
+  - **D1 (a):** book a slot for a reviewer to re-run the 3 browser checks, and make the release check
+    **MANUAL, with Lewis as owner** (PC2 section).
+  - **D2, D3 and D4 (a): "Keep all three".** Rulings A9 (the no-admin Azure CLI ZIP), A10 and A12 (the
+    overnight bicep module and deploy-zip script) stand, and spec AC9 is amended for PC1 (spec draft 5).
+- **Tool marks** (Lewis, 2026-12-02, word for word): "theyre just not the same as the FLI logos and quite
+  elemenatary, not a big issue and they can be placehgolders for the moment, also make sure that moving
+  forward these changes and additions are following our UX/UI specs md file".
+  - The tool marks (`bar.js` `mark()`, and `icon` in `registry/tools.json`) are **placeholders** until the real
+    FLI logo artwork arrives. That artwork comes with each tool owner's details (D10, and FLI's logo files).
+  - The d2acb63 fixes (centring, colour when locked) stay.
+  - Lewis's "UX/UI specs md file" still has to be identified (sent to the coordinator 2026-12-02). Once he
+    confirms it, every UI change cites it, and the hub is checked against it.
 
 ## Ground truth (verified 2026-11-30)
 
@@ -106,7 +135,7 @@ Any one of these stops the build and goes back to Lewis:
 5. The secretless Easy Auth route fails in the tenant (step 9).
 6. A client name is found in the hub repo.
 
-## Proposed change PC1: a first-commit guard that needs no names (for Lewis to approve)
+## Change PC1: a first-commit guard that needs no names. Approved by Lewis, 2026-12-01; built in step 0 (commit 77b7ec0)
 
 **Why.** Lewis has no client names to list (P3). The revision 3 scanner fails closed on an empty list, so
 step 0 could never pass. Dropping the guard would remove the protection the reviewer asked for in round 1
@@ -181,9 +210,100 @@ on any of these:
 survey did find client data in other folders: `ML modelling/data/raw` and Rapid CGA's `CLIENT-DATA` folder.
 PC1's path and file-type rules are what stop those from ever being copied in here.
 
+## Change PC2: an automated Rotate Coordinates release check (P5). Approved by Lewis, 2026-12-01 ("Approve PC2 (Recommended)")
+
+**What we have** (checked 2026-12-01):
+- `app-amin/dist/RotateCoordinates.zip` and `RotateCoordinates/RotateCoordinates.exe` were built
+  2026-08-18 09:20.
+- The exe's Windows version resource is empty (`FileVersion` and `ProductVersion` are both blank).
+- There are no git tags and no version in any name.
+- So the tool carries no version of its own to read.
+
+**Recommended: a hash-pinned release record in the hub repo.** This needs no change to Rotate's repo.
+1. `registry/releases.json` holds one record per desktop release, with these fields:
+   - `id`
+   - `version`, which is a hub-assigned label
+   - `published` (YYYY-MM-DD)
+   - `artifact`, the file name
+   - `sha256` of the artifact
+   - `size`
+
+   Rotate's label is date-based, `2026.08.18`, because the tool has no version.
+2. `scripts/release-check.mjs --rotate <dist dir>` hashes `RotateCoordinates.zip` and compares it with the
+   record that matches the registry's `version`:
+   - **Same hash:** prints `rotate: registry 2026.08.18 = artifact sha256 ok`.
+   - **Different hash:** a new build exists that has not been released. It **fails** with
+     `rotate: artifact changed since 2026.08.18; add a release record`.
+   - **Missing artifact:** fails.
+3. The same check is added for CGA, as a second guard alongside the folder-name rule. This catches a
+   rebuilt `v3.0.1` folder.
+4. Releasing a new Rotate build means adding a record (new label, date and hash). That is one line in the hub
+   repo, and Rotate's repo is never touched.
+
+**Alternatives considered**
+- **The exe's version resource.** Empty today. Filling it would change Rotate's build, which is stop
+  condition 4.
+- **The file's build timestamp alone.** It changes on a copy or unzip, so it is not reliable. It is recorded
+  for information only.
+- **The manual check.** Rejected by Lewis.
+
+**MANUAL (owner Lewis)**: changed on 2026-12-02 by Lewis's gate answer D1 (a). The check reads folders that
+exist only on Lewis's machine, so a gate reviewer can never run it. Lewis runs it and commits the raw output to
+`docs/evidence/`.
+
+**CHECK** `node scripts/release-check.mjs --cga C:\Users\LewisCox\dev\cga\releases --rotate C:\Users\LewisCox\dev\app-amin\dist`.
+EXPECT `(?m)^cga: registry v3\.0\.1 = latest v3\.0\.1; rotate: registry 2026\.08\.18 = artifact sha256 ok$`.
+The check also needs a negative fixture: a modified copy of the zip in a temporary directory must fail.
+
+PC2 is approved, so the step-9 manual P5 item is withdrawn.
+
+**Built 2026-12-01 (commit 92b1a72).**
+- The release records are in `registry/releases.json`.
+- CGA's `published` date is corrected to **2026-09-30**, the exe's build date and its release-notes date. It had
+  been 2026-11-30, copied from the mockup's sample data.
+- The CHECK printed exactly the expected line.
+- A one-byte-modified copy of the zip fails with `rotate: artifact changed since 2026.08.18; add a release record`.
+
+## Change PC3: run the hub on Node 24 LTS instead of Node 22. PROPOSED 2026-12-01; not applied. ON HOLD with the hosting (Lewis, 2026-12-02: "Hold")
+
+**Why** (checked 2026-12-01 with `az webapp list-runtimes --os linux`, signed in to FLI-Staging):
+- `NODE:22-lts` support is "Near", with end of life on **2027-04-30**, about five months after go-live.
+- `NODE:24-lts` is Active, with end of life on 2028-04-30.
+- The build machine already runs Node v24.18.0. All 52 tests and every CHECK in the step 8 report ran on
+  Node 24, so the code is proven on 24 and not on 22.
+- The hub has no npm dependencies (Constraints), so there is no package compatibility to recheck.
+
+**The change.** Four places pin Node 22 today:
+1. `infra/main.bicep`: `linuxFxVersion: 'NODE|22-lts'` becomes `'NODE|24-lts'`, and the header comment changes
+   to match. The pipe form is the ARM property's format, as Learn's
+   [Create an App Service app by using Bicep](https://learn.microsoft.com/en-us/azure/app-service/provision-resource-bicep)
+   shows (`linuxFxVersion="NODE|20-lts"`).
+2. `.github/workflows/test.yml`: `node-version: 22` becomes `24`.
+3. `infra/README.md`: the resource table and the "not verified" note.
+4. This plan, step 7: "a Node 22 web app" becomes "a Node 24 web app".
+
+**Proof**
+- CHECK `node scripts/verify.mjs runtime`. This is a new subcommand that reads the major version in
+  `main.bicep`'s `linuxFxVersion` and in the workflow's `node-version`. EXPECT
+  `(?m)^runtime: bicep NODE\|24-lts; ci node 24; match$`. It also needs a negative fixture: a workflow with
+  `node-version: 22` must fail with `runtime: FAIL; bicep 24 != ci 22`.
+- CHECK `az bicep build --file infra/main.bicep` gives exit 0, and the W2 what-if (step9-part1.md) still
+  shows 6 Create and 0 Modify or Delete.
+- CHECK `node scripts/verify.mjs ci`. Its EXPECT is unchanged (`ci: workflow runs npm test`).
+
+**No change** to scope, acceptance criteria, thresholds or cost. The runtime version is not a governed
+value. It changes plan text, so it goes to Lewis rather than being made as a ruling.
+
+**If declined:** stay on Node 22, and add follow-up F-runtime to move before 2027-04-30.
+
 ## Steps
 
 ### 0. Repo, hook and guard (after PC1 approved and P4)
+> *Superseded 2026-12-02 by PC1 (approved 2026-12-01).* `scripts/check-client-names.mjs`, the
+> denylist-must-not-be-empty rule and its CHECK below were never built. PC1's `check-commit-guard.mjs` replaces
+> them. Step 0's live proofs are PC1's CHECKs (`--self-test` and `--all`) plus `verify.mjs step0`. The original
+> text is kept below for history.
+
 - Order of work:
   1. `git init`, with the branch `hub-mvp-draft`.
   2. Add `.gitignore`, which ignores `node_modules/`, `.env*`, `*.log` and `test-output/`. It does *not*
@@ -206,7 +326,8 @@ PC1's path and file-type rules are what stop those from ever being copied in her
   - a hook test in a temporary clone: a commit containing `TEST-DENY-TOKEN` (with that token in a temporary
     denylist) must be refused;
   - a check that the work tree is clean.
-- CHECK `node scripts/check-client-names.mjs --all`. EXPECT `(?m)^loaded [1-9]\d* names; 0 matches$`.
+- ~~CHECK `node scripts/check-client-names.mjs --all`. EXPECT `(?m)^loaded [1-9]\d* names; 0 matches$`.~~
+  *Superseded by PC1 (2026-12-02 note).*
 - CHECK `node scripts/verify.mjs step0`. EXPECT `(?m)^step0: hooksPath ok; deny-test refused; tree clean$`.
 
 ### 1. Registry (AC3)
@@ -297,7 +418,8 @@ PC1's path and file-type rules are what stop those from ever being copied in her
   - CGA's `published` date is entered by hand at release, because the folder timestamps are not release
     dates.
   - The script is kept **out of** `npm test` and CI, because its paths are on Lewis's machine.
-  - Rotate Coordinates is handled by P5 (a manual step-9 check).
+  - ~~Rotate Coordinates is handled by P5 (a manual step-9 check).~~ *Superseded 2026-12-02: PC2 (approved
+    2026-12-01) automates the Rotate check, and P5's manual check is withdrawn.*
 - **`scripts/ui_check.py --principal <role>`** starts the server on a free port with `HUB_DEV_PRINCIPAL`,
   runs its checks, then stops the server.
 - CHECK `node scripts/verify.mjs server-tests`. EXPECT `(?m)^server-tests: pass ([3-9]|\d{2,}), fail 0$`. The
@@ -310,8 +432,7 @@ PC1's path and file-type rules are what stop those from ever being copied in her
   `(?m)^pipelearn available; 9 greyed with mailto request-access; admin hidden; bar ok; bar.js served; ctrl-k opens search; announcements shown; ask maxlength 1000; ask warning shown; ask href ok; not-monitored label ok; 0 failures$`.
 - CHECK `python -I scripts/ui_check.py --principal Hub.Admin,Hub.RapidCGA.User,Hub.RotateCoordinates.User`.
   EXPECT `(?m)^admin visible; health and schema shown; cga v3\.0\.1 link ok; rotate link ok; 0 failures$`.
-- CHECK `node scripts/release-check.mjs --cga C:\Users\LewisCox\dev\cga\releases`. EXPECT
-  `(?m)^cga: registry v3\.0\.1 = latest v3\.0\.1$`.
+- CHECK: the release check now uses PC2's two-tool CHECK and EXPECT (see PC2).
 
 ### 5. Responsive, accessibility, client names (AC7, AC9)
 - `ui_check.py --a11y` visits all four views at widths 390 and 1280. It checks:
@@ -321,7 +442,13 @@ PC1's path and file-type rules are what stop those from ever being copied in her
   - every interactive element is reachable by Tab and has a visible focus outline;
   - there are no console errors.
 - CHECK `python -I scripts/ui_check.py --a11y`. EXPECT `(?m)^8 view-widths; 0 failures$`.
-- CHECK `node scripts/check-client-names.mjs --all`. EXPECT `(?m)^loaded [1-9]\d* names; 0 matches$`.
+- CHECK (added 2026-12-02 after Lewis's feedback "your icons are off") `python -I scripts/ui_check.py --icons`.
+  EXPECT `(?m)^icons: 10 marks checked; 0 failures$`. Every tool mark's artwork must be centred within 1.5
+  viewBox units, keep at least 6 units of padding, and show in colour on locked cards. Red before the fix:
+  `icons: 10 marks checked; 29 failures`.
+- ~~CHECK `node scripts/check-client-names.mjs --all`. EXPECT `(?m)^loaded [1-9]\d* names; 0 matches$`.~~
+  *Superseded 2026-12-02 by PC1. Step 5's live client-names proof is PC1's
+  `node scripts/check-commit-guard.mjs --all`.*
 
 ### 6. Change list for the tenant admin (D8)
 - Write `docs/change-list-entra-dns.md`. Each item gives exact values, the reason, and how to undo it.
@@ -362,8 +489,7 @@ PC1's path and file-type rules are what stop those from ever being copied in her
 ### 9. Deploy and manual checks (Lewis-gated, in this order)
 1. **D10 values are in.** CHECK `node scripts/verify.mjs golive`. EXPECT `(?m)^golive: 0 placeholders$`.
    It fails while any `example.invalid` URL or `owner-tbc` contact remains.
-2. **MANUAL (Lewis), P5:** record Rotate Coordinates' version and published date in `docs/evidence/`, and
-   confirm the registry matches.
+2. *(Withdrawn: PC2 automates the Rotate check.)*
 3. Lewis approves the spend (about £9.86/month), the Azure CLI install, and the change list.
 4. The tenant admin carries out the change list.
 5. The resources are deployed.
