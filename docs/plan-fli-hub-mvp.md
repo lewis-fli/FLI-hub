@@ -52,6 +52,19 @@ These are needed later, at step 9: the spend, the Azure CLI install (a new depen
   **"Hold"**. **The hub's hosting is on hold.** No quota is requested, PC3 (Node 24) is not applied, and
   nothing changes in Azure. Step 9 parts 2 onward (spend, change list, deploy) wait until Lewis lifts the
   hold. Work that doesn't depend on hosting carries on.
+- **Gate (step 10) answers** (Lewis, 2026-12-02, about 09:20, Mission Control n-20261202075328-84a596):
+  - **D1 (a):** book a slot for a reviewer to re-run the 3 browser checks, and make the release check
+    **MANUAL, with Lewis as owner** (PC2 section).
+  - **D2, D3 and D4 (a): "Keep all three".** Rulings A9 (the no-admin Azure CLI ZIP), A10 and A12 (the
+    overnight bicep module and deploy-zip script) stand, and spec AC9 is amended for PC1 (spec draft 5).
+- **Tool marks** (Lewis, 2026-12-02, word for word): "theyre just not the same as the FLI logos and quite
+  elemenatary, not a big issue and they can be placehgolders for the moment, also make sure that moving
+  forward these changes and additions are following our UX/UI specs md file".
+  - The tool marks (`bar.js` `mark()`, and `icon` in `registry/tools.json`) are **placeholders** until the real
+    FLI logo artwork arrives. That artwork comes with each tool owner's details (D10, and FLI's logo files).
+  - The d2acb63 fixes (centring, colour when locked) stay.
+  - Lewis's "UX/UI specs md file" still has to be identified (sent to the coordinator 2026-12-02). Once he
+    confirms it, every UI change cites it, and the hub is checked against it.
 
 ## Ground truth (verified 2026-11-30)
 
@@ -233,6 +246,10 @@ PC1's path and file-type rules are what stop those from ever being copied in her
 - **The file's build timestamp alone.** It changes on a copy or unzip, so it is not reliable. It is recorded
   for information only.
 - **The manual check.** Rejected by Lewis.
+
+**MANUAL (owner Lewis)**: changed on 2026-12-02 by Lewis's gate answer D1 (a). The check reads folders that
+exist only on Lewis's machine, so a gate reviewer can never run it. Lewis runs it and commits the raw output to
+`docs/evidence/`.
 
 **CHECK** `node scripts/release-check.mjs --cga C:\Users\LewisCox\dev\cga\releases --rotate C:\Users\LewisCox\dev\app-amin\dist`.
 EXPECT `(?m)^cga: registry v3\.0\.1 = latest v3\.0\.1; rotate: registry 2026\.08\.18 = artifact sha256 ok$`.

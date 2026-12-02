@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft 4, 2026-12-01: AC4 amended per P1. Draft 3, 2026-11-30. Plan-reviewer verdict on draft 1: APPROVED WITH CHANGES (7), all applied (see §13). Lewis answered D3, D5, D7 and D8 on 2026-11-30 (§10). D1 (the name) is still open. |
+| Status | Draft 5, 2026-12-02: AC9 amended per PC1 (Lewis's gate answer D4). Draft 4, 2026-12-01: AC4 amended per P1. Draft 3, 2026-11-30. Plan-reviewer verdict on draft 1: APPROVED WITH CHANGES (7), all applied (see §13). Lewis answered D3, D5, D7 and D8 on 2026-11-30 (§10). D1 (the name) is still open. |
 | Working name | **FLI Hub** (to be decided, see D1) |
 | Evidence | [research-platform-consolidation.md](research-platform-consolidation.md) (sources S1 to S24) and the project survey in §3 |
 | Mockup | [mockup/index.html](mockup/index.html) (static, sample data only) |
@@ -329,9 +329,14 @@ The plan turns each of these into a CHECK/EXPECT pair.
    reports no contrast or focus failures.
 8. **AC8 (manual check by the tenant admin).** The hub uses no client secret. The App Service auth
    configuration shows `OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID`, and the app registration has no secrets.
-9. **AC9.** No client names appear in the repo, the registry or the sample data.
-   - The check uses a list of names kept **outside** the repo (a local file, never committed), run before each
-     commit.
+9. **AC9** (amended in draft 5, per Lewis's PC1 approval on 2026-12-01 and his gate answer D4 on 2026-12-02).
+   No client names appear in the repo, the registry or the sample data.
+   - The check is the names-free commit guard (`scripts/check-commit-guard.mjs`), run on every commit by the
+     pre-commit hook. It needs no list of names, and its self-test must catch 6 of 6 rules.
+   - A local list of names kept **outside** the repo (`%USERPROFILE%\.fli\client-denylist.txt`, never
+     committed) is optional. If it exists, the guard uses it too.
+   - *Before draft 5: "The check uses a list of names kept outside the repo (a local file, never committed),
+     run before each commit."*
    - All sample data uses generic labels ("Client A").
 
 ## 12. Risks
