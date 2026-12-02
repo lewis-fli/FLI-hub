@@ -41,9 +41,10 @@
 //        properties.appSettingNames.
 //   [L8] https://learn.microsoft.com/en-us/azure/templates/microsoft.managedidentity/userassignedidentities
 //        API version 2023-01-31 is a listed GA version.
-// NOT VERIFIED (from memory; `az bicep build` and `what-if` are a MANUAL step for Lewis, plan step 7):
-//   - the exact runtime string 'NODE|22-lts' (Learn [L6] shows the `NODE:<ver>` CLI form only; run
-//     `az webapp list-runtimes --os linux` to confirm before deploying);
+//   [L9] https://learn.microsoft.com/en-us/azure/app-service/provision-resource-bicep (checked 2026-12-01):
+//        linuxFxVersion takes the pipe form, e.g. "NODE|20-lts". `az webapp list-runtimes --os linux`
+//        (2026-12-01) lists NODE:22-lts, so 'NODE|22-lts' is a valid runtime (docs/evidence/step9-part1.md).
+// NOT VERIFIED:
 //   - the SNI re-bind module (modules/sni-binding.bicep) is unproven until the second deploy with hubHost.
 // Compiled and linted 2026-12-01 (az 2.94.0, Bicep 0.49.2): docs/evidence/step9-part1.md.
 

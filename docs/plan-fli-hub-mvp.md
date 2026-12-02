@@ -29,7 +29,7 @@ around. Steps that cannot be automated are marked **MANUAL**, with an owner.
 | D10 | Rapid Link / Report / Info (on AWS): who owns them, their URLs, and how people sign in today | Lewis names the owner, and the owner supplies the URLs and sign-in method. Until then the registry uses `https://example.invalid/…` placeholders and the build goes ahead. Real values are needed before go-live (step 9). Moving their sign-in to Entra is an AWS-side change and out of scope (F3). |
 | P1 | AC4: what should Rapid RAG's tile show while the VM is running outside its window? | **Lewis, 2026-12-01: "Live"**. Spec AC4 is amended (spec draft 4). |
 | P2 | Where does AC3's CI run? | **Lewis, 2026-12-01: a private GitHub repo.** The Actions workflow is written locally. No repo is created and nothing is pushed until Lewis approves a push. |
-| P3 | First-commit guard | Lewis chose "No client names to list" (2026-12-01). A denylist that has to hold at least one name can't be satisfied, so **proposed change PC1 (below) replaces it with a guard that needs no names. Awaiting Lewis's approval of PC1.** |
+| P3 | First-commit guard | Lewis chose "No client names to list" (2026-12-01). A denylist that has to hold at least one name can't be satisfied, so **proposed change PC1 (below) replaces it with a guard that needs no names. Awaiting Lewis's approval of PC1.** *Superseded 2026-12-02: Lewis approved PC1 on 2026-12-01, and it was built in step 0 (77b7ec0).* |
 | P4 | Approve this plan: `git init` here (branch `main` holds the docs; work happens on `hub-mvp-draft`), then steps 0 to 8 | |
 | P5 | Where does the Rotate Coordinates version come from for AC6? | **Lewis, 2026-12-01: "auto check"**, and he rejected the manual check. See **PC2** below. It needs no change to Rotate's repo. |
 
@@ -282,6 +282,11 @@ value. It changes plan text, so it goes to Lewis rather than being made as a rul
 ## Steps
 
 ### 0. Repo, hook and guard (after PC1 approved and P4)
+> *Superseded 2026-12-02 by PC1 (approved 2026-12-01).* `scripts/check-client-names.mjs`, the
+> denylist-must-not-be-empty rule and its CHECK below were never built. PC1's `check-commit-guard.mjs` replaces
+> them. Step 0's live proofs are PC1's CHECKs (`--self-test` and `--all`) plus `verify.mjs step0`. The original
+> text is kept below for history.
+
 - Order of work:
   1. `git init`, with the branch `hub-mvp-draft`.
   2. Add `.gitignore`, which ignores `node_modules/`, `.env*`, `*.log` and `test-output/`. It does *not*
@@ -304,7 +309,8 @@ value. It changes plan text, so it goes to Lewis rather than being made as a rul
   - a hook test in a temporary clone: a commit containing `TEST-DENY-TOKEN` (with that token in a temporary
     denylist) must be refused;
   - a check that the work tree is clean.
-- CHECK `node scripts/check-client-names.mjs --all`. EXPECT `(?m)^loaded [1-9]\d* names; 0 matches$`.
+- ~~CHECK `node scripts/check-client-names.mjs --all`. EXPECT `(?m)^loaded [1-9]\d* names; 0 matches$`.~~
+  *Superseded by PC1 (2026-12-02 note).*
 - CHECK `node scripts/verify.mjs step0`. EXPECT `(?m)^step0: hooksPath ok; deny-test refused; tree clean$`.
 
 ### 1. Registry (AC3)
@@ -395,7 +401,8 @@ value. It changes plan text, so it goes to Lewis rather than being made as a rul
   - CGA's `published` date is entered by hand at release, because the folder timestamps are not release
     dates.
   - The script is kept **out of** `npm test` and CI, because its paths are on Lewis's machine.
-  - Rotate Coordinates is handled by P5 (a manual step-9 check).
+  - ~~Rotate Coordinates is handled by P5 (a manual step-9 check).~~ *Superseded 2026-12-02: PC2 (approved
+    2026-12-01) automates the Rotate check, and P5's manual check is withdrawn.*
 - **`scripts/ui_check.py --principal <role>`** starts the server on a free port with `HUB_DEV_PRINCIPAL`,
   runs its checks, then stops the server.
 - CHECK `node scripts/verify.mjs server-tests`. EXPECT `(?m)^server-tests: pass ([3-9]|\d{2,}), fail 0$`. The
@@ -418,7 +425,9 @@ value. It changes plan text, so it goes to Lewis rather than being made as a rul
   - every interactive element is reachable by Tab and has a visible focus outline;
   - there are no console errors.
 - CHECK `python -I scripts/ui_check.py --a11y`. EXPECT `(?m)^8 view-widths; 0 failures$`.
-- CHECK `node scripts/check-client-names.mjs --all`. EXPECT `(?m)^loaded [1-9]\d* names; 0 matches$`.
+- ~~CHECK `node scripts/check-client-names.mjs --all`. EXPECT `(?m)^loaded [1-9]\d* names; 0 matches$`.~~
+  *Superseded 2026-12-02 by PC1. Step 5's live client-names proof is PC1's
+  `node scripts/check-commit-guard.mjs --all`.*
 
 ### 6. Change list for the tenant admin (D8)
 - Write `docs/change-list-entra-dns.md`. Each item gives exact values, the reason, and how to undo it.

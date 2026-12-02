@@ -1,4 +1,4 @@
-// Builds the App Service deploy package for the hub (plan step 9.7): a zip of src/, public/, registry/,
+// Builds the App Service deploy package for the hub (plan step 9.5, the deploy): a zip of src/, public/, registry/,
 // content/ and package.json, nothing else. Node built-ins only (no npm dependencies, plan Constraints).
 //
 //   node scripts/build-deploy-zip.mjs [--out <path>]      default: test-output/hub.zip

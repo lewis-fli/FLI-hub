@@ -30,3 +30,8 @@ Afterwards there were 0 leftover browsers or servers.
 - No proof, EXPECT or threshold changed.
 
 **Next:** a re-run in slot W10 (Wed 2 Dec, 09:00), once Lewis clears it.
+
+**Outcome (note added 2026-12-02):**
+- Lewis approved an earlier re-run on 2026-12-01 at 09:06, so slot W10 was cancelled.
+- All three browser CHECKs ran on 2026-12-01 at 09:09 under `.hw-lock` and printed their EXPECT lines exactly.
+- See [hub-mvp-build-report.md](hub-mvp-build-report.md), "Browser checks".

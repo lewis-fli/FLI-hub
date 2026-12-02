@@ -88,7 +88,7 @@ changes D7, so the decision goes back to Lewis. Nothing was created and nothing 
 - **A10.** At first I left the two lint warnings unchanged. Overnight I cleared them: the SNI re-bind is now
   a module, and the certificate access uses the `!` non-null assertion. Build, lint, bicep-secrets and W2
   are all re-proven. The re-bind's runtime behaviour is still unproven until the second deploy.
-- **A12.** I added `scripts/build-deploy-zip.mjs` with 5 tests, so the step 9.7 deploy package is one command.
+- **A12.** I added `scripts/build-deploy-zip.mjs` with 5 tests, so the deploy package for step 9.5 (the deploy) is one command. (This said "9.7" until a gate fix on 2026-12-02.)
   It uses Node built-ins only (`zlib.crc32` needs Node 22.2 or later, which the CI's Node 22 has), and it
   changes no proof or EXPECT.
 - **A11.** The what-if will target an existing resource group, with placeholder IDs, so that part 1 creates
