@@ -591,7 +591,7 @@ in [docs/ui-rules.md](ui-rules.md).
   `node scripts/verify.mjs ui-rules test/verify-fixtures/ui-rules-bad.css test/verify-fixtures/ui-rules-bad.mjs`.
   EXPECT
   `(?m)^ui-rules: FAIL spacing; FAIL nesting; FAIL motion; FAIL em dashes; FAIL dash placeholders; FAIL us spellings$`.
-  - `ui-rules-bad.mjs` exports a string holding a `—` escape (decoded at import, so the source file holds
+  - `ui-rules-bad.mjs` exports a string holding a `\u2014` escape (decoded at import, so the source file holds
     no em dash), a U+2013 placeholder written the same way, and a US spelling.
   - The CSS fixture holds off-scale spacing, a broken nesting pair and a forbidden transition.
 - **Browser.** CHECK `python -I scripts/ui_check.py --rules`, booked through `run_booked`. Principals:
