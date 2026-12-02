@@ -52,6 +52,19 @@ released, 0 leftovers. The tree was `509fdfa` and clean.
   the push) and step 9.1 `golive` (18 placeholders).
 - **The merge to `main`** only happens with Lewis's approval in his own words.
 
+## Round 3: the MANUAL release check, and the merge (2026-12-02)
+
+**Lewis's words** (his own selection, about 09:00, relayed by claude-config-ad; Mission Control
+n-20261202082743-418996): **"FLI checks, then merge"**. fli-platform-00 runs the MANUAL release check on this
+laptop on his behalf, then merges `hub-mvp-draft` into local `main`. Nothing is pushed or deployed.
+
+| CHECK | Output | EXPECT met |
+|---|---|---|
+| `node scripts/release-check.mjs --cga C:\Users\LewisCox\dev\cga\releases --rotate C:\Users\LewisCox\dev\app-amin\dist` (run 2026-12-02 09:03, on Lewis's behalf) | `cga: registry v3.0.1 = latest v3.0.1; rotate: registry 2026.08.18 = artifact sha256 ok`, exit 0 | yes |
+
+**The gate passes** for steps 0 to 8 and step 9 part 1. Every in-scope CHECK is met, and the deploy-time
+checks stay open with the hosting hold.
+
 ## History scan for the push (2026-12-02)
 
 - All 23 commits on `main` and `hub-mvp-draft` were each checked out, and the current guard was run on the
