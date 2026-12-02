@@ -509,66 +509,118 @@ Each check is recorded in `docs/evidence/`.
 The plan-reviewer reviews in gate mode. No merge to `main` until the gate passes and Lewis approves the merge
 in his own words. No push until Lewis approves (P2).
 
-### 11. UI rules conformance (PC4, added 2026-12-02; PROPOSED, for plan review before build)
+### 11. UI rules conformance (PC4, revision 2, 2026-12-02): AWAITING LEWIS'S APPROVAL OF PC4. Build nothing until it is approved.
 
 **Why.** Lewis, 2026-12-02: "make sure that moving forward these changes and additions are following our UX/UI
-specs md file". On the same day he ruled that the hub follows the "UI rules" section of
-`claude-config/docs/UI_HANDOFF-session-monitor.md` but keeps the FLI palette. The rules, numbered R1 to R12,
-are in [docs/ui-rules.md](ui-rules.md). This step closes the gaps found by the 2026-12-02 audit. Static
-audit: `ui_audit.mjs`. Browser audit: booked queue row 114. Both read-only.
+specs md file". The same day he ruled that the hub follows the "UI rules" section of
+`claude-config/docs/UI_HANDOFF-session-monitor.md` but keeps the FLI palette. The rules are numbered R1 to R12
+in [docs/ui-rules.md](ui-rules.md).
 
-**Gaps found**
+**Review record.**
+- Revision 1 (01c8240), plan-reviewer: APPROVED WITH CHANGES (14), two of them blocking (R8 and R10). All 14
+  are applied below.
+- The figures in the gap table come from the builder's read-only audit of 2026-12-02, cross-checked by the
+  reviewer's hand count.
+- The durable audit record is the per-token red output of the two new CHECKs on 01c8240 (build step 11.1). It
+  goes into `docs/evidence/ui-rules-conformance.md`, and its counts replace the figures below.
 
-| Rule | Gap | Fix |
+**Gaps and fixes**
+
+| Rule | Gap (evidence) | Fix |
 |---|---|---|
-| R1 spacing | 80 off-scale spacing declarations: 60 in `styles.css`, 14 in the `bar.js` CSS, 6 in `bar-demo.html` (10, 6, 14, 18, 5, 9, 2, 3, 1, 20, 22, 28, 36, 64 and 70 px) | Snap each one to 4, 8, 12, 16, 24, 32 or 48, keeping inside-a-group spacing below between-group spacing. Input paddings that leave room for an icon (36 px, 70 px) become 32 px and 48 px. |
-| R2 boundaries | The field border `#8A99A8` on white is 2.92:1 and the bar search border `#5C7590` on navy is 2.97:1 (under 3:1). The interactive tile and card edge `#E2E6EA` is 1.18:1. | Field borders become `#6B7B8C` or darker (at least 3:1, computed and listed). Clickable tiles and cards (`.tile`, `.tc`, `.ritem`) get a boundary of at least 3:1. Static cards that only group content stay as they are. Focus rings already pass: `#006B6F` on light, and `#5EC3E7` on navy at 7.05:1. |
-| R3 targets | The "Only tools I can use" checkbox `#catMine` is 13 × 13 px | Make the whole label at least 24 px tall and the input itself at least 24 × 24 px. |
-| R4 states | 0 `:active` rules; 0 loading or disabled styles except the bar's one `[disabled]`; focus rules partly use `:focus` | Every interactive class gets hover, `:focus-visible`, `:active` and disabled. The Ask button gets a loading state (`aria-busy`) while it opens. |
-| R5 keyboard | No arrow keys within lists. Escape already closes the bar menus and the nav. | Arrow keys move focus within the home tile grid, the All tools cards and the search results, and Enter opens the focused tool. Tab order stays the same. |
-| R6 one primary | All tools shows up to 4 filled buttons (navy "Open", teal "Download") per view, and Home shows the Ask button plus 3 filled example chips | One `.btn-primary` per view: the Ask button on Home, the search box's Ask on Search, none on All tools and Admin. Card actions become secondary (outline). The chips become outline style. |
-| R7 motion | One transition (the drawer) animates `visibility` with the default easing | Transform and opacity only, 200 to 300 ms ease-out on enter and ease-in on exit. `visibility` switches with no animation. The existing reduced-motion block stays. |
-| R8 live updates | No live refresh exists, so nothing moves under the user | No change. The CHECK asserts that no list re-renders after load. |
-| R9 waiting item most prominent | Not applicable (no "waiting on you" items until Phase 2) | Follow-up F6: apply this rule when Phase 2 widgets arrive. |
-| R10 timestamps | Dates and times are absolute only ("1 Dec 2026", "07:49") | Show relative text ("today", "yesterday", "3 days ago", "4 min ago") inside `<time datetime>`, with the absolute date and time in `title`. |
-| R11 loading, empty, error | Loading is the text "Loading…"; the error says "Reload to try again" without saying what to check; the search empty state doesn't explain itself | Skeleton placeholders for tiles, cards, announcements and the admin table. Errors name what failed (which API) and what to check (sign-in, network, or the hub's `/healthz`). Every empty state says what would appear and why it is empty. |
-| R12 copy | 3 em dashes in docs tables (`change-list-entra-dns.md:109`, `hub-mvp-build-report.md:33`, `step9-part1.md:55`), and "–" placeholders in the UI | Replace with words ("none", "not checked yet"). British English is checked by a word list over the UI copy. |
+| R1 spacing | Off-scale margin, padding and gap declarations. Builder audit: 60 in `styles.css`, 14 in the `bar.js` CSS, 6 in `bar-demo.html`. Reviewer's count by declaration: 52, 12 and 4. Values seen: 1, 2, 3, 5, 6, 9, 10, 13, 14, 18, 20, 22, 28, 36, 64 and 70 px. Nesting is also broken: `.tiles` gap 12 equals `.tile` gap 12 (`styles.css:85-86`), and `.cat-grid` gap 14 is less than `.tc` padding 16 (`styles.css:119-120`). | Snap every value to 0, 4, 8, 12, 16, 24, 32 or 48, keeping inside-a-group spacing below between-group spacing. The bar search's right padding (70 px) must still clear the "Ctrl K" hint: confirm in the screenshots, using 48 px or moving the hint. |
+| R2 boundaries and focus | Fails: field border `#8A99A8` on white, 2.92:1 (`.filters select`, `.seg button`, the search field; `styles.css:113, 116`). Bar search border `#5C7590` on navy, 2.97:1. `.chip` border `#5C7590` on navy, 2.97:1 (`styles.css:82`). `.btn-ghost` border `#B9C6D3` on white, 1.74:1 (`styles.css:50`). The `.tile` clickable card edge `#E2E6EA`, 1.18:1. The global focus ring `#006B6F` on the navy Ask card, about 2.25:1 (`styles.css:18, 71`). Passes: `#5EC3E7` ring on the navy bar, 7.05:1, and `#006B6F` on light backgrounds. | Field, ghost and seg borders: at least 3:1 on white, using a neutral grey (reviewer ruling) or the palette grey `#5C5C5C` (about 6.7:1). Chip and bar-search borders: at least 3:1 on navy. `.tile` (the only clickable card; `.tc` is an article and `.ritem` a div, `app.js:127, 170`) gets a boundary of at least 3:1. Inside the navy Ask card, the focus ring is a light colour of at least 3:1, for example `#5EC3E7`. Every pair used is computed and listed in the evidence. |
+| R3 targets | `#catMine` checkbox, 13 × 13 px (`index.html:87`). `.ask .meta` access link, about 19.5 px tall (`app.js:83`, `styles.css:79`). Empty-state "Browse all tools" link, about 22.5 px. `.cb` label row, about 21 px (`styles.css:114`). Heights inferred from CSS. | Every visible interactive element is at least 24 × 24 CSS px. There is no inline-link exemption (reviewer ruling). |
+| R4 states | 0 `:active` rules in `public/`. The only disabled style is `bar.js:31`. Focus is partly on `:focus` (`styles.css:21, 34`; `bar.js:41-45`). | Every interactive class gets hover, `:focus-visible` and `:active`. Button and form-control classes also get a disabled style (as `ui-rules.md` R4 says). Loading: `aria-busy="true"` on `#toolGroups`, `#catGrid`, `#annList` and `#regBody` while they load. The Ask button gets no loading state, because it opens synchronously (reviewer ruling). |
+| R5 keyboard | No arrow keys in any list. Escape already closes the bar popovers and the nav, but the popovers don't return focus to their button (`bar.js:175-179`). | Arrow keys (Left, Right, Up and Down) move focus within four lists, and Enter opens the focused item. The lists and their focus targets: home tiles (the tile `<a>`), All tools cards (the card action link), search results (the result action link) and the bar app switcher (the switcher link, `bar.js:52, 196-203`). Escape on a popover returns focus to its button. R5's "Enter to open a session" reads as "Enter opens the focused tool" (reviewer ruling). |
+| R6 one primary | All tools shows several filled `.btn-primary` and `.btn-teal` card actions (`app.js:124-125`). Home shows the Ask button plus 3 filled chips. | **Primary** means carrying `.btn-primary`. Its colour may differ by container, so the Ask button keeps blue on the navy card (`index.html:40`, `styles.css:75`). **Filled** means a background that is not transparent and differs from its container's. `aria-pressed` toggles and `aria-current` nav links are excluded. At most one primary per view: Ask on Home and on Search, none on All tools and Admin. Card actions and chips become the secondary (R2-fixed ghost) style (reviewer ruling; only Lewis can grant an exception). |
+| R7 motion | The drawer animates `visibility` with the default easing (`styles.css:164`). A reduced-motion block exists (`styles.css:177`). | The panels are the nav drawer and the bar popovers if they are animated: 200 to 300 ms. Everything else: 100 to 200 ms. Transform and opacity only. Ease-out on the drawer's open-state selector, ease-in on its base selector. `visibility` switches without animation (on `transitionend` when closing). The reduced-motion block stays. |
+| R8 live updates | **Gap.** When `/api/health` resolves, `app.js:272-274` calls `rerenderStatus()` (`app.js:258`). That rebuilds `#toolGroups`, `#catGrid` and `#searchResults` through `innerHTML`, so a focused tile is destroyed. | Health updates only the `[data-status]` nodes in place. No list is rebuilt after its first render. |
+| R9 waiting item | Not applicable until Phase 2. | F6. |
+| R10 timestamps | Absolute only: announcement dates, "published" dates and admin "health checked" (`app.js:17-23, 47, 93, 109, 185`). | Relative text ("today", "yesterday", "3 days ago", "4 min ago") inside `<time datetime>`, with the absolute date and time in `title`. The harness assertion at `ui_check.py:384` changes to the new form in a harness-only commit (11.2); the `--principal` EXPECT strings stay unchanged. |
+| R11 loading, empty, error | Loading is the text "Loading…" (`index.html:55, 65`). The admin stats show "–" while loading (`index.html:124-126`). The error says "Reload to try again" without what to check (`app.js:256`). A failed announcements request is shown as the empty state "No announcements." (`app.js:281`). That empty state doesn't say why it is empty (`app.js:110`). | Skeletons for tiles, cards, announcements, the admin stats and the admin table. Each error names its endpoint (`/api/tools`, `/api/health`, `/api/announcements` or `/api/registry-report`) and what to check (sign-in, network, or the hub's `/healthz`). Errors are never shown as empty states. Every empty state says what would appear and why it is empty. |
+| R12 copy | 3 em dashes in tracked files (`change-list-entra-dns.md:109`, `hub-mvp-build-report.md:33`, `step9-part1.md:55`). 6 en-dash placeholders in the UI (`app.js:23, 182, 186`; `index.html:124-126`). | The em-dash table cells become "none", with no other edits to those records (reviewer ruling). Placeholders become words ("not checked yet") or skeletons. The US-spelling scan covers UI copy, code comments and `docs/*.md`, but not CSS property names or quoted sources. |
+
+**Build sequence**
+1. **11.1, harness only.** Add `scripts/verify/ui-rules.mjs` and `ui_check.py --rules`, then commit. Run both on
+   the unchanged UI (01c8240 plus the harness):
+   - record the red output for each token in `docs/evidence/ui-rules-conformance.md`;
+   - for any token that is green on 01c8240, inject a fault in a temporary copy and show it red;
+   - re-run `--principal` (both), `--a11y`, `--icons` and `node --test`, which must all still meet their
+     EXPECTs.
+2. **11.2, harness only.** Change the `ui_check.py:384` assertion for R10 (relative text, plus a `title` holding
+   the absolute date). It is red until the R10 UI change lands, and its EXPECT string is unchanged.
+3. **11.3 onward, UI.** One commit per rule or a small group of rules, with each message naming its R numbers.
+   After each commit, re-run the affected CHECK tokens. After the last one, run every CHECK in this step plus
+   all the existing browser and unit CHECKs, all booked.
+4. **11.4.** Re-shoot the screenshots through `run_booked`, and check the bar search against the "Ctrl K" hint.
 
 **CHECKs**
-- CHECK `node scripts/verify.mjs ui-rules`. This is static and covers R1, R7 and R12. EXPECT
-  `(?m)^ui-rules: spacing 0 off-scale; motion ok; em dashes 0; us spellings 0$`.
-  - Spacing covers `styles.css`, the `bar.js` CSS and `bar-demo.html`.
-  - Motion means `transition` uses only transform and opacity, 100 to 300 ms, with ease-out or ease-in, and a
+- **Static.** CHECK `node scripts/verify.mjs ui-rules`. EXPECT
+  `(?m)^ui-rules: spacing 0 off-scale \((\d{2,}) declarations\); nesting ok \(([4-9]|\d{2,}) pairs\); motion ok \(([1-9]\d*) transitions\); em dashes 0; dash placeholders 0; us spellings 0$`.
+  - Each token prints only when it passes; a failing token prints `FAIL` and its findings.
+  - Spacing: the property set is margin*, padding*, gap, row-gap and column-gap, 0 is allowed, and the count
+    is declarations. It covers `styles.css`, the `bar.js` CSS string and `bar-demo.html`.
+  - Nesting: a named list of inside/between pairs, each asserted inside < between. At least 4 pairs,
+    including `.tiles`/`.tile` and `.cat-grid`/`.tc`.
+  - Motion: every `transition` uses only transform and opacity; panels take 200 to 300 ms and everything else
+    100 to 200 ms; the drawer has ease-out on its open state and ease-in on its base; and a
     `prefers-reduced-motion` block exists.
-  - Em dashes are counted across every tracked text file.
-  - US spellings means a fixed word list in UI copy, CSS property names excluded.
-  - Negative fixture: `test/verify-fixtures/ui-rules-bad.css` must fail with each fault named.
-- CHECK `python -I scripts/ui_check.py --rules`, booked through `run_booked`. This is the browser check for R2,
-  R3, R4, R5, R6, R8, R10 and R11, run on 4 views at 2 widths. EXPECT
-  `(?m)^rules: 8 view-widths; targets ok; one primary; boundaries ok; states ok; arrows ok; no reflow; times ok; skeleton empty error ok; 0 failures$`.
-  - Targets: every visible interactive element is at least 24 × 24 px.
-  - One primary: at most one visible `.btn-primary` per view, and no other filled action button.
-  - Boundaries: field and clickable-card borders, and the focus ring, are at least 3:1 against what is next to
-    them.
-  - States: every interactive class has hover, focus-visible, active and disabled rules.
-  - Arrows: ArrowRight and ArrowDown move focus within the grid and the results, and Enter opens.
-  - No reflow: a MutationObserver sees no list re-render in the 5 s after load.
-  - Times: every `<time>` has a relative text and an absolute `title`.
-  - Skeleton, empty and error: delaying `/api/tools` shows skeletons; failing it with a 500 shows an error
-    naming `/api/tools` and what to check; a search with no matches shows an empty state that says why.
-  - It must fail on today's code first (red), then pass (green).
-- The existing EXPECTs stay as they are: `--principal` (both), `--a11y`, `--icons`, `node --test`, the guard,
-  and `step0`.
+  - Em dashes: counted across every tracked text file. The negative fixture writes its dashes as `\u2014`
+    escapes.
+  - Dash placeholders: U+2013 used as a value in `public/`.
+  - US spellings: a fixed word list over UI copy, comments and `docs/*.md`.
+  - Negative fixture: `test/verify-fixtures/ui-rules-bad.css` plus a bad JS snippet must fail every token,
+    each named.
+- **Browser.** CHECK `python -I scripts/ui_check.py --rules`, booked through `run_booked`. Principals:
+  `Hub.PipeLearn.User` (views Home, All tools and Search) and
+  `Hub.Admin,Hub.PipeLearn.User,Hub.RapidCGA.User,Hub.RotateCoordinates.User,Hub.RapidRAG.User` (all 4 views,
+  including Admin). Widths 390 and 1280. EXPECT
+  `(?m)^rules: ([8-9]|\d{2,}) view-widths; targets ok \((\d{2,}) elements\); one primary \((\d+) views\); boundaries ok \((\d+) pairs\); states ok \((\d+) classes\); arrows ok \(4 lists\); no reflow \(3 lists\); times ok \((\d+) times\); skeleton empty error ok \((\d+) cases\); 0 failures$`.
+  - Each token prints only when it passes, and carries its count.
+  - Targets: every visible interactive element is at least 24 × 24.
+  - One primary: at most one visible `.btn-primary` per view, and no other filled action, using the
+    definitions above.
+  - Boundaries: every field, ghost, seg, chip and bar-search border, the `.tile` edge, and the focus ring in
+    each container (light, navy card, navy bar) is at least 3:1.
+  - States: the interactive classes are enumerated in the check and must be non-empty. Each has hover,
+    `:focus-visible` and `:active`, and button and form-control classes also have disabled.
+  - Arrows: all four arrow keys and Enter, in the 4 lists named under R5.
+  - No reflow: `/api/health` is delayed through the router. A MutationObserver attached before health resolves
+    sees no childList change on `#toolGroups`, `#catGrid` or `#searchResults` outside `[data-status]`, and a
+    tile focused before health arrives is still `document.activeElement` afterwards.
+  - Times: every `<time>` has relative text and an absolute `title`.
+  - Skeleton, empty and error:
+    - delaying `/api/tools` shows skeletons with `aria-busy`;
+    - a 500 from each of `/api/tools`, `/api/health`, `/api/announcements` and `/api/registry-report` (the
+      last with the admin principal) shows an error naming that endpoint and what to check;
+    - a search with no matches, and an empty announcements list, each show an empty state saying why.
+- **Existing EXPECTs stay as they are** and must stay green after every UI commit: `--principal` (both;
+  11.2's assertion change keeps the EXPECT string), `--a11y`, `--icons`, `node --test` and the guard.
 
-**Scope and stop conditions.**
-- The FLI palette is kept, and no brand colour changes (field borders use a new grey, listed in the
-  evidence).
-- The admin page layout is kept (Lewis, 2026-12-02).
-- No new dependencies.
-- If a fix would need a different brand colour or an admin layout change, stop and go back to Lewis.
+**Stop conditions** (each one goes back to Lewis):
+- any existing EXPECT goes red and isn't fixed within the same rule's commit;
+- a fix would need a brand colour change;
+- a fix would change the admin layout. The admin layout means its sections (heading, three stat cards, the
+  registry table), their order, and the table's columns (ID, Name, Launch, Entra app role, Health, Status,
+  Owner). Spacing snaps, skeletons and relative times are allowed.
+- any change to the tool-mark artwork (the F7 placeholders), other than spacing;
+- a new rule gap not in the table: report it, do not absorb it.
 
-**Records.** Every commit for this step names the rule(s) it serves (R1 to R12). Evidence goes in
-`docs/evidence/ui-rules-conformance.md`.
+**Reviewer rulings recorded (Lewis may override):**
+- R6: card actions become secondary, and All tools has no primary.
+- The new border grey is a neutral, not a brand change (palette grey `#5C5C5C` is the alternative).
+- R5's "Enter to open a session" reads as "Enter opens the focused tool".
+- No inline-link exemption for R3.
+- The Ask button's `aria-busy` is dropped.
+- The em-dash cells in evidence docs become "none", with no other edits.
+
+**Ownership.** One builder (fli-platform-00) owns `public/`, `scripts/ui_check.py`,
+`scripts/verify/ui-rules.mjs`, `test/verify-fixtures/ui-rules-bad.*`, `docs/evidence/ui-rules-conformance.md`
+and `docs/evidence/hub-screenshots/`. The three em-dash fixes touch only the named lines in the three docs.
+
+**Gate.** At the end of the step: a gate-mode plan review, then Lewis's own approval of the merge into `main`
+(which already holds 83aa05f). No push unless Lewis asks.
 
 ## Out of scope or follow-ups
 
