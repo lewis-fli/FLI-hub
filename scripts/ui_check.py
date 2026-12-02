@@ -319,8 +319,11 @@ def bar_problems(page, me, expect_avail):
         probs.append(f"bar box {box}")
     brand = page.locator(".fli-bar-brand")
     btext = brand.inner_text().replace("\n", " ")
-    if not all(w in btext for w in ("FRONTLINE", "INTEGRITY", "Hub")) or not brand.get_attribute("href").endswith("#home"):
-        probs.append(f"brand {btext!r} {brand.get_attribute('href')}")
+    # Brand is the official vector logo (svg.fli-bar-logo) plus the "Hub" label.
+    logo = brand.locator("svg.fli-bar-logo")
+    lbox = logo.bounding_box() if logo.count() == 1 else None
+    if "Hub" not in btext or not lbox or lbox["height"] < 20 or not brand.get_attribute("href").endswith("#home"):
+        probs.append(f"brand {btext!r} logo {lbox} {brand.get_attribute('href')}")
     if not page.is_visible("#fli-bar-q"):
         probs.append("search box hidden at 1280")
     if not page.locator(".fli-bar-bell").is_disabled():
