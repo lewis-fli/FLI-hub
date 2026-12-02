@@ -85,7 +85,9 @@
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   }
   /* Tool mark: rounded square in the tool's colour, slanted letter with speed lines (same family as the
-     Rapid "R" tiles; not the Rapid artwork). Letter colour is whichever of white/navy contrasts more. */
+     Rapid "R" tiles; not the Rapid artwork). Letter colour is whichever of white/navy contrasts more.
+     PLACEHOLDER (Lewis, 2026-12-02: "they can be placehgolders for the moment"): replace with the real FLI
+     logo artwork per tool when it arrives (D10 owner artwork). See docs/plan-fli-hub-mvp.md. */
   function mark(tool, cls) {
     var icon = tool.icon || {}, bg = /^#[0-9a-f]{6}$/i.test(icon.colour || "") ? icon.colour : "#5C5C5C";
     var L = lum(bg), fg = (1.05 / (L + 0.05)) >= ((L + 0.05) / (lum("#142C47") + 0.05)) ? "#FFFFFF" : "#142C47";
