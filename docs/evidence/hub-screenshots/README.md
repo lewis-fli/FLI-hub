@@ -33,7 +33,7 @@ followed Lewis's "your icons are off":
 | `06-tools-pipelearn-only-desktop.png` | PipeLearn role only | All tools: 9 greyed out, each with "Request access" |
 | `07-home-admin-phone.png` | Admin | Home at phone width (390 px) |
 | `08-bar-demo-desktop.png` | Admin | The shared top bar, as another tool would embed it |
-| `09-bar-logo-desktop.png` | Admin | The top bar with the official FLI vector logo (24bb509, 2026-12-02 15:17, HW-BOOKING row 176). Shots 01 to 08 predate it and still show the old text wordmark. |
+| `09-bar-logo-desktop.png` | Admin | The top bar with the official FLI vector logo (24bb509, 2026-12-02 15:17, HW-BOOKING row 176). Shots 01 to 08 predate it and still show the old text wordmark. The run may have overlapped an orphaned RAG test run that ran without the lock from 15:17 to 15:18; these are functional checks, not timings, all passed, and the coordinator ruled no re-run is needed. |
 
 **Read these with the following in mind:**
 - **Rapid RAG shows "Down · not configured"** because the local run has no `RAG_VM_RESOURCE_ID`. Once deployed,
