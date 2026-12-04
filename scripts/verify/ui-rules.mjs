@@ -18,6 +18,15 @@
 //   us spellings R12: a fixed US word list over public/, docs/*.md and docs/evidence/*.md copy and comments.
 //                Excluded: CSS property names and values (`color:`, `:center`), JS member names (`.color`),
 //                inline code and fenced code in Markdown, and the quoted product label "admin center".
+//   type ramp    (plan-ui-polish 12.1; H2, gap 1): every font-size, and the size inside every `font`
+//                shorthand, is 12, 14, 16, 20, 24 or 32 px; `inherit` (and the other CSS-wide keywords) is
+//                allowed; any other value or unit fails. Unit: declarations.
+//   radii        (12.1; gap 8): every border-radius (and its corner longhands) is 0, 8 px, 12 px, 999 px or
+//                50%; a var(--x) is resolved to its :root definition, which must itself be on the scale.
+//                Tool-mark rules (.mk, .fli-bar-mark) are exempt (F7). Unit: declarations.
+//   font stack   (12.1; H5, gap 11): no font-family (or `font` shorthand) names Inter. Exempt: the `code`
+//                monospace rule. The SVG attribute in bar.js's mark function is outside the CSS array, so it
+//                is never read here (F7).
 // Findings are reported as file:line, never as the dash character itself.
 
 import { readFileSync, existsSync } from "node:fs";
@@ -150,6 +159,81 @@ export function motion(ruleList, rawCss) {
   return { n, bad };
 }
 
+// ---- type ramp, radii, font stack (plan-ui-polish 12.1)
+const RAMP = new Set([12, 14, 16, 20, 24, 32]);
+const CSS_WIDE = /^(inherit|initial|unset|revert|revert-layer)$/i;
+const MARK_SEL = /(^|[\s,>+~(])\.(mk|fli-bar-mark)\b/;
+const RADIUS_PROP = /^border(-(top|bottom|start|end)-(left|right|start|end))?-radius$/;
+
+function sizeOk(tok) {
+  const m = /^(\d*\.?\d+)px$/.exec(tok);
+  return !!m && RAMP.has(parseFloat(m[1]));
+}
+
+// The size inside a `font` shorthand: the token before the family, written as <size> or <size>/<line-height>.
+function shorthandSize(value) {
+  for (const t of value.split(/\s+/)) {
+    const m = /^(\d*\.?\d+(px|r?em|%|pt|vw|vh)?)(\/\S+)?$/.exec(t);
+    if (m && m[2]) return m[1];
+    if (/^(xx?-small|small|medium|large|xx?-large|xxx-large|smaller|larger)(\/\S+)?$/i.test(t)) return t.split("/")[0];
+  }
+  return null;
+}
+
+export function typeRamp(ruleList) {
+  let count = 0; const bad = [];
+  for (const r of ruleList) for (const d of r.decls) {
+    if (d.prop !== "font-size" && d.prop !== "font") continue;
+    count++;
+    const v = d.value.replace(/!important/, "").trim();
+    if (CSS_WIDE.test(v)) continue;
+    const size = d.prop === "font" ? shorthandSize(v) : v;
+    if (!size || !sizeOk(size)) bad.push(`${r.file}:${r.line} ${r.sel} {${d.prop}:${d.value}}`);
+  }
+  return { count, bad };
+}
+
+function rootVars(ruleList) {
+  const vars = new Map();
+  for (const r of ruleList) if (r.sel === ":root") for (const d of r.decls) if (d.prop.startsWith("--")) vars.set(d.prop, d.value.trim());
+  return vars;
+}
+
+export function radii(ruleList) {
+  let count = 0; const bad = [];
+  const vars = rootVars(ruleList);
+  const onScale = t => /^(0|8px|12px|999px|50%)$/.test(t);
+  for (const r of ruleList) {
+    if (MARK_SEL.test(r.sel)) continue;
+    for (const d of r.decls) {
+      if (!RADIUS_PROP.test(d.prop)) continue;
+      count++;
+      let v = d.value.replace(/!important/, "").trim();
+      if (CSS_WIDE.test(v)) continue;
+      let unresolved = false;
+      v = v.replace(/var\(\s*(--[\w-]+)\s*(,[^)]*)?\)/g, (_, name) => {
+        if (!vars.has(name)) { unresolved = true; return name; }
+        return vars.get(name);
+      });
+      const toks = v.split(/[\s/]+/).filter(Boolean);
+      if (unresolved || !toks.length || !toks.every(onScale)) bad.push(`${r.file}:${r.line} ${r.sel} {${d.prop}:${d.value}}${v !== d.value.trim() ? " = " + v : ""}`);
+    }
+  }
+  return { count, bad };
+}
+
+export function fontStack(ruleList) {
+  const bad = [];
+  for (const r of ruleList) {
+    if (r.sel === "code") continue;
+    for (const d of r.decls) {
+      if (d.prop !== "font-family" && d.prop !== "font") continue;
+      if (/(^|[\s,"'])Inter(?=$|[\s,"'])/i.test(d.value)) bad.push(`${r.file}:${r.line} ${r.sel} {${d.prop}} names Inter`);
+    }
+  }
+  return { bad };
+}
+
 function lineHits(text, ch, file) {
   const out = [];
   text.split(/\r?\n/).forEach((l, i) => { if (l.includes(ch)) out.push(`${file}:${i + 1}`); });
@@ -205,6 +289,7 @@ export function check({ cssSources, textFiles, dashFiles, placeholderFiles }) {
   const ruleList = cssSources.flatMap(s => rules(s.css, s.file, s.lineOf));
   const raw = cssSources.map(s => s.css).join("\n");
   const sp = spacing(ruleList), ne = nesting(ruleList), mo = motion(ruleList, raw);
+  const ty = typeRamp(ruleList), ra = radii(ruleList), fs = fontStack(ruleList);
   const em = dashFiles.flatMap(f => lineHits(f.text, EM, f.file));
   const en = placeholderFiles.flatMap(f => lineHits(f.text, EN, f.file));
   const us = textFiles.flatMap(f => usSpellings(f.text, f.file));
@@ -215,6 +300,9 @@ export function check({ cssSources, textFiles, dashFiles, placeholderFiles }) {
     em.length ? ["FAIL em dashes", em] : ["em dashes 0", []],
     en.length ? ["FAIL dash placeholders", en] : ["dash placeholders 0", []],
     us.length ? ["FAIL us spellings", us] : ["us spellings 0", []],
+    ty.bad.length || ty.count < 1 ? ["FAIL type ramp", ty.bad.length ? ty.bad : ["no font-size declarations"]] : [`type ramp 0 off-ramp (${ty.count} declarations)`, []],
+    ra.bad.length || ra.count < 1 ? ["FAIL radii", ra.bad.length ? ra.bad : ["no border-radius declarations"]] : [`radii 0 off-scale (${ra.count} declarations)`, []],
+    fs.bad.length ? ["FAIL font stack", fs.bad] : ["font stack ok", []],
   ];
   return { line: "ui-rules: " + tokens.map(t => t[0]).join("; "), details: tokens.filter(t => t[1].length), ok: tokens.every(t => !t[0].startsWith("FAIL")) };
 }
