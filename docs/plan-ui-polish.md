@@ -1,6 +1,6 @@
 # Plan: FLI Hub UI polish (step 12, PC6)
 
-Revision 2, 4 December 2026. Author: fli-platform-00 (FLI Hub lead). Branch: `hub-mvp-draft` (local only).
+Revision 3, 4 December 2026 (revision 2 re-reviewed: APPROVED WITH CHANGES (1), the 12.10 proof, applied here). Author: fli-platform-00 (FLI Hub lead). Branch: `hub-mvp-draft` (local only).
 Revision 1 was reviewed by the plan-reviewer agent: APPROVED WITH CHANGES (13), 5 blocking. All 13 changes and the
 reviewer's rulings are applied here; the review and rulings are recorded in `audit-log/2026-12-04.md`.
 
@@ -185,7 +185,8 @@ off-ramp size, a 4 px radius, a `var()` radius resolving to 6 px, and an Inter f
 
 ### 12.2 Harness: audit, summarise and ui_check, red first (harness-only commit)
 
-1. `docs/ui-polish/audit.py` takes `--label before|after` and records everything the polish line needs.
+1. `docs/ui-polish/audit.py` takes `--label <name>` (used here: `before2` and `after`) and refuses the label `before`, so the
+   committed `before/` folder cannot be overwritten. It records everything the polish line needs.
    `summarise.mjs` takes the file as its argument; `--line` prints the polish line and writes nothing.
 2. `scripts/ui_check.py`:
    - `--principal` check 2: the card keeps the `locked` class and one mailto link to its owner; the link's visible
@@ -286,13 +287,18 @@ and button 48 px at 600 px and below. R3, R5; gaps 6, 13.
 The plan-reviewer agent gates the branch against this plan, re-running the browser CHECKs under its own booking.
 Merge to `main` only after the gate passes and Lewis approves the merge in his own words. No push.
 
-### 12.10 Demo re-record (after the gate)
+### 12.10 Demo re-record (MANUAL, after the gate; owner: the builder)
 
-Re-record the silent demo with `demo/record_demo.py` (unchanged shot list) to `demo/out/fli-hub-demo.mp4`, and
-rebuild the review page `demo/out/review.html`. Nothing is sent outside without Lewis's OK.
-- CHECK the recorder's run log `demo/out/run.log`. EXPECT `(?m)VIDEO .*fli-hub-demo\.mp4$`.
-- CHECK `ffmpeg -i demo/out/fli-hub-demo.mp4` (bundled ffmpeg). EXPECT exactly one `Stream #0:0` line, of type
-  `Video: h264`, and no `Audio:` line.
+Re-record the silent demo with `demo/record_demo.py` (unchanged shot list). Nothing is sent outside without Lewis's OK.
+- CHECK `C:UsersLewisCoxAppDataLocal
+arrated-demo-videoenvScriptspython.exe -u demo/record_demo.py` (the skill venv's Python, as
+  `record_demo.py` line 7 says; it prints `VIDEO <path>` to stdout). EXPECT `(?m)VIDEO .*fli-hub-demo.mp4$`.
+- Evidence: `demo/` is gitignored in full, so copy the raw `VIDEO` line and the stream listing from the bundled
+  imageio-ffmpeg (`<ffmpeg> -hide_banner -i demo/out/fli-hub-demo.mp4`, its Duration and Stream lines) into
+  `docs/evidence/ui-polish.md` and commit it there.
+- Review page: `demo/out/review.html` is a static page that loads `fli-hub-demo.mp4` by name and lists the unchanged
+  shot captions, so it needs no rebuild; if any caption or timing changes, edit its caption table by hand to match
+  `SHOTS` in `record_demo.py`.
 
 ## Commits
 
