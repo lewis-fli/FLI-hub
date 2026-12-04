@@ -290,9 +290,9 @@ Merge to `main` only after the gate passes and Lewis approves the merge in his o
 ### 12.10 Demo re-record (MANUAL, after the gate; owner: the builder)
 
 Re-record the silent demo with `demo/record_demo.py` (unchanged shot list). Nothing is sent outside without Lewis's OK.
-- CHECK `C:UsersLewisCoxAppDataLocal
-arrated-demo-videoenvScriptspython.exe -u demo/record_demo.py` (the skill venv's Python, as
-  `record_demo.py` line 7 says; it prints `VIDEO <path>` to stdout). EXPECT `(?m)VIDEO .*fli-hub-demo.mp4$`.
+- CHECK `C:/Users/LewisCox/AppData/Local/narrated-demo-video/venv/Scripts/python.exe -u demo/record_demo.py` (the skill
+  venv's Python, as `record_demo.py` line 7 says; it prints `VIDEO <path>` to stdout). EXPECT
+  `(?m)VIDEO .*fli-hub-demo\.mp4$`.
 - Evidence: `demo/` is gitignored in full, so copy the raw `VIDEO` line and the stream listing from the bundled
   imageio-ffmpeg (`<ffmpeg> -hide_banner -i demo/out/fli-hub-demo.mp4`, its Duration and Stream lines) into
   `docs/evidence/ui-polish.md` and commit it there.
