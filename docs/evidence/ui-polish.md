@@ -1,0 +1,131 @@
+# Evidence: FLI Hub UI polish (step 12, PC6)
+
+Plan: `docs/plan-ui-polish.md` revision 3 (re-review: APPROVED WITH CHANGES (1), ready to build 12.0 to 12.9).
+Branch `hub-mvp-draft`, local only. Built by fli-platform-f0 on 4 December 2026. The audit log for the day
+(`audit-log/2026-12-04.md`, entries 13 to 20) has the step-by-step record.
+
+## Lewis's decisions this build relies on
+
+| When | Decision | His words (relayed by claude-config-eb) |
+|---|---|---|
+| 4 Dec ~12:05 | Polish approved: H1 (a) to H5 (a) | "UI looks good forFLI hub", then "Yes, all recommended (Recommended)" |
+| 4 Dec ~12:25 | D1: spec draft 6 wording | "Yes, exactly as worded (Recommended)" |
+| 4 Dec ~13:20 | Repo commit email: his Frontline address | "Switch to FLI email (Recommended)" |
+| 4 Dec ~13:30 | Bar brand link gets a 40 px tap area (widens the bar scope by that one property) | "Give it a 40 px tap area (Recommended)" |
+
+## Commits
+
+| Step | Commit | Kind |
+|---|---|---|
+| 12.1 | `3ec9fe0` | harness: type ramp, radii, font stack tokens (red first) |
+| 12.2 | `93f4a10`, `8e7c22e` | harness: audit labels, polish line, locked-card and group-ID checks (red first); before2 evidence |
+| 12.3 | `42313e2` | look only: type ramp, radii, elevation, state layer, system font |
+| 12.4, 12.5 | `14f546c` | behaviour and copy: Home, All tools, Search |
+| 12.6 | `6495b9c` | phone: rows at 600 px and below, 40/44/48 px targets, brand link 40 px |
+| 12.7 | `3d2ad12`, `22ab736` | harness: screenshots scroll to the top first; after evidence |
+| 12.8 | this commit | evidence |
+
+Audit-log commits: `2f077b3`, `bace6e7`, `2a1837c`, `3cefe12`, `232be58`, `831991a` and the one after this.
+
+## Red steps (each failed as written before its change)
+
+- 12.1 `node scripts/verify.mjs ui-rules`:
+  `ui-rules: spacing 0 off-scale (121 declarations); nesting ok (7 pairs); motion ok (2 transitions); em dashes 0; dash placeholders 0; us spellings 0; FAIL type ramp; FAIL radii; FAIL font stack`
+  (25, 7 and 3 findings: sizes 11, 11.5, 13, 13.5, 15, 17, 22, 30 px; radii 4 and 6 px; Inter in all three sources).
+- 12.1 fixture: `ui-rules: FAIL spacing; FAIL nesting; FAIL motion; FAIL em dashes; FAIL dash placeholders; FAIL us spellings; FAIL type ramp; FAIL radii; FAIL font stack`
+  (each of the five new planted faults reported).
+- 12.2 `python -I scripts/ui_check.py --principal Hub.PipeLearn.User`:
+  `pipelearn available; 9 locked with mailto request-access FAIL; admin hidden; bar ok; bar.js served; ctrl-k opens search; announcements shown; ask maxlength 1000; ask warning shown; ask href ok; unmonitored shows status only FAIL; group IDs admin-only FAIL; 3 failures`
+  (old link text, no accessible name, grey background; "not monitored" shown; 10 group IDs on All tools).
+- 12.2 positive control, admin principal: `admin visible; health and schema shown; cga v3.0.1 link ok; rotate link ok; group IDs on admin; 0 failures`.
+- 12.2 `audit.py --label before` refused: `STOP: label 'before' refused (before/ and audit.json from fb3cbcf are kept; use e.g. before2, after)`.
+
+## Polish line, before and after
+
+Before (`docs/ui-polish/audit-before2.json`, 12.2):
+
+`polish: sizes {11,11.5,12,13,13.5,14,15,16,17,22,24,30}; under12 23; body 15/22.5; line pairs off-ramp 700; h2 {16}; contrast fails 0; focus problems 0; under24 0; controls under40 at 390 26; buttons and fields under44 at 390 14; tiles fill 48%; last tool bottom at 390 1324; all tools item at 390 276; card padding 16; section gap 32; desktop side 0; not-monitored 30; group IDs 20; widgets 4; radii 6; under14 81%`
+
+After (`docs/ui-polish/audit-after.json`, 12.7; matches the 12.7 EXPECT regex):
+
+`polish: sizes {12,14,16,20,24,32}; under12 0; body 14/20; line pairs off-ramp 0; h2 {20}; contrast fails 0; focus problems 0; under24 0; controls under40 at 390 0; buttons and fields under44 at 390 0; tiles fill 93%; last tool bottom at 390 528; all tools item at 390 58; card padding 24; section gap 32; desktop side 48; not-monitored 0; group IDs 0; widgets 0; radii 4; under14 55%`
+
+| Gap | Before | After | Proof |
+|---|---|---|---|
+| 1 type scale | 12 sizes, 8 off the ramp | 6 sizes, all on the ramp | `sizes`, 12.3 `type ramp 0 off-ramp` |
+| 2 reading size | body 15/22.5, 23 under 12 px | body 14/20, 0 under 12 px | `body`, `under12` |
+| 3 hierarchy | h2 16 px | h2 20 px | `h2 {20}` |
+| 4 layout balance | tiles fill 48% | 93% | `tiles fill` |
+| 5 what leads the page | last home tool at 1324 px on a phone | 528 px (first screen) | `last tool bottom at 390` |
+| 6 target size | 26 controls under 40, 14 buttons and fields under 44 | 0 and 0; under24 0 | two 390 px counts |
+| 7 separation | padding 16, side 0 | padding 24, gap 32, side 48 | `card padding; section gap; desktop side` |
+| 8 surfaces | 6 radii | 4 radii | `radii`, 12.3 `radii 0 off-scale` |
+| 9 locked look | grey wash | white, No access chip, Request access | 12.4 `9 locked with mailto request-access` |
+| 10 repeated detail | not-monitored 30, group IDs 20, widgets 4 | 0, 0, 0 | `group IDs admin-only`, `group IDs on admin` |
+| 11 typeface | Inter | system UI stack | 12.3 `font stack ok` |
+| 12 small labels | 23 under 12 px | 0 | `under12 0` |
+| 13 phone density | All tools item 276 px | 58 px | `all tools item at 390` |
+| 14 button line height | 700 off-ramp pairs | 0 | `line pairs off-ramp 0` |
+
+Screenshots: `docs/ui-polish/before2/` and `docs/ui-polish/after/` (8 each: Home, All tools, Search, admin at 1440
+and 390). `before/`, `audit.json` and `summary.json` from `fb3cbcf` are untouched.
+
+## 12.8 full checks (run on the committed build, 4 December, 12:53 to 12:54)
+
+- `node --test`: `ℹ pass 60`, `ℹ fail 0`.
+- `node scripts/verify.mjs ui-rules`:
+  `ui-rules: spacing 0 off-scale (135 declarations); nesting ok (7 pairs); motion ok (2 transitions); em dashes 0; dash placeholders 0; us spellings 0; type ramp 0 off-ramp (50 declarations); radii 0 off-scale (29 declarations); font stack ok`
+- `node scripts/check-commit-guard.mjs --all`: `guard: 124 files scanned; denylist: none; 0 findings`
+- `node scripts/verify.mjs step0`: `step0: hooksPath ok; deny-test refused; tree clean` (run before this file was written).
+- `python -I scripts/ui_check.py --principal Hub.PipeLearn.User`:
+  `pipelearn available; 9 locked with mailto request-access; admin hidden; bar ok; bar.js served; ctrl-k opens search; announcements shown; ask maxlength 1000; ask warning shown; ask href ok; unmonitored shows status only; group IDs admin-only; 0 failures`
+- `python -I scripts/ui_check.py --principal Hub.Admin,Hub.RapidCGA.User,Hub.RotateCoordinates.User`:
+  `admin visible; health and schema shown; cga v3.0.1 link ok; rotate link ok; group IDs on admin; 0 failures`
+- `python -I scripts/ui_check.py --a11y`: `8 view-widths; 0 failures`
+- `python -I scripts/ui_check.py --icons`: `icons: 10 marks checked; 0 failures`
+- `python -I scripts/ui_check.py --rules`:
+  `rules: 14 view-widths; targets ok (246 elements); one primary (14 views); boundaries ok (11 pairs); states ok (22 classes); arrows ok (4 lists); escape ok (2 popovers); no reflow (3 lists); times ok (36 times); skeleton empty error ok (7 cases); 0 failures`
+
+Browser runs were booked as MEDIUM rows in `HW-BOOKING.md` (rows 249, 251, 253, 254, 255, 258, 259, 262, plus the
+audit's own rows); no EXCLUSIVE lock was held; every row closed DONE.
+
+## Deviations from the mockup (Precedence, applied without a stop)
+
+- Tile, card, filter-chip and suggestion-chip borders use `--edge` (#6B7B8C), not #E2E6EA, for 3:1 (R2).
+- The Ask focus ring on the white card is the global `--link` (#006B6F) ring (R2).
+- Suggestion chips are 14 px (type ramp).
+- The kbd hint and the announcement tag use an 8 px radius (radius scale).
+- Bar buttons stay 40 px at phone width; buttons and form fields are 44 px.
+- By Lewis's decision (4 Dec ~13:30): the bar's brand link has a 40 px tall hit area; logo and bar unchanged.
+
+## Rulings
+
+The plan-reviewer's rulings (carried in the plan) were followed: controls at least 40 px at 390, buttons and
+fields 44, Ask 48; a wrapped input's target is its label box; `under14` is information only; `STATE_CLASSES`
+stays 22; `.mk` and the bar's app marks excluded from type and radius counts.
+
+Rulings I made (non-governed engineering calls; none changes scope, a criterion, a proof or a threshold):
+
+1. Static radii scale accepts `0` as "no radius" (the polish line counts only non-zero radii); CSS-wide keywords
+   are allowed for sizes and radii; a `font` shorthand whose size cannot be read fails.
+2. Polish-line definitions: not-monitored and group IDs are counted on Home, All tools and Search (the admin
+   health column keeps "not monitored", which the unchanged admin token requires); section gap is the smallest
+   vertical gap between Home's blocks at 1440 (a heading, lede or short title row joins the block after it);
+   counts are summed over both widths; an off-screen target (skip link, closed drawer) is not counted in the two
+   390 px figures.
+3. The tile hover's 8% navy layer is drawn as its solid composite `#ECEEF0`, so text keeps a measurable solid
+   background; pills grow to 4 px by 8 px padding to keep a 24 px height at 12/16.
+4. All tools card padding 24 inside a 32 px grid gap, so the R1 nesting pair (inside below between) holds; home
+   tiles 24 px apart.
+5. The desktop catalogue button keeps "Download (FLI staff only)" and desktop tiles keep their version and
+   published line, which the unchanged CGA check reads; on phone rows "(FLI staff only)" stays for screen readers.
+6. The lede's count link stays an inline text link (4 px padding brings it to 24 px).
+7. Home tiles also become rows at 600 px and below (needed for gap 5); the phone status line shows chips as
+   coloured text without their fill; phone rows use `row-gap`/`column-gap` so the R1 pair reads the desktop gap.
+8. Audit screenshots scroll to the top before capture (harness only; measurements unchanged).
+
+## Open after this step
+
+- 12.9 gate: the plan-reviewer agent gates the branch and re-runs the browser CHECKs under its own booking.
+- Merge to `main` only after the gate passes and Lewis approves the merge in his own words. No push.
+- 12.10 demo re-record: MANUAL, after the gate.
