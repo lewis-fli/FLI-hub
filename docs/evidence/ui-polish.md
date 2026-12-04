@@ -211,7 +211,23 @@ against `git log` (exact) and this file's round 2 section. Its CHECKs, each from
 
 The `gate2` data and screenshots are committed on their own in `4d67000`.
 
+## 12.10 Demo re-record (4 December, 16:12:18 to 16:13:34, queue row 273)
+
+`C:/Users/LewisCox/AppData/Local/narrated-demo-video/venv/Scripts/python.exe -u demo/record_demo.py` (unchanged
+shot list: home, phone, catalogue, request, search, switcher, close), exit 0. Raw line, matching the EXPECT
+`(?m)VIDEO .*fli-hub-demo\.mp4$`:
+
+`[   75.9s] VIDEO C:\Users\LewisCox\dev\fli-platform\demo\out\fli-hub-demo.mp4`
+
+Stream listing (bundled imageio-ffmpeg, `-hide_banner -i demo/out/fli-hub-demo.mp4`):
+
+`Duration: 00:01:03.60, start: 0.000000, bitrate: 470 kb/s`
+`Stream #0:0[0x1](eng): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt470bg/unknown/unknown, progressive), 1440x900 [SAR 1:1 DAR 8:5], 467 kb/s, 30 fps, 30 tbr, 15360 tbn (default)`
+
+Row 273 closed by the script: DONE, no lock, LEFTOVERS 0. No caption or timing changed, so `demo/out/review.html`
+needs no edit. `demo/` is gitignored; nothing was sent outside.
+
 ## Open after this step
 
 - Merge to `main` only after the gate passes and Lewis approves the merge in his own words. No push.
-- 12.10 demo re-record: MANUAL, after the gate.
+- 12.10 demo re-record: done (section above). Lewis may watch `demo/out/review.html` locally.
