@@ -178,7 +178,7 @@
        A locked card stays white, with a No access chip (plan-ui-polish 12.5, gap 9); one owner meta line and no
        access-group ID (H3, gap 10). The class "locked" stays. */
     if (!ok) act = requestLink(t);
-    else if (isDesktop(t)) act = '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">Download (FLI staff only)</a>";
+    else if (isDesktop(t)) act = '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + '>Download<span class="q"> (FLI staff only)</span></a>';
     else act = '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">" + (isRag(t) ? "Open Rapid RAG" : "Open") +
       '<span class="sr"> ' + esc(t.name) + " (new tab)</span></a>";
     return '<article class="card tc' + (ok ? "" : " locked") + '" data-tool="' + esc(t.id) + '" data-available="' + ok + '">' +
@@ -186,7 +186,7 @@
       '<span class="t-cat">' + esc(CATS[t.category] || t.category) + "</span></div></div>" +
       "<p>" + esc(t.summary) + "</p>" +
       '<p class="meta">Owner: ' + esc(t.owner) + "</p>" +
-      '<div class="acts">' + statusHtml(t) + (ok ? "" : pill("locked", "No access")) + act + "</div></article>";
+      '<div class="acts"><span class="st">' + statusHtml(t) + (ok ? "" : pill("locked", "No access")) + "</span>" + act + "</div></article>";
   }
   function renderCat() {
     var q = $("catQ").value.trim().toLowerCase(), st = $("catStatus").value, mine = $("catMine").checked;

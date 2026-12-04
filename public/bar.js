@@ -30,7 +30,7 @@
     ".fli-bar-btn:active{background:#2E4E72}",
     ".fli-bar-btn svg{width:22px;height:22px}",
     ".fli-bar-btn[disabled]{color:#8DA0B5;cursor:not-allowed;background:#142C47}",
-    ".fli-bar-brand{display:flex;align-items:center;gap:12px;color:#FFFFFF;text-decoration:none;margin-left:4px;flex:none;border-radius:8px}",
+    ".fli-bar-brand{display:flex;align-items:center;gap:12px;color:#FFFFFF;text-decoration:none;margin-left:4px;flex:none;border-radius:8px;min-height:40px}",
     ".fli-bar-brand:hover{opacity:.9}",
     ".fli-bar-brand:active{opacity:.8}",
     ".fli-bar-logo{display:block;height:24px;width:auto;flex:none}",
