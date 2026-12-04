@@ -190,11 +190,28 @@ so a reviewer can run it with the system Python inside a row this session books,
 and no booking writes; the 12.7 CHECK names no interpreter, so no proof line, EXPECT or threshold changes. The
 after-fix data is committed under the label `gate2`; `after/` (`22ab736`, before `4627c27`) stays as the 12.7
 record. Which commit each polish line measures: `before2` measures the code at `93f4a10` (`public/` unchanged since `9db7cab`); `after` measures
-`22ab736`; `after2` (deleted) measured `4627c27`; `gate2` will measure the round 3 commit.
+`22ab736`; `after2` (deleted) measured `4627c27`; `gate2` (`4d67000`, see below) measures the `public/` tree of `4627c27`, unchanged at `bee0f25`.
+
+## Gate 12.9 round 3: PASS
+
+A fresh plan-reviewer gated `bee0f25` inside queue row 272: PASS, no changes, no decisions for Lewis. It reviewed
+the `--booked-row` diff (only the docstring, the `hw_lock` import, the option and the booking block change;
+`MEASURE`, `FOCUS`, the views and the Playwright loop are untouched) and ruled that the route keeps the gate
+measurement independent and changes no proof, EXPECT or threshold. It checked the entries 6 to 12 correction
+against `git log` (exact) and this file's round 2 section. Its CHECKs, each from its own run:
+
+- `node scripts/verify.mjs step0`: `step0: hooksPath ok; deny-test refused; tree clean` (met).
+- `python -I docs/ui-polish/audit.py --label gate2 --booked-row 272` (16:09:43 to 16:09:55), then
+  `node docs/ui-polish/summarise.mjs docs/ui-polish/audit-gate2.json --line --why` (met, token by token):
+  `polish: sizes {12,14,16,20,24,32}; under12 0; body 14/20; line pairs off-ramp 0; h2 {20}; contrast fails 0; focus problems 0; under24 0; controls under40 at 390 0; buttons and fields under44 at 390 0; tiles fill 93%; last tool bottom at 390 560; all tools item at 390 58; card padding 24; section gap 32; desktop side 48; not-monitored 0; group IDs 0; widgets 0; radii 4; under14 56%`
+  with `--why`: `section gaps at 1440: 32, 32; radii: 8px, 50%, 12px, 999px`. Identical to the `after2` line.
+- `node --test`: pass 60, fail 0 (met). `node scripts/verify.mjs ui-rules`: the 12.3 line (met).
+  `node scripts/check-commit-guard.mjs --all`: 134 files, 0 findings (met).
+- The five `ui_check.py` CHECKs: cleared in round 2 at `f48f701`; nothing they depend on has changed since.
+
+The `gate2` data and screenshots are committed on their own in `4d67000`.
 
 ## Open after this step
 
-- 12.9 gate round 2: a fresh plan-reviewer re-gates the branch and runs the browser CHECKs inside the MEDIUM
-  row the main session books (D2).
 - Merge to `main` only after the gate passes and Lewis approves the merge in his own words. No push.
 - 12.10 demo re-record: MANUAL, after the gate.

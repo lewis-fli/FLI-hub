@@ -102,6 +102,9 @@ away" means the action button itself; there is no extra detail view. The arrow-k
   It writes screenshots to `docs/ui-polish/<label>/` and data to `docs/ui-polish/audit-<label>.json`. Then
   `node docs/ui-polish/summarise.mjs docs/ui-polish/audit-<label>.json --line` prints the polish line and writes
   nothing. `summary.json`, `audit.json` and `before/` from `fb3cbcf` stay untouched.
+  Note (4 December, gate 12.9 round 3; a ruling under Lewis's standing rule, `bee0f25`): at the gate the reviewer
+  runs the audit with the system Python and `--booked-row <n>` inside a row the lead books, so nothing outside the
+  repo is imported or written; the measurement is unchanged (round 3's `gate2` line equals the builder's `after2`).
 - "Red" means run before the change and must match the red EXPECT; "green" means run after and must match.
 - Every step adds an entry to `audit-log/2026-12-04.md` (or that day's file).
 

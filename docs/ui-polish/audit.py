@@ -4,8 +4,9 @@ Serves the hub with demo/serve-demo.mjs (placeholder links, demo user "Alex Morg
 hub code unchanged), visits every view at 1440 and 390 px, and measures: type sizes and line heights, text
 contrast (WCAG 2.2 1.4.3), boundary contrast of inputs and cards (1.4.11), pointer target sizes (2.5.8 and the
 Apple, Fluent and Material sizes), spacing values against a 4 px grid, focus indicators (2.4.7, 2.4.13), and
-heading hierarchy. Logs a MEDIUM queue row; waits while an EXCLUSIVE lock is held (Lewis's interim rule: no
-.hw-lock written). Run with a Python that has Playwright, e.g. the narrated-demo-video venv.
+heading hierarchy. Logs a MEDIUM queue row and waits while an EXCLUSIVE lock is held, unless --booked-row says
+the caller holds the row (Lewis's interim rule: no .hw-lock written). Run with a Python that has Playwright,
+e.g. the narrated-demo-video venv or the system Python.
 
   python -I docs/ui-polish/audit.py --label <name> [--booked-row <n>]
 
@@ -35,7 +36,7 @@ REPO = HERE.parents[1]
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 hw_lock = None  # imported in main() unless --booked-row says the caller holds the row
-WHAT = "FLI Hub UI quality audit: measurements + before screenshots (headless Chromium, demo server, free port)"
+WHAT = "FLI Hub UI quality audit: measurements + screenshots (headless Chromium, demo server, free port)"
 USER_ROLES = ["Hub.PipeLearn.User", "Hub.RapidCGA.User", "Hub.RotateCoordinates.User", "Hub.RapidSCCScan.User"]
 
 
