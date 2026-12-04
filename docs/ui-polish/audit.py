@@ -4,10 +4,20 @@ Serves the hub with demo/serve-demo.mjs (placeholder links, demo user "Alex Morg
 hub code unchanged), visits every view at 1440 and 390 px, and measures: type sizes and line heights, text
 contrast (WCAG 2.2 1.4.3), boundary contrast of inputs and cards (1.4.11), pointer target sizes (2.5.8 and the
 Apple, Fluent and Material sizes), spacing values against a 4 px grid, focus indicators (2.4.7, 2.4.13), and
-heading hierarchy. Writes docs/ui-polish/audit.json and "before" screenshots to docs/ui-polish/before/.
-Logs a MEDIUM queue row; waits while an EXCLUSIVE lock is held (Lewis's interim rule: no .hw-lock written).
-Run with a Python that has Playwright, e.g. the narrated-demo-video venv.
+heading hierarchy. Logs a MEDIUM queue row; waits while an EXCLUSIVE lock is held (Lewis's interim rule: no
+.hw-lock written). Run with a Python that has Playwright, e.g. the narrated-demo-video venv.
+
+  python -I docs/ui-polish/audit.py --label <name>
+
+writes screenshots to docs/ui-polish/<name>/ and data to docs/ui-polish/audit-<name>.json (plan-ui-polish 12.2).
+The label "before" is refused: the committed before/ folder and audit.json (commit fb3cbcf) are never overwritten.
+Since 12.2 it also records what the polish line needs (see summarise.mjs --line): text flags for SVG glyphs and
+tool marks (excluded from type counts, F7) and for single-line controls; every h2 size in main; target boxes with
+the label box of a wrapped input and an off-screen flag; not-monitored and access-group-ID text counts; Phase 2
+cards; tool-mark-free radii; and the layout figures (tiles fill, section gap, card padding, side padding, last
+home tool bottom, tallest All tools item).
 """
+import argparse
 import base64
 import json
 import re
@@ -61,12 +71,26 @@ MEASURE = r"""() => {
     const large = fs >= 24 || (fs >= 18.66 && fw >= 700);
     const cr = bg && fg ? Math.round(ratio(fg.slice(0, 3), bg) * 100) / 100 : null;
     texts.push({el: name(e), fs, lh, fw, cr, large, need: large ? 3 : 4.5, family: s.fontFamily.split(',')[0].replace(/"/g, ''),
-      inactive: !!e.closest('[disabled],[aria-disabled="true"]')}); }
+      inactive: !!e.closest('[disabled],[aria-disabled="true"]'),
+      ex: !!e.closest('svg,.mk,.fli-bar-mark'), ctl: !!e.closest('button,select,input,textarea,option')}); }
+  // text counts (12.2): "not monitored" and access-group IDs, per visible text node
+  let notMon = 0, gids = 0;
+  const w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w2.nextNode()) { const t = w2.currentNode, e = t.parentElement;
+    if (!e || !vis(e) || e.closest('.sr')) continue;
+    if (/not monitored/i.test(t.textContent)) notMon++;
+    gids += (t.textContent.match(/\bHub\.[A-Za-z]+\.User\b/g) || []).length; }
   // targets
   const sel = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button],[tabindex]:not([tabindex="-1"]),summary';
   const targets = [...document.querySelectorAll(sel)].filter(vis).map(e => { const r = e.getBoundingClientRect();
     const inline = e.tagName === 'A' && getComputedStyle(e).display === 'inline' && !!e.closest('p,li');
-    return {el: name(e), w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, inline}; });
+    const lab = /INPUT|SELECT|TEXTAREA/.test(e.tagName) ? e.closest('label') : null;  // wrapped input: target is the label box
+    const lr = lab ? lab.getBoundingClientRect() : null;
+    const off = r.bottom <= 0 || r.right <= 0 || r.left >= innerWidth;  // skip link, closed drawer
+    const bf = e.matches('.btn,input,select,textarea');
+    const ask = e.id === 'askInput' || !!e.closest('#askForm') && e.matches('button[type=submit]');
+    return {el: name(e), w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, inline,
+      th: Math.round((lr ? lr.height : r.height) * 10) / 10, off, bf, ask}; });
   // spacing
   const props = ['marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap', 'columnGap'];
   const spacing = {}; const off = {};
@@ -88,11 +112,51 @@ MEASURE = r"""() => {
   const body = getComputedStyle(document.body);
   const main = document.querySelector('main .view:not([hidden]) .wrap') || document.querySelector('main');
   const radii = [...new Set([...document.querySelectorAll('body *')].filter(vis).map(e => getComputedStyle(e).borderTopLeftRadius).filter(r => r !== '0px'))];
+  const radiiNoMarks = [...new Set([...document.querySelectorAll('body *')].filter(vis).filter(e => !e.closest('.mk,.fli-bar-mark'))
+    .map(e => getComputedStyle(e).borderTopLeftRadius).filter(r => r !== '0px'))];
   const shadows = [...new Set([...document.querySelectorAll('body *')].filter(vis).map(e => getComputedStyle(e).boxShadow).filter(r => r !== 'none'))];
-  const colours = [...new Set(texts.map(t => t.el && 1) )];
+  // 12.2 layout figures
+  const m = document.querySelector('main');
+  const h2s = [...new Set([...(m ? m.querySelectorAll('h2') : [])].filter(vis).map(e => parseFloat(getComputedStyle(e).fontSize)))].sort((a, b) => a - b);
+  const wrap = document.querySelector('main .view:not([hidden]) .wrap');
+  const ws = wrap ? getComputedStyle(wrap) : null;
+  const tiles = [...document.querySelectorAll('#toolGroups .tile')].filter(vis);
+  const home = !!document.querySelector('#view-home:not([hidden])');
+  let tilesFill = null, sectionGaps = null, cardPadding = null, lastToolBottom = null;
+  if (home && wrap && tiles.length) {
+    const cw = wrap.clientWidth - parseFloat(ws.paddingLeft) - parseFloat(ws.paddingRight);
+    const iv = tiles.map(t => { const r = t.getBoundingClientRect(); return [r.left, r.right]; }).sort((a, b) => a[0] - b[0]);
+    let u = 0, cur = null;
+    for (const [l, r] of iv) { if (!cur || l > cur[1]) { if (cur) u += cur[1] - cur[0]; cur = [l, r]; } else cur[1] = Math.max(cur[1], r); }
+    if (cur) u += cur[1] - cur[0];
+    tilesFill = Math.round(u / cw * 100);
+    const ts = getComputedStyle(tiles[0]);
+    const pads = [ts.paddingTop, ts.paddingRight, ts.paddingBottom, ts.paddingLeft].map(parseFloat);
+    cardPadding = pads.every(p => p === pads[0]) ? String(pads[0]) : pads.join('/');
+    lastToolBottom = Math.round(tiles[tiles.length - 1].getBoundingClientRect().bottom + scrollY);
+    // Section gap: visible children of the home .wrap; a heading, a lede or a short title row (first child a
+    // heading, at most 64 px tall) joins the block after it, so the page header joins the first block. The
+    // figure is the smallest vertical gap between consecutive blocks (all gaps kept in sectionGaps).
+    const kids = [...wrap.children].filter(vis).filter(e => !e.classList.contains('sr'));
+    const isHead = e => /^H[1-6]$/.test(e.tagName) || e.classList.contains('lede') ||
+      (e.firstElementChild && /^H[1-6]$/.test(e.firstElementChild.tagName) && e.getBoundingClientRect().height <= 64 && !e.classList.contains('card'));
+    const groups = []; let pend = [];
+    for (const k of kids) { pend.push(k); if (!isHead(k)) { groups.push(pend); pend = []; } }
+    if (pend.length && groups.length) groups[groups.length - 1].push(...pend);
+    sectionGaps = [];
+    for (let i = 1; i < groups.length; i++) {
+      const prevBottom = Math.max(...groups[i - 1].map(e => e.getBoundingClientRect().bottom));
+      sectionGaps.push(Math.round(groups[i][0].getBoundingClientRect().top - prevBottom));
+    }
+  }
+  const items = [...document.querySelectorAll('#catGrid .tc')].filter(vis);
+  const allToolsItem = items.length ? Math.round(Math.max(...items.map(e => e.getBoundingClientRect().height))) : null;
+  const phase2 = [...document.querySelectorAll('.card')].filter(vis).filter(e => /Coming in Phase 2/.test(e.innerText)).length;
   return {texts, targets, spacing, off, bounds, hs, body: {fs: parseFloat(body.fontSize), lh: body.lineHeight, family: body.fontFamily},
     contentWidth: main ? Math.round(main.getBoundingClientRect().width) : null, radii, shadows: shadows.length,
-    scrollH: document.documentElement.scrollHeight, vw: innerWidth};
+    scrollH: document.documentElement.scrollHeight, vw: innerWidth,
+    radiiNoMarks, h2s, notMon, gids, phase2, tilesFill, sectionGaps, cardPadding, lastToolBottom, allToolsItem,
+    desktopSide: ws ? parseFloat(ws.paddingLeft) : null};
 }"""
 
 FOCUS = r"""() => {
@@ -122,7 +186,13 @@ def wait_exclusive():
 
 
 def main():
-    out_dir = HERE / "before"
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--label", required=True, help="output name: screenshots in <label>/, data in audit-<label>.json")
+    label = ap.parse_args().label
+    if label == "before" or not re.fullmatch(r"[a-z][a-z0-9-]*", label):
+        raise SystemExit(f"STOP: label {label!r} refused (before/ and audit.json from fb3cbcf are kept; use e.g. before2, after)")
+    what = f"{WHAT} [{label}]"
+    out_dir = HERE / label
     out_dir.mkdir(exist_ok=True)
     log = HERE / "server.log"
     srv = subprocess.Popen(["node", str(REPO / "demo" / "serve-demo.mjs"), "0"], cwd=REPO, stdout=open(log, "w"), stderr=subprocess.STDOUT)
@@ -135,7 +205,7 @@ def main():
                 break
             time.sleep(0.2)
         base = f"http://127.0.0.1:{m.group(1)}"
-        row = hw_lock.add_queue_row(hw_lock.DOC_PATH, "fli-hub-ui-audit", "~6 min", cls="MEDIUM", what=WHAT)
+        row = hw_lock.add_queue_row(hw_lock.DOC_PATH, "fli-hub-ui-audit", "~6 min", cls="MEDIUM", what=what)
         print("QUEUE-ROW", row, flush=True)
         wait_exclusive()
         with sync_playwright() as p:
@@ -166,12 +236,15 @@ def main():
                         print("measured", vid, w, flush=True)
             finally:
                 b.close()
-        (HERE / "audit.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-        print("AUDIT", HERE / "audit.json", flush=True)
+        out = HERE / f"audit-{label}.json"
+        out.write_text(json.dumps(res, indent=1), encoding="utf-8")
+        print("AUDIT", out, flush=True)
+        status = "DONE"
     finally:
         srv.terminate()
         if row is not None:
-            hw_lock.close_queue_row(hw_lock.DOC_PATH, row, "fli-hub-ui-audit", "DONE, no lock (interim rule), LEFTOVERS 0", what=WHAT)
+            note = "DONE, no lock (interim rule), LEFTOVERS 0" if "status" in locals() else "STOPPED (error), no lock"
+            hw_lock.close_queue_row(hw_lock.DOC_PATH, row, "fli-hub-ui-audit", note, what=what)
 
 
 if __name__ == "__main__":
