@@ -72,6 +72,13 @@
     return "mailto:" + t.ownerContact + "?subject=" + encodeURIComponent("Access request: " + t.name + " (" + t.role + ")") +
       "&body=" + encodeURIComponent("Please add me to the group for " + t.role + " so I can use " + t.name + ".");
   }
+  /* How a tool opens (spec 5.3: web / desktop download with version / opens Rapid RAG). Returns HTML: the
+     published date is a <time> element (R10). Restored after gate 12.9 round 1, change 1. */
+  function howOpens(t) {
+    if (isDesktop(t)) return "Desktop download · " + esc(ver(t.version)) + " · published " + relDate(t.published);
+    if (isRag(t)) return "Opens Rapid RAG in a new tab";
+    return "Opens in a new tab";
+  }
   function pill(kind, text) { return '<span class="pill p-' + kind + '">' + esc(text || PILL[kind] || kind) + "</span>"; }
 
   /* Status: desktop tools show "Desktop download". A tool with no health source (state "unmonitored") shows
@@ -137,9 +144,10 @@
     var h = mine.map(function (t) {
       return '<a class="tile" data-tool="' + esc(t.id) + '" ' + launchAttrs(t) + ">" +
         '<span class="t-top">' + mark(t) + '<span class="t-head"><span class="t-name">' + esc(t.name) + "</span>" +
-        '<span class="t-cat">' + esc(CATS[t.category] || t.category) + "</span></span></span>" +
-        '<span class="t-sub">' + esc(t.summary) + "</span>" +
+        '<span class="t-cat">' + esc(CATS[t.category] || t.category) + "</span>" +
         (isDesktop(t) ? '<span class="t-meta">' + esc(ver(t.version)) + " · published " + relDate(t.published) + "</span>" : "") +
+        "</span></span>" +
+        '<span class="t-sub">' + esc(t.summary) + "</span>" +
         '<span class="t-foot">' + statusHtml(t) + '<span class="t-act" aria-hidden="true">' + (isDesktop(t) ? "Download" : "Open") + "</span></span>" +
         (isDesktop(t) ? '<span class="sr"> (download, FLI staff only)</span>' : isRag(t) ? "" : '<span class="sr"> (opens in a new tab)</span>') + "</a>";
     }).join("");
@@ -185,8 +193,9 @@
       '<div class="top">' + mark(t) + '<div class="tc-head"><h3>' + esc(t.name) + "</h3>" +
       '<span class="t-cat">' + esc(CATS[t.category] || t.category) + "</span></div></div>" +
       "<p>" + esc(t.summary) + "</p>" +
-      '<p class="meta">Owner: ' + esc(t.owner) + "</p>" +
-      '<div class="acts"><span class="st">' + statusHtml(t) + (ok ? "" : pill("locked", "No access")) + "</span>" + act + "</div></article>";
+      '<p class="meta">Owner: ' + esc(t.owner) + " · " + howOpens(t) + "</p>" +
+      '<div class="acts"><span class="st">' + statusHtml(t) + (ok ? "" : pill("locked", "No access")) +
+      (isDesktop(t) ? '<span class="ver">' + esc(ver(t.version)) + "</span>" : "") + "</span>" + act + "</div></article>";
   }
   function renderCat() {
     var q = $("catQ").value.trim().toLowerCase(), st = $("catStatus").value, mine = $("catMine").checked;
