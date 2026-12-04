@@ -7,7 +7,11 @@ Apple, Fluent and Material sizes), spacing values against a 4 px grid, focus ind
 heading hierarchy. Logs a MEDIUM queue row; waits while an EXCLUSIVE lock is held (Lewis's interim rule: no
 .hw-lock written). Run with a Python that has Playwright, e.g. the narrated-demo-video venv.
 
-  python -I docs/ui-polish/audit.py --label <name>
+  python -I docs/ui-polish/audit.py --label <name> [--booked-row <n>]
+
+--booked-row: the caller already holds HW-BOOKING row <n> and has checked the lock (gate runs, decision D2), so
+the audit neither imports hw_lock nor writes the booking file; it then needs nothing outside the repo except a
+Python with Playwright (the system Python that runs scripts/ui_check.py will do).
 
 writes screenshots to docs/ui-polish/<name>/ and data to docs/ui-polish/audit-<name>.json (plan-ui-polish 12.2).
 The label "before" is refused: the committed before/ folder and audit.json (commit fb3cbcf) are never overwritten.
@@ -28,11 +32,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-sys.path.insert(0, r"C:\Users\LewisCox\dev\claude-config-monitor\scripts")
-import hw_lock  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-hw_lock.PROJECT = "FLI platform"
+hw_lock = None  # imported in main() unless --booked-row says the caller holds the row
 WHAT = "FLI Hub UI quality audit: measurements + before screenshots (headless Chromium, demo server, free port)"
 USER_ROLES = ["Hub.PipeLearn.User", "Hub.RapidCGA.User", "Hub.RotateCoordinates.User", "Hub.RapidSCCScan.User"]
 
@@ -188,7 +190,15 @@ def wait_exclusive():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--label", required=True, help="output name: screenshots in <label>/, data in audit-<label>.json")
-    label = ap.parse_args().label
+    ap.add_argument("--booked-row", type=int, help="caller holds this HW-BOOKING row: no hw_lock import, no booking writes")
+    args = ap.parse_args()
+    label = args.label
+    if args.booked_row is None:
+        global hw_lock
+        sys.path.insert(0, r"C:\Users\LewisCox\dev\claude-config-monitor\scripts")
+        import hw_lock as _hw  # noqa: E402
+        _hw.PROJECT = "FLI platform"
+        hw_lock = _hw
     if label == "before" or not re.fullmatch(r"[a-z][a-z0-9-]*", label):
         raise SystemExit(f"STOP: label {label!r} refused (before/ and audit.json from fb3cbcf are kept; use e.g. before2, after)")
     what = f"{WHAT} [{label}]"
@@ -205,9 +215,12 @@ def main():
                 break
             time.sleep(0.2)
         base = f"http://127.0.0.1:{m.group(1)}"
-        row = hw_lock.add_queue_row(hw_lock.DOC_PATH, "fli-hub-ui-audit", "~6 min", cls="MEDIUM", what=what)
-        print("QUEUE-ROW", row, flush=True)
-        wait_exclusive()
+        if args.booked_row is None:
+            row = hw_lock.add_queue_row(hw_lock.DOC_PATH, "fli-hub-ui-audit", "~6 min", cls="MEDIUM", what=what)
+            print("QUEUE-ROW", row, flush=True)
+            wait_exclusive()
+        else:
+            print("QUEUE-ROW", args.booked_row, "(held by the caller)", flush=True)
         with sync_playwright() as p:
             b = p.chromium.launch()
             try:

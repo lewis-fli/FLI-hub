@@ -2,7 +2,7 @@
 
 Plan: `docs/plan-ui-polish.md` revision 3 (re-review: APPROVED WITH CHANGES (1), ready to build 12.0 to 12.9).
 Branch `hub-mvp-draft`, local only. Built by fli-platform-f0 on 4 December 2026. The audit log for the day
-(`audit-log/2026-12-04.md`, entries 13 to 20) has the step-by-step record.
+(`audit-log/2026-12-04.md`, entries 13 onwards) has the step-by-step record.
 
 ## Lewis's decisions this build relies on
 
@@ -173,6 +173,24 @@ as the mockup draws), rulings 1, 3, 4, 6, 8; the brand-link change matches Lewis
 Decision D2: how the gate's browser re-runs are booked. Lewis's answer (relayed by claude-config-54, 4 Dec,
 received 16:02): (a) "Lead books a row (Recommended)": the main session opens a MEDIUM queue row and a fresh
 plan-reviewer runs the five `ui_check` commands and the audit inside it.
+
+## Gate 12.9 round 2: NOT CLEARED (audit not runnable by the reviewer)
+
+A fresh plan-reviewer gated `f48f701` inside queue row 270 (runs 16:03:33 to 16:04:20). Nine of ten CHECKs met
+their EXPECT, each from its own run: step0; `node --test` pass 60; `ui-rules` the 12.3 line; guard 125 files,
+0 findings; `--principal Hub.PipeLearn.User` the 12.4 line; `--principal Hub.Admin,Hub.RapidCGA.User,
+Hub.RotateCoordinates.User` 0 failures; `--a11y` 8 view-widths, 0 failures; `--icons` 10 marks, 0 failures;
+`--rules` the 12.0 line, 0 failures. The reviewer found `4627c27` in scope (only `public/app.js` and
+`public/styles.css`; spec 5.3, AC6, R10, R3 cited; states ok (22 classes); no dependency) and no stop condition
+fired. The 12.7 audit was not runnable by the reviewer: the venv Python is outside the repo, and `audit.py`
+imported `hw_lock` from outside the repo and wrote booking rows.
+
+Rulings I made (Lewis's standing rule of 4 December; audit log entry 26): `audit.py` gains `--booked-row <n>`,
+so a reviewer can run it with the system Python inside a row this session books, with nothing outside the repo
+and no booking writes; the 12.7 CHECK names no interpreter, so no proof line, EXPECT or threshold changes. The
+after-fix data is committed under the label `gate2`; `after/` (`22ab736`, before `4627c27`) stays as the 12.7
+record. Which commit each polish line measures: `before2` measures the code at `93f4a10` (`public/` unchanged since `9db7cab`); `after` measures
+`22ab736`; `after2` (deleted) measured `4627c27`; `gate2` will measure the round 3 commit.
 
 ## Open after this step
 
