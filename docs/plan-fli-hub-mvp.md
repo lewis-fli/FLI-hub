@@ -430,6 +430,7 @@ value. It changes plan text, so it goes to Lewis rather than being made as a rul
 - `ui_check.py` prints only its result line. Server logs go to `test-output/server.log`.
 - CHECK `python -I scripts/ui_check.py --principal Hub.PipeLearn.User`. EXPECT
   `(?m)^pipelearn available; 9 greyed with mailto request-access; admin hidden; bar ok; bar.js served; ctrl-k opens search; announcements shown; ask maxlength 1000; ask warning shown; ask href ok; not-monitored label ok; 0 failures$`.
+  - Superseded 2026-12-04 by docs/plan-ui-polish.md step 12 (new tokens; AC2 and AC4 wording, spec draft 6).
 - CHECK `python -I scripts/ui_check.py --principal Hub.Admin,Hub.RapidCGA.User,Hub.RotateCoordinates.User`.
   EXPECT `(?m)^admin visible; health and schema shown; cga v3\.0\.1 link ok; rotate link ok; 0 failures$`.
 - CHECK: the release check now uses PC2's two-tool CHECK and EXPECT (see PC2).
@@ -574,6 +575,7 @@ in [docs/ui-rules.md](ui-rules.md).
 **CHECKs**
 - **Static.** CHECK `node scripts/verify.mjs ui-rules`. EXPECT
   `(?m)^ui-rules: spacing 0 off-scale \((\d{2,}) declarations\); nesting ok \(([4-9]|\d{2,}) pairs\); motion ok \(([1-9]\d*) transitions\); em dashes 0; dash placeholders 0; us spellings 0$`.
+  - Superseded 2026-12-04 by docs/plan-ui-polish.md step 12 (new tokens; AC2 and AC4 wording, spec draft 6).
   - Each token prints only when it passes; a failing token prints `FAIL` and its findings.
   - Spacing: the property set is margin*, padding*, gap, row-gap and column-gap. 0 and `auto` are allowed, and
     any other non-px, percentage, em or negative value fails. The count is declarations. It covers `styles.css`, the `bar.js` CSS string and `bar-demo.html`.
@@ -594,6 +596,7 @@ in [docs/ui-rules.md](ui-rules.md).
   `node scripts/verify.mjs ui-rules test/verify-fixtures/ui-rules-bad.css scripts/verify/fixtures/ui-rules-bad.mjs`.
   EXPECT
   `(?m)^ui-rules: FAIL spacing; FAIL nesting; FAIL motion; FAIL em dashes; FAIL dash placeholders; FAIL us spellings$`.
+  - Superseded 2026-12-04 by docs/plan-ui-polish.md step 12 (new tokens; AC2 and AC4 wording, spec draft 6).
   - `ui-rules-bad.mjs` exports a string holding a `\u2014` escape (decoded at import, so the source file holds
     no em dash), a U+2013 placeholder written the same way, and a US spelling.
   - The CSS fixture holds off-scale spacing, a broken nesting pair and a forbidden transition.

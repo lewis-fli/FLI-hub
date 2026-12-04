@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLI Hub polish</title>
+<style>
+/* Page chrome for the proposal (not the hub). Every rule is scoped under #fli-hub so index.html can include it. */
+:root { --pg-bg:#F6F8FA; --pg-card:#FFFFFF; --pg-ink:#142C47; --pg-muted:#4F5B67; --pg-line:#D9DFE5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pg-bg:#0E1A28; --pg-card:#16263A; --pg-ink:#E8EDF2; --pg-muted:#A9B4C0; --pg-line:#2E4258; } }
+:root[data-theme="dark"] { --pg-bg:#0E1A28; --pg-card:#16263A; --pg-ink:#E8EDF2; --pg-muted:#A9B4C0; --pg-line:#2E4258; }
+body { margin:0; background:var(--pg-bg); color:var(--pg-ink); font:15px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+#fli-hub { max-width:1180px; margin:0 auto; padding:32px 16px 64px; }
+#fli-hub h2.app { font-size:32px; line-height:40px; margin:0 0 8px; }
+#fli-hub h3.sec { font-size:22px; line-height:28px; margin:48px 0 12px; }
+#fli-hub h4 { font-size:17px; margin:24px 0 8px; }
+#fli-hub p.lede { font-size:17px; color:var(--pg-muted); margin:0 0 16px; max-width:820px; }
+#fli-hub .box { background:var(--pg-card); border:1px solid var(--pg-line); border-radius:12px; padding:16px 24px; }
+#fli-hub .verdict { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+#fli-hub .verdict .box b { display:block; font-size:28px; line-height:36px; }
+#fli-hub .verdict .ok b { color:#2E7D32; }
+#fli-hub .verdict .gap b { color:#B4501C; }
+#fli-hub table { width:100%; border-collapse:collapse; background:var(--pg-card); font-size:14px; }
+#fli-hub th, #fli-hub td { text-align:left; vertical-align:top; padding:8px 12px; border-bottom:1px solid var(--pg-line); }
+#fli-hub th { font-size:13px; color:var(--pg-muted); font-weight:600; }
+#fli-hub .tw { overflow-x:auto; border:1px solid var(--pg-line); border-radius:12px; }
+#fli-hub .sev { font-weight:700; white-space:nowrap; }
+#fli-hub .sev.h { color:#B4501C; } #fli-hub .sev.m { color:#8A6A00; } #fli-hub .sev.l { color:var(--pg-muted); }
+#fli-hub a { color:#0B6E99; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #fli-hub a { color:#7FD3F2; } }
+#fli-hub .pair { display:grid; grid-template-columns:1fr; gap:24px; align-items:start; }
+#fli-hub .pair.phone { grid-template-columns:repeat(2, minmax(0, 390px)); justify-content:center; }
+@media (max-width: 900px) { #fli-hub .pair.phone { grid-template-columns:1fr; } }
+#fli-hub figure { margin:0; min-width:0; }
+#fli-hub .mockwrap { max-width:100%; }
+#fli-hub figcaption { font-weight:700; margin:0 0 8px; }
+#fli-hub figcaption span { font-weight:400; color:var(--pg-muted); }
+#fli-hub .shot { width:100%; height:auto; display:block; border:1px solid var(--pg-line); border-radius:8px; }
+#fli-hub .notes { margin:12px 0 0; padding-left:20px; font-size:14px; color:var(--pg-muted); }
+#fli-hub .mockwrap { border:1px solid var(--pg-line); border-radius:8px; overflow:hidden; background:#F6F8FA; }
+#fli-hub .mockscale { transform-origin:0 0; }
+#fli-hub code { font-family:Consolas, "Cascadia Code", monospace; font-size:13px; }
+
+/* ===== Proposed hub look (mockups only). FLI palette; tokens below are the proposal. ===== */
+#fli-hub .m {
+  --navy:#142C47; --blue:#5EC3E7; --teal:#00B0BE; --dteal:#007C80; --link:#006B6F; --green:#3AAA35; --orange:#EF7A35;
+  --red:#E6332A; --purple:#775AA2; --yellow:#FAD108; --grey:#5C5C5C;
+  --bg:#F6F8FA; --surface:#FFFFFF; --ink:#142C47; --muted:#4F5B67; --line:#E2E6EA; --edge:#6B7B8C;
+  --r-ctl:8px; --r-card:12px;
+  --e1:0 1px 2px rgba(20,44,71,.08); --e2:0 4px 12px rgba(20,44,71,.12), 0 1px 3px rgba(20,44,71,.08);
+  font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg);
+  font-size:14px; line-height:20px; text-align:left;
+}
+#fli-hub .m * { box-sizing:border-box; }
+#fli-hub .m .bar { height:56px; background:var(--navy); display:flex; align-items:center; gap:16px; padding:0 16px; color:#FFF; }
+#fli-hub .m .bar .ib { width:40px; height:40px; border-radius:var(--r-ctl); display:grid; place-items:center; }
+#fli-hub .m .bar .logo { display:flex; align-items:center; gap:12px; font-weight:600; font-size:16px; }
+#fli-hub .m .bar .logo i { width:1px; height:24px; background:#5C7590; }
+#fli-hub .m .bar .search { flex:1; max-width:560px; margin:0 auto; height:40px; border-radius:var(--r-ctl); background:#24405F;
+  border:1px solid #6B87A6; display:flex; align-items:center; gap:8px; padding:0 12px; color:#D5E0EA; font-size:14px; }
+#fli-hub .m .bar .search kbd { margin-left:auto; font:12px/16px "Segoe UI", sans-serif; border:1px solid #8DA0B5; border-radius:4px; padding:0 4px; color:#E3EAF0; }
+#fli-hub .m .bar .av { width:40px; height:40px; border-radius:50%; background:var(--blue); color:var(--navy); display:grid; place-items:center; font-weight:700; }
+#fli-hub .m .shell { display:flex; }
+#fli-hub .m .nav { width:240px; flex:none; padding:16px 12px; background:#FFF; border-right:1px solid var(--line); min-height:100%; }
+#fli-hub .m .nav a { display:flex; align-items:center; gap:12px; height:40px; padding:0 12px; border-radius:var(--r-ctl); color:var(--ink); text-decoration:none; font-weight:500; position:relative; }
+#fli-hub .m .nav a.on { background:#E3F4F8; font-weight:600; }
+#fli-hub .m .nav a.on::before { content:""; position:absolute; left:0; top:8px; bottom:8px; width:4px; border-radius:4px; background:var(--dteal); }
+#fli-hub .m .main { flex:1; padding:32px 48px 48px; min-width:0; }
+#fli-hub .m .ph h1 { font-size:32px; line-height:40px; font-weight:600; margin:0; letter-spacing:-0.2px; }
+#fli-hub .m .ph p { font-size:16px; line-height:24px; color:var(--muted); margin:4px 0 0; }
+#fli-hub .m .ph p a { color:var(--link); font-weight:600; text-decoration:none; }
+#fli-hub .m .sh { display:flex; align-items:baseline; justify-content:space-between; margin:32px 0 16px; }
+#fli-hub .m .sh h2 { font-size:20px; line-height:28px; font-weight:600; margin:0; }
+#fli-hub .m .sh h2 small { font-size:14px; font-weight:400; color:var(--muted); margin-left:8px; }
+#fli-hub .m .sh a { color:var(--link); font-weight:600; text-decoration:none; font-size:14px; display:inline-flex; align-items:center; min-height:40px; }
+#fli-hub .m .grid4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+#fli-hub .m .grid3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+#fli-hub .m .tile { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-card); box-shadow:var(--e1); padding:24px;
+  display:flex; flex-direction:column; gap:12px; position:relative; }
+#fli-hub .m .tile.hover { box-shadow:var(--e2); border-color:#C9D2DB; }
+#fli-hub .m .tile.hover::after { content:""; position:absolute; inset:0; border-radius:inherit; background:rgba(20,44,71,.08); pointer-events:none; }
+#fli-hub .m .mk { width:48px; height:48px; border-radius:12px; display:grid; place-items:center; color:#FFF; font:italic 800 24px/1 "Segoe UI", sans-serif; flex:none; }
+#fli-hub .m .tile .top { display:flex; gap:12px; align-items:center; }
+#fli-hub .m .tile h3 { font-size:16px; line-height:24px; font-weight:600; margin:0; }
+#fli-hub .m .tile .cat { font-size:12px; line-height:16px; color:var(--muted); }
+#fli-hub .m .tile p { margin:0; color:var(--muted); min-height:40px; }
+#fli-hub .m .tile .foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:12px; border-top:1px solid var(--line); }
+#fli-hub .m .chip { display:inline-flex; align-items:center; gap:4px; height:24px; padding:0 8px; border-radius:999px; font-size:12px; line-height:16px; font-weight:600; }
+#fli-hub .m .chip::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+#fli-hub .m .chip.live { background:#E7F5E6; color:#1F6E1C; }
+#fli-hub .m .chip.pilot { background:#FDEDE3; color:#9A4210; }
+#fli-hub .m .chip.proto { background:#EFEAF6; color:#5A4280; }
+#fli-hub .m .chip.desk { background:#E3F4F8; color:#00616A; }
+#fli-hub .m .chip.lock { background:#EEF1F4; color:#3F4C59; }
+#fli-hub .m .chip.lock::before { display:none; }
+#fli-hub .m .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 16px; border-radius:var(--r-ctl);
+  font-weight:600; font-size:14px; border:1px solid var(--edge); background:#FFF; color:var(--ink); white-space:nowrap; }
+#fli-hub .m .btn.primary { background:var(--navy); border-color:var(--navy); color:#FFF; }
+#fli-hub .m .btn.ghost { border-color:transparent; color:var(--link); padding:0 8px; }
+#fli-hub .m .cols { display:grid; grid-template-columns:3fr 2fr; gap:24px; margin-top:32px; }
+#fli-hub .m .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-card); box-shadow:var(--e1); padding:24px; }
+#fli-hub .m .card h2 { font-size:20px; line-height:28px; font-weight:600; margin:0 0 4px; }
+#fli-hub .m .card .sub { color:var(--muted); margin:0 0 16px; }
+#fli-hub .m .ask { display:flex; gap:12px; }
+#fli-hub .m .field { flex:1; height:44px; border:1px solid var(--edge); border-radius:var(--r-ctl); display:flex; align-items:center; padding:0 12px; color:#5F6B77; background:#FFF; gap:8px; }
+#fli-hub .m .ask .btn { height:44px; }
+#fli-hub .m .hint { display:flex; gap:8px; margin:12px 0 0; font-size:12px; line-height:16px; color:var(--muted); }
+#fli-hub .m .sugg { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+#fli-hub .m .sugg span { height:32px; display:inline-flex; align-items:center; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:#F6F8FA; font-size:13px; }
+#fli-hub .m .ann { list-style:none; margin:0; padding:0; }
+#fli-hub .m .ann li { display:grid; grid-template-columns:auto 1fr auto; gap:4px 12px; padding:12px 0; border-top:1px solid var(--line); }
+#fli-hub .m .ann li:first-child { border-top:0; padding-top:0; }
+#fli-hub .m .ann .tg { font-size:12px; line-height:16px; font-weight:600; color:var(--dteal); background:#E3F4F8; border-radius:4px; padding:4px 8px; height:24px; }
+#fli-hub .m .ann b { font-weight:600; }
+#fli-hub .m .ann time { color:var(--muted); font-size:12px; }
+#fli-hub .m .ann p { grid-column:2 / 4; margin:0; color:var(--muted); }
+#fli-hub .m .soon { margin-top:24px; display:flex; align-items:center; gap:12px; padding:12px 16px; border:1px dashed #B8C3CE; border-radius:var(--r-card); color:var(--muted); }
+#fli-hub .m .soon b { color:var(--ink); font-weight:600; }
+#fli-hub .m .tb { display:flex; gap:12px; align-items:center; margin:24px 0 16px; }
+#fli-hub .m .tb .field { max-width:420px; }
+#fli-hub .m .sel { height:44px; border:1px solid var(--edge); border-radius:var(--r-ctl); display:flex; align-items:center; gap:24px; padding:0 12px; background:#FFF; }
+#fli-hub .m .sw { display:flex; align-items:center; gap:8px; height:44px; margin-left:auto; font-weight:500; }
+#fli-hub .m .sw i { width:40px; height:24px; border-radius:999px; background:#FFF; border:1px solid var(--edge); position:relative; }
+#fli-hub .m .sw i::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:var(--edge); }
+#fli-hub .m .seg { display:flex; gap:8px; margin-bottom:24px; }
+#fli-hub .m .seg span { height:36px; display:inline-flex; align-items:center; gap:8px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:#FFF; font-weight:500; }
+#fli-hub .m .seg span em { font-style:normal; color:var(--muted); font-size:12px; }
+#fli-hub .m .seg span.on { background:var(--navy); border-color:var(--navy); color:#FFF; }
+#fli-hub .m .seg span.on em { color:#C9D6E3; }
+#fli-hub .m .tile .meta { font-size:12px; line-height:16px; color:var(--muted); }
+#fli-hub .m .tile.locked .mk { opacity:.92; }
+/* phone */
+#fli-hub .m.ph390 .bar { gap:8px; padding:0 8px; }
+#fli-hub .m.ph390 .main { padding:24px 16px 32px; }
+#fli-hub .m.ph390 .ph h1 { font-size:24px; line-height:32px; }
+#fli-hub .m.ph390 .ph p { font-size:14px; line-height:20px; }
+#fli-hub .m .list { background:#FFF; border:1px solid var(--line); border-radius:var(--r-card); box-shadow:var(--e1); overflow:hidden; }
+#fli-hub .m .row { display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 16px; border-top:1px solid var(--line); }
+#fli-hub .m .row:first-child { border-top:0; }
+#fli-hub .m .row .mk { width:40px; height:40px; border-radius:10px; font-size:20px; }
+#fli-hub .m .row .t { flex:1; min-width:0; }
+#fli-hub .m .row .t b { display:block; font-weight:600; font-size:16px; line-height:24px; }
+#fli-hub .m .row .t span { font-size:12px; line-height:16px; color:var(--muted); }
+#fli-hub .m .row .chev { width:24px; height:24px; color:var(--muted); }
+#fli-hub .m.ph390 .card { padding:16px; margin-top:24px; }
+#fli-hub .m.ph390 .ask { flex-direction:column; gap:8px; }
+#fli-hub .m.ph390 .ask .btn { width:100%; height:48px; }
+#fli-hub .m.ph390 .field { height:48px; flex:none; }
+</style>
+</head>
+<body>
+<section id="fli-hub" aria-labelledby="fh-title">
+  <h2 class="app" id="fh-title">FLI Hub</h2>
+  <p class="lede">Measured on 4 December 2026 against current WCAG 2.2, Fluent 2, Material 3, Apple HIG and Nielsen's heuristics. The hub already passes the accessibility minimums. What makes it look "too simple" is craft: small, uneven type, a weak hierarchy, narrow and sparse tiles, flat surfaces, and repeated detail. Below: the numbers, then before and after for three screens. Nothing in the hub has changed.</p>
+
+  <div class="verdict">
+    <div class="box ok"><b>0</b>contrast failures across 764 text elements (lowest 6.01:1; WCAG 2.2 1.4.3 needs 4.5:1)</div>
+    <div class="box ok"><b>321 of 321</b>keyboard stops show a focus ring, at least 3 px and 5.66:1 (2.4.7)</div>
+    <div class="box gap"><b>77%</b>of text is smaller than 14 px, spread over 12 different sizes</div>
+    <div class="box gap"><b>91%</b>of controls are under 44 px (Apple and Fluent touch size); all pass the WCAG 24 px minimum</div>
+  </div>
+
+  <h3 class="sec" id="fh-gaps">Measured gaps</h3>
+  <p>Measured in a headless browser on every hub screen (Home, All tools, Search, Admin) at 1440 and 390 px wide, with a made-up user and placeholder links. Scripts and raw figures: <code>fli-platform/docs/ui-polish/audit.py</code>, <code>audit.json</code>, <code>summary.json</code>.</p>
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>Area</th><th>Measured now</th><th>Rule or reference</th><th>Proposed</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Type scale</td><td>12 text sizes in use: 11, 11.5, 12, 13, 13.5, 14, 15, 16, 17, 22, 24 and 30 px. The half sizes 11.5 and 13.5 are on no published ramp.</td><td>Fluent 2 web type ramp (Caption 1 12/16, Body 1 14/20, Subtitle 2 16/22, Subtitle 1 20/26, Title 3 24/32, Title 1 32/40); Material 3 type scale</td><td>6 sizes: 12/16, 14/20, 16/24, 20/28, 24/32, 32/40</td><td class="sev h">High</td></tr>
+      <tr><td>2</td><td>Reading size</td><td>585 of 764 text elements (77%) are under 14 px: 322 at 12 px and 200 at 13 px. Body text is 15/22.5 px, between the ramps.</td><td>Fluent Body 1 is 14/20; Material 3 Body Medium 14, Body Large 16</td><td>Body 14/20, lead text 16/24, nothing under 12</td><td class="sev h">High</td></tr>
+      <tr><td>3</td><td>Hierarchy</td><td>Page title 30 px, then section headings 16 px (1.9 times smaller). Section headings are only 1 px above 15 px body text, and the same size as card titles (16 px), so sections and cards don't separate.</td><td>Nielsen 8, aesthetic and minimalist design; Fluent Subtitle 1 20/26 for section heads</td><td>Page 32/40, section 20/28 semibold with a count, card title 16/24 semibold</td><td class="sev h">High</td></tr>
+      <tr><td>4</td><td>Layout balance (home)</td><td>Your tools are split into 3 category groups holding 2, 1 and 1 tiles. The tiles fill about 564 of 1144 px (49%) of the column; the rest is empty.</td><td>Fluent layout spacing: "direct the eye to areas of high importance"</td><td>One grid of 4 tiles across, category as a small label on each tile</td><td class="sev h">High</td></tr>
+      <tr><td>5</td><td>What leads the page</td><td>The Ask Rapid RAG block is the largest thing on Home (1144 by 243 px at desktop). On a phone it fills the first screen: the first of your tools starts at about 740 of 844 px.</td><td>Nielsen 8; UI rule R6 (one primary action, met, but it dominates the page)</td><td>Your tools first; Ask Rapid RAG as a white card beside Announcements</td><td class="sev h">High</td></tr>
+      <tr><td>6</td><td>Target size</td><td>125 of 137 controls (91%) are under 44 px tall; 129 (94%) under 48 px. At 390 px wide, 58 of 64 are under 44 px. None is under 24 px.</td><td>WCAG 2.2 2.5.8 (AA) 24 by 24 px: passes. 2.5.5 (AAA) 44 by 44; Apple HIG iOS 44 by 44 pt; Fluent 44 by 44; Material 48 by 48 dp</td><td>Controls 40 px tall at desktop, 44 to 48 px at phone width; list rows 64 px</td><td class="sev m">Medium</td></tr>
+      <tr><td>7</td><td>Separation between groups</td><td>Spacing stays on the 4/8 scale (all but 5 values), but it is almost all small: 4, 8 and 12 px make up 2141 of 2528 values. The larger steps 24, 32 and 48 appear only 28, 24 and 12 times.</td><td>UI rule R1: spacing inside a group is less than between groups; Fluent spacing ramp</td><td>24 px inside cards, 32 px between sections, 48 px page margin at desktop</td><td class="sev m">Medium</td></tr>
+      <tr><td>8</td><td>Surfaces and depth</td><td>One shadow is used for every card, tile and hover. Six corner radii are in use: 4, 6, 8 and 12 px, 50% and 999 px.</td><td>Material 3 states: hover adds an 8% state layer, focus and press 10%</td><td>Two elevations (rest and hover), three radii (8 controls, 12 cards, pill for chips), hover as an 8% navy layer</td><td class="sev m">Medium</td></tr>
+      <tr><td>9</td><td>Locked versus disabled</td><td>Cards for tools you can't use are greyed (#F1F3F5, no shadow), which reads as disabled even though they have an action (Request access).</td><td>Nielsen 4, consistency and standards; Material 3 disabled versus enabled states</td><td>Same white card with a "No access" chip and a Request access button</td><td class="sev m">Medium</td></tr>
+      <tr><td>10</td><td>Repeated detail</td><td>"not monitored" appears on 8 tiles; every catalogue card lists Owner, Opens and the access group (for example <code>Hub.RapidLink.User</code>); 4 "Coming in Phase 2" cards take a full row.</td><td>Nielsen 8; Nielsen 2, match between the system and the real world (group IDs are admin terms)</td><td>Hide "not monitored"; one meta line per card; group IDs only on the admin page; Phase 2 as one dashed line</td><td class="sev m">Medium</td></tr>
+      <tr><td>11</td><td>Typeface</td><td>The font list starts with Inter, but Inter is never loaded, so Windows shows Segoe UI and Macs show San Francisco.</td><td>Nielsen 4, consistency and standards</td><td>Name the system UI fonts on purpose (decision H5)</td><td class="sev l">Low</td></tr>
+      <tr><td>12</td><td>Small labels</td><td>Tags "HUB" and "RELEASE", the Ctrl K hint and admin table headings are 11 to 11.5 px.</td><td>Fluent Caption 1 12/16 is the smallest body style; Apple HIG macOS minimum 10 pt</td><td>12/16 for every label</td><td class="sev l">Low</td></tr>
+      <tr><td>13</td><td>Phone density</td><td>All tools at 390 px is 3295 px tall, about 3.9 screens for 10 tools (about 330 px per tool).</td><td>Material: targets 48 dp, separated by 8 dp; Fluent responsive spacing</td><td>A 64 px list row per tool on phones, with the detail one tap away</td><td class="sev l">Low</td></tr>
+      <tr><td>14</td><td>Button line height</td><td>Button text is 13/16.9 and 14/18.2 px (1.3 times). Long labels such as "Request access (email owner)" wrap at phone width.</td><td>WCAG 2.2 1.4.12 text spacing must survive 1.5 times (passes); Fluent Body 1 14/20</td><td>14/20 in 40 px buttons; shorter label "Request access"</td><td class="sev l">Low</td></tr>
+    </tbody>
+  </table></div>
+  <p class="notes">Already met and kept: text contrast (lowest 6.01:1), focus visibility (3 px rings, lowest 5.66:1), the WCAG 24 px target minimum, the 4/8 spacing scale apart from five values (avatar padding 1 and 6 px, and three automatic flex margins), hover, focus, active and disabled states (UI rule R4), and one primary action per view (R6). Reference apps: Lewis said "my favourite apps" without naming any, so none were used; the comparison is with the published systems above.</p>
+
+  <h3 class="sec" id="fh-mock">Before and after</h3>
+  <p>Before: screenshots of the hub as it is today (demo user, placeholder links). After: static mockups of the same screens with the proposal applied, in the FLI palette. The tool marks are still placeholders until the logo artwork arrives (follow-up F7).</p>
+
+  <h4>Home, desktop</h4>
+  <div class="pair">
+    <figure><figcaption>Before <span>(1440 px, full page)</span></figcaption><img class="shot" src="fli-hub/home-1440.png" alt="FLI Hub home page today: a large navy Ask Rapid RAG block at the top, then small tool tiles in category groups using half the width, then four Coming in Phase 2 cards and announcements."></figure>
+    <figure><figcaption>After <span>(mockup)</span></figcaption>
+      <div class="mockwrap"><div class="mockscale" data-w="1440">
+        <div class="m" style="width:1440px">
+          <div class="bar">
+            <span class="ib" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="#FFF"><circle cx="3" cy="3" r="2"/><circle cx="10" cy="3" r="2"/><circle cx="17" cy="3" r="2"/><circle cx="3" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="17" cy="10" r="2"/><circle cx="3" cy="17" r="2"/><circle cx="10" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
+            <span class="logo"><svg class="lg" style="height:24px;width:auto;display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 133.978 26.788" aria-hidden="true" focusable="false"><g id="speed-lines" fill="#E0DFDE"><path class="fli-logo__line" d="M32.197 18.443h0.551v1.469h-0.551Z"/><path class="fli-logo__line" d="M32.197 24.494h0.551v1.469h-0.551Z"/><path class="fli-logo__line" d="M0.000 24.497h32.746v0.897h-32.746Z"/><path class="fli-logo__line" d="M0.000 19.011h32.746v0.896h-32.746Z"/></g><g id="frontline" fill="#5EC3E7"><path class="fli-logo__letter" data-letter="F" d="M0.044 0.145L8.886 0.145L8.886 2.806L3.408 2.806L3.408 5.614L8.888 5.614L8.888 8.297L3.432 8.297L3.432 13.903L0.044 13.903L0.044 0.145"/><path class="fli-logo__letter" data-letter="R" d="M17.586 2.596L17.586 6.178L18.319 6.178C20.088 6.178 20.972 5.547 20.972 4.282C20.972 3.767 20.741 3.356 20.282 3.050C19.823 2.746 19.184 2.593 18.367 2.593L17.586 2.593L17.586 2.596M14.175 0.145L19.350 0.145C20.923 0.145 22.167 0.507 23.082 1.235C23.998 1.960 24.453 2.942 24.453 4.177C24.453 4.884 24.244 5.617 23.826 6.377C23.407 7.136 22.633 7.735 21.506 8.167L25.901 13.900L22.011 13.900L17.943 8.578L17.559 8.578L17.559 13.900L14.175 13.900L14.175 0.145"/><path class="fli-logo__letter" data-letter="O" d="M37.374 2.741C36.058 2.720 34.998 3.117 34.192 3.936C33.387 4.752 32.984 5.807 32.984 7.101C32.984 8.323 33.395 9.338 34.216 10.141C35.038 10.944 36.074 11.346 37.328 11.346C38.644 11.346 39.707 10.949 40.518 10.157C41.329 9.365 41.732 8.318 41.732 7.018C41.732 5.740 41.334 4.712 40.542 3.939C39.745 3.160 38.690 2.762 37.374 2.741M29.451 7.018C29.451 4.986 30.218 3.308 31.754 1.984C33.290 0.660 35.111 0.000 37.216 0.000C39.543 0.000 41.471 0.665 42.994 1.995C44.516 3.326 45.279 5.007 45.279 7.040C45.279 9.059 44.524 10.734 43.018 12.069C41.509 13.403 39.611 14.069 37.323 14.069C35.033 14.069 33.148 13.406 31.668 12.079C30.192 10.750 29.451 9.064 29.451 7.018"/><path class="fli-logo__letter" data-letter="N" d="M60.943 0.145L64.256 0.145L64.256 13.903L60.959 13.903L53.777 4.997L53.777 13.903L50.388 13.903L50.388 0.145L53.736 0.145L60.943 8.989L60.943 0.145"/><path class="fli-logo__letter" data-letter="T" d="M68.789 0.145L79.354 0.145L79.354 3.069L75.754 3.069L75.754 13.903L72.368 13.903L72.368 3.066L68.792 3.066L68.792 0.145L68.789 0.145"/><path class="fli-logo__letter" data-letter="L" d="M84.128 0.145L87.490 0.145L87.490 10.936L92.121 10.936L92.121 13.900L84.128 13.900L84.128 0.145"/><path class="fli-logo__letter" data-letter="I" d="M96.796 0.145h3.386v13.758h-3.386Z"/><path class="fli-logo__letter" data-letter="N" d="M116.165 0.145L119.478 0.145L119.478 13.903L116.178 13.903L108.996 4.997L108.996 13.903L105.610 13.903L105.610 0.145L108.958 0.145L116.165 8.989L116.165 0.145"/><path class="fli-logo__letter" data-letter="E" d="M125.112 0.145L133.954 0.145L133.954 2.870L128.498 2.870L128.498 5.647L133.954 5.647L133.954 8.329L128.498 8.329L128.498 11.178L133.954 11.178L133.954 13.903L125.112 13.903L125.112 0.145"/></g><g id="integrity" fill="#FFFFFF"><path class="fli-logo__letter" data-letter="I" d="M32.748 17.675h3.329v9.005h-3.329Z"/><path class="fli-logo__letter" data-letter="N" d="M47.341 17.694L49.481 17.694L49.481 26.662L47.352 26.662L42.715 20.857L42.715 26.662L40.529 26.662L40.529 17.694L42.691 17.694L47.341 23.459L47.341 17.694"/><path class="fli-logo__letter" data-letter="T" d="M54.778 17.694L61.598 17.694L61.598 19.600L59.273 19.600L59.273 26.662L57.087 26.662L57.087 19.600L54.778 19.600L54.778 17.694"/><path class="fli-logo__letter" data-letter="E" d="M67.016 17.694L72.722 17.694L72.722 19.469L69.202 19.469L69.202 21.278L72.722 21.278L72.722 23.026L69.202 23.026L69.202 24.884L72.722 24.884L72.722 26.659L67.016 26.659L67.016 17.694"/><path class="fli-logo__letter" data-letter="G" d="M87.149 19.640L85.696 20.843C85.393 20.378 85.017 20.032 84.569 19.801C84.119 19.570 83.653 19.457 83.164 19.457C82.372 19.457 81.682 19.723 81.100 20.258C80.514 20.789 80.224 21.418 80.224 22.142C80.224 22.913 80.517 23.563 81.100 24.100C81.685 24.634 82.388 24.903 83.213 24.903C83.660 24.903 84.091 24.803 84.507 24.602C84.920 24.401 85.253 24.025 85.506 23.474L83.104 23.474L83.104 21.726L87.785 21.726L87.785 22.886C87.785 23.482 87.554 24.124 87.090 24.809C86.625 25.493 86.016 25.995 85.259 26.312C84.502 26.629 83.736 26.788 82.966 26.788C81.563 26.788 80.382 26.339 79.422 25.442C78.458 24.546 77.977 23.437 77.977 22.116C77.977 20.864 78.474 19.793 79.465 18.907C80.455 18.018 81.647 17.575 83.044 17.575C84.821 17.570 86.193 18.260 87.149 19.640"/><path class="fli-logo__letter" data-letter="R" d="M95.542 19.291L95.542 21.627L96.015 21.627C97.156 21.627 97.728 21.216 97.728 20.392C97.728 20.056 97.580 19.788 97.282 19.589C96.984 19.390 96.573 19.291 96.047 19.291L95.542 19.291M93.343 17.693L96.683 17.693C97.698 17.693 98.501 17.930 99.092 18.402C99.682 18.875 99.978 19.514 99.978 20.319C99.978 20.778 99.843 21.256 99.572 21.753C99.301 22.250 98.802 22.639 98.077 22.921L100.915 26.659L98.404 26.659L95.781 23.190L95.534 23.190L95.534 26.659L93.348 26.659L93.348 17.693L93.343 17.693"/><path class="fli-logo__letter" data-letter="I" d="M106.432 17.694h2.186v8.968h-2.186Z"/><path class="fli-logo__letter" data-letter="T" d="M113.907 17.694L120.727 17.694L120.727 19.600L118.402 19.600L118.402 26.662L116.216 26.662L116.216 19.600L113.907 19.600L113.907 17.694"/><path class="fli-logo__letter" data-letter="Y" d="M125.359 17.694L127.778 17.694L129.650 20.473L131.548 17.694L133.978 17.694L130.750 22.468L130.750 26.662L128.589 26.662L128.589 22.468L125.359 17.694"/></g></svg><i></i>Hub</span>
+            <span class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search tools or ask a question<kbd>Ctrl K</kbd></span>
+            <span class="av">AM</span>
+          </div>
+          <div class="shell">
+            <nav class="nav">
+              <a class="on">Home</a><a>All tools</a><a>Search</a>
+            </nav>
+            <div class="main">
+              <div class="ph"><h1>Good morning, Alex</h1><p>4 tools ready for you. <a>6 more you can request</a></p></div>
+              <div class="sh"><h2>Your tools <small>4</small></h2><a>View all tools</a></div>
+              <div class="grid4">
+                <div class="tile hover"><div class="top"><span class="mk" style="background:#3AAA35">R</span><div><h3>Rapid CGA</h3><span class="cat">Integrity engineering</span></div></div><p>Corrosion growth assessment from two or three ILI runs.</p><div class="foot"><span class="chip desk">Desktop v3.0.1</span><span class="btn">Download</span></div></div>
+                <div class="tile"><div class="top"><span class="mk" style="background:#E6332A">R</span><div><h3>Rapid SCC Scan</h3><span class="cat">Integrity engineering</span></div></div><p>SCC susceptibility screening and incident explorer.</p><div class="foot"><span class="chip pilot">Pilot</span><span class="btn">Open</span></div></div>
+                <div class="tile"><div class="top"><span class="mk" style="background:#00B0BE">P</span><div><h3>PipeLearn</h3><span class="cat">Knowledge and learning</span></div></div><p>Pipeline-integrity training and self-assessment.</p><div class="foot"><span class="chip live">Live</span><span class="btn">Open</span></div></div>
+                <div class="tile"><div class="top"><span class="mk" style="background:#5C5C5C">C</span><div><h3>Rotate Coordinates</h3><span class="cat">Utilities</span></div></div><p>Rotate and convert survey coordinates.</p><div class="foot"><span class="chip desk">Desktop</span><span class="btn">Download</span></div></div>
+              </div>
+              <div class="cols">
+                <div class="card">
+                  <h2>Ask Rapid RAG</h2>
+                  <p class="sub">Questions about the pipeline conference paper library. Answers cite their papers.</p>
+                  <div class="ask"><span class="field">Ask about pipeline conference papers</span><span class="btn primary">Ask in Rapid RAG</span></div>
+                  <p class="hint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A4210" stroke-width="2"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg>Opens in a new tab and asks straight away. Each question uses GPU time.</p>
+                  <div class="sugg"><span>Hydrogen blending and crack growth</span><span>Dent with gouge acceptance criteria</span><span>Which ILI tools detect SCC?</span></div>
+                </div>
+                <div class="card">
+                  <h2>Announcements</h2>
+                  <ul class="ann">
+                    <li><span class="tg">Hub</span><b>FLI Hub Phase 1 preview</b><time>3 days ago</time><p>One place to find FLI's tools.</p></li>
+                    <li><span class="tg">Release</span><b>Rapid CGA v3.0.1 published</b><time>2 months ago</time><p>The Windows app is in All tools.</p></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="soon"><b>Coming in Phase 2</b>My week, My training, Recent questions, Jobs I'm on</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </figure>
+  </div>
+  <ul class="notes"><li>Your tools lead the page in one grid of four (gaps 1, 4, 5). Each tile: 48 px mark, 16/24 title, 14/20 summary, status chip and a 40 px button (gaps 2, 3, 6).</li><li>The first tile shows the hover state: raised shadow plus an 8% navy layer (gap 8).</li><li>Ask Rapid RAG keeps the only filled button on the page (UI rule R6) but moves below your tools as a white card; Phase 2 becomes one dashed line (gaps 5, 10).</li></ul>
+
+  <h4>All tools, desktop</h4>
+  <div class="pair">
+    <figure><figcaption>Before <span>(1440 px, full page)</span></figcaption><img class="shot" src="fli-hub/tools-1440.png" alt="All tools today: filter row, category chips, three columns of cards each listing owner, how it opens and an access group ID; cards you cannot use are greyed."></figure>
+    <figure><figcaption>After <span>(mockup)</span></figcaption>
+      <div class="mockwrap"><div class="mockscale" data-w="1440">
+        <div class="m" style="width:1440px">
+          <div class="bar"><span class="ib"></span><span class="logo"><svg class="lg" style="height:24px;width:auto;display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 133.978 26.788" aria-hidden="true" focusable="false"><g id="speed-lines" fill="#E0DFDE"><path class="fli-logo__line" d="M32.197 18.443h0.551v1.469h-0.551Z"/><path class="fli-logo__line" d="M32.197 24.494h0.551v1.469h-0.551Z"/><path class="fli-logo__line" d="M0.000 24.497h32.746v0.897h-32.746Z"/><path class="fli-logo__line" d="M0.000 19.011h32.746v0.896h-32.746Z"/></g><g id="frontline" fill="#5EC3E7"><path class="fli-logo__letter" data-letter="F" d="M0.044 0.145L8.886 0.145L8.886 2.806L3.408 2.806L3.408 5.614L8.888 5.614L8.888 8.297L3.432 8.297L3.432 13.903L0.044 13.903L0.044 0.145"/><path class="fli-logo__letter" data-letter="R" d="M17.586 2.596L17.586 6.178L18.319 6.178C20.088 6.178 20.972 5.547 20.972 4.282C20.972 3.767 20.741 3.356 20.282 3.050C19.823 2.746 19.184 2.593 18.367 2.593L17.586 2.593L17.586 2.596M14.175 0.145L19.350 0.145C20.923 0.145 22.167 0.507 23.082 1.235C23.998 1.960 24.453 2.942 24.453 4.177C24.453 4.884 24.244 5.617 23.826 6.377C23.407 7.136 22.633 7.735 21.506 8.167L25.901 13.900L22.011 13.900L17.943 8.578L17.559 8.578L17.559 13.900L14.175 13.900L14.175 0.145"/><path class="fli-logo__letter" data-letter="O" d="M37.374 2.741C36.058 2.720 34.998 3.117 34.192 3.936C33.387 4.752 32.984 5.807 32.984 7.101C32.984 8.323 33.395 9.338 34.216 10.141C35.038 10.944 36.074 11.346 37.328 11.346C38.644 11.346 39.707 10.949 40.518 10.157C41.329 9.365 41.732 8.318 41.732 7.018C41.732 5.740 41.334 4.712 40.542 3.939C39.745 3.160 38.690 2.762 37.374 2.741M29.451 7.018C29.451 4.986 30.218 3.308 31.754 1.984C33.290 0.660 35.111 0.000 37.216 0.000C39.543 0.000 41.471 0.665 42.994 1.995C44.516 3.326 45.279 5.007 45.279 7.040C45.279 9.059 44.524 10.734 43.018 12.069C41.509 13.403 39.611 14.069 37.323 14.069C35.033 14.069 33.148 13.406 31.668 12.079C30.192 10.750 29.451 9.064 29.451 7.018"/><path class="fli-logo__letter" data-letter="N" d="M60.943 0.145L64.256 0.145L64.256 13.903L60.959 13.903L53.777 4.997L53.777 13.903L50.388 13.903L50.388 0.145L53.736 0.145L60.943 8.989L60.943 0.145"/><path class="fli-logo__letter" data-letter="T" d="M68.789 0.145L79.354 0.145L79.354 3.069L75.754 3.069L75.754 13.903L72.368 13.903L72.368 3.066L68.792 3.066L68.792 0.145L68.789 0.145"/><path class="fli-logo__letter" data-letter="L" d="M84.128 0.145L87.490 0.145L87.490 10.936L92.121 10.936L92.121 13.900L84.128 13.900L84.128 0.145"/><path class="fli-logo__letter" data-letter="I" d="M96.796 0.145h3.386v13.758h-3.386Z"/><path class="fli-logo__letter" data-letter="N" d="M116.165 0.145L119.478 0.145L119.478 13.903L116.178 13.903L108.996 4.997L108.996 13.903L105.610 13.903L105.610 0.145L108.958 0.145L116.165 8.989L116.165 0.145"/><path class="fli-logo__letter" data-letter="E" d="M125.112 0.145L133.954 0.145L133.954 2.870L128.498 2.870L128.498 5.647L133.954 5.647L133.954 8.329L128.498 8.329L128.498 11.178L133.954 11.178L133.954 13.903L125.112 13.903L125.112 0.145"/></g><g id="integrity" fill="#FFFFFF"><path class="fli-logo__letter" data-letter="I" d="M32.748 17.675h3.329v9.005h-3.329Z"/><path class="fli-logo__letter" data-letter="N" d="M47.341 17.694L49.481 17.694L49.481 26.662L47.352 26.662L42.715 20.857L42.715 26.662L40.529 26.662L40.529 17.694L42.691 17.694L47.341 23.459L47.341 17.694"/><path class="fli-logo__letter" data-letter="T" d="M54.778 17.694L61.598 17.694L61.598 19.600L59.273 19.600L59.273 26.662L57.087 26.662L57.087 19.600L54.778 19.600L54.778 17.694"/><path class="fli-logo__letter" data-letter="E" d="M67.016 17.694L72.722 17.694L72.722 19.469L69.202 19.469L69.202 21.278L72.722 21.278L72.722 23.026L69.202 23.026L69.202 24.884L72.722 24.884L72.722 26.659L67.016 26.659L67.016 17.694"/><path class="fli-logo__letter" data-letter="G" d="M87.149 19.640L85.696 20.843C85.393 20.378 85.017 20.032 84.569 19.801C84.119 19.570 83.653 19.457 83.164 19.457C82.372 19.457 81.682 19.723 81.100 20.258C80.514 20.789 80.224 21.418 80.224 22.142C80.224 22.913 80.517 23.563 81.100 24.100C81.685 24.634 82.388 24.903 83.213 24.903C83.660 24.903 84.091 24.803 84.507 24.602C84.920 24.401 85.253 24.025 85.506 23.474L83.104 23.474L83.104 21.726L87.785 21.726L87.785 22.886C87.785 23.482 87.554 24.124 87.090 24.809C86.625 25.493 86.016 25.995 85.259 26.312C84.502 26.629 83.736 26.788 82.966 26.788C81.563 26.788 80.382 26.339 79.422 25.442C78.458 24.546 77.977 23.437 77.977 22.116C77.977 20.864 78.474 19.793 79.465 18.907C80.455 18.018 81.647 17.575 83.044 17.575C84.821 17.570 86.193 18.260 87.149 19.640"/><path class="fli-logo__letter" data-letter="R" d="M95.542 19.291L95.542 21.627L96.015 21.627C97.156 21.627 97.728 21.216 97.728 20.392C97.728 20.056 97.580 19.788 97.282 19.589C96.984 19.390 96.573 19.291 96.047 19.291L95.542 19.291M93.343 17.693L96.683 17.693C97.698 17.693 98.501 17.930 99.092 18.402C99.682 18.875 99.978 19.514 99.978 20.319C99.978 20.778 99.843 21.256 99.572 21.753C99.301 22.250 98.802 22.639 98.077 22.921L100.915 26.659L98.404 26.659L95.781 23.190L95.534 23.190L95.534 26.659L93.348 26.659L93.348 17.693L93.343 17.693"/><path class="fli-logo__letter" data-letter="I" d="M106.432 17.694h2.186v8.968h-2.186Z"/><path class="fli-logo__letter" data-letter="T" d="M113.907 17.694L120.727 17.694L120.727 19.600L118.402 19.600L118.402 26.662L116.216 26.662L116.216 19.600L113.907 19.600L113.907 17.694"/><path class="fli-logo__letter" data-letter="Y" d="M125.359 17.694L127.778 17.694L129.650 20.473L131.548 17.694L133.978 17.694L130.750 22.468L130.750 26.662L128.589 26.662L128.589 22.468L125.359 17.694"/></g></svg><i></i>Hub</span><span class="search">Search tools or ask a question<kbd>Ctrl K</kbd></span><span class="av">AM</span></div>
+          <div class="shell">
+            <nav class="nav"><a>Home</a><a class="on">All tools</a><a>Search</a></nav>
+            <div class="main">
+              <div class="ph"><h1>All tools</h1><p>10 tools. You can open 4; ask the owner for the rest.</p></div>
+              <div class="tb"><span class="field"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Filter by name, purpose or owner</span><span class="sel">Any status <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span><span class="sw"><i></i>Only tools I can use</span></div>
+              <div class="seg"><span class="on">All <em>10</em></span><span>Integrity engineering <em>6</em></span><span>Knowledge and learning <em>2</em></span><span>Projects and time <em>1</em></span><span>Utilities <em>1</em></span></div>
+              <div class="grid3">
+                <div class="tile locked"><div class="top"><span class="mk" style="background:#00B0BE">R</span><div><h3>Rapid Link</h3><span class="cat">Integrity engineering</span></div></div><p>Analyse historic ILI data, assess tool performance and plan digs.</p><span class="meta">Owner: Rapid products owner</span><div class="foot"><span class="chip live">Live</span><span class="chip lock">No access</span><span class="btn">Request access</span></div></div>
+                <div class="tile locked"><div class="top"><span class="mk" style="background:#EF7A35">R</span><div><h3>Rapid Report</h3><span class="cat">Integrity engineering</span></div></div><p>Assess new ILI data and generate a repair plan for all threats.</p><span class="meta">Owner: Rapid products owner</span><div class="foot"><span class="chip live">Live</span><span class="chip lock">No access</span><span class="btn">Request access</span></div></div>
+                <div class="tile locked"><div class="top"><span class="mk" style="background:#5EC3E7;color:#142C47">R</span><div><h3>Rapid Info</h3><span class="cat">Integrity engineering</span></div></div><p>View, interrogate and manage pipeline design and integrity information.</p><span class="meta">Owner: Rapid products owner</span><div class="foot"><span class="chip live">Live</span><span class="chip lock">No access</span><span class="btn">Request access</span></div></div>
+                <div class="tile"><div class="top"><span class="mk" style="background:#3AAA35">R</span><div><h3>Rapid CGA</h3><span class="cat">Integrity engineering</span></div></div><p>Corrosion growth assessment from two or three ILI runs (Windows).</p><span class="meta">Owner: Integrity engineering lead</span><div class="foot"><span class="chip desk">Desktop v3.0.1</span><span class="btn">Download</span></div></div>
+                <div class="tile"><div class="top"><span class="mk" style="background:#E6332A">R</span><div><h3>Rapid SCC Scan</h3><span class="cat">Integrity engineering</span></div></div><p>SCC susceptibility screening and incident explorer.</p><span class="meta">Owner: Integrity engineering lead</span><div class="foot"><span class="chip pilot">Pilot</span><span class="btn">Open</span></div></div>
+                <div class="tile locked"><div class="top"><span class="mk" style="background:#775AA2">D</span><div><h3>Digital Twin</h3><span class="cat">Integrity engineering</span></div></div><p>3D pipe joints with ILI features matched across runs.</p><span class="meta">Owner: Digital lead</span><div class="foot"><span class="chip proto">Prototype</span><span class="chip lock">No access</span><span class="btn">Request access</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </figure>
+  </div>
+  <ul class="notes"><li>Cards you can't use stay white, with a "No access" chip and a Request access button instead of a grey wash (gap 9).</li><li>One meta line (owner) per card; access group IDs move to the admin page; "not monitored" is gone (gap 10).</li><li>Toolbar controls are 44 px tall, category chips show counts, and "Only tools I can use" becomes a switch (gaps 6, 3). Six of the ten cards shown.</li></ul>
+
+  <h4>Home, phone</h4>
+  <div class="pair phone">
+    <figure><figcaption>Before <span>(390 px, first screen)</span></figcaption><img class="shot" src="fli-hub/home-390.png" alt="Home on a phone today: the Ask Rapid RAG block fills the first screen and the first tool starts at the bottom edge."></figure>
+    <figure><figcaption>After <span>(mockup, first screen)</span></figcaption>
+      <div class="mockwrap"><div class="mockscale" data-w="390">
+        <div class="m ph390" style="width:390px;height:844px;overflow:hidden">
+          <div class="bar"><span class="ib"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="logo"><svg class="lg" style="height:24px;width:auto;display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 133.978 26.788" aria-hidden="true" focusable="false"><g id="speed-lines" fill="#E0DFDE"><path class="fli-logo__line" d="M32.197 18.443h0.551v1.469h-0.551Z"/><path class="fli-logo__line" d="M32.197 24.494h0.551v1.469h-0.551Z"/><path class="fli-logo__line" d="M0.000 24.497h32.746v0.897h-32.746Z"/><path class="fli-logo__line" d="M0.000 19.011h32.746v0.896h-32.746Z"/></g><g id="frontline" fill="#5EC3E7"><path class="fli-logo__letter" data-letter="F" d="M0.044 0.145L8.886 0.145L8.886 2.806L3.408 2.806L3.408 5.614L8.888 5.614L8.888 8.297L3.432 8.297L3.432 13.903L0.044 13.903L0.044 0.145"/><path class="fli-logo__letter" data-letter="R" d="M17.586 2.596L17.586 6.178L18.319 6.178C20.088 6.178 20.972 5.547 20.972 4.282C20.972 3.767 20.741 3.356 20.282 3.050C19.823 2.746 19.184 2.593 18.367 2.593L17.586 2.593L17.586 2.596M14.175 0.145L19.350 0.145C20.923 0.145 22.167 0.507 23.082 1.235C23.998 1.960 24.453 2.942 24.453 4.177C24.453 4.884 24.244 5.617 23.826 6.377C23.407 7.136 22.633 7.735 21.506 8.167L25.901 13.900L22.011 13.900L17.943 8.578L17.559 8.578L17.559 13.900L14.175 13.900L14.175 0.145"/><path class="fli-logo__letter" data-letter="O" d="M37.374 2.741C36.058 2.720 34.998 3.117 34.192 3.936C33.387 4.752 32.984 5.807 32.984 7.101C32.984 8.323 33.395 9.338 34.216 10.141C35.038 10.944 36.074 11.346 37.328 11.346C38.644 11.346 39.707 10.949 40.518 10.157C41.329 9.365 41.732 8.318 41.732 7.018C41.732 5.740 41.334 4.712 40.542 3.939C39.745 3.160 38.690 2.762 37.374 2.741M29.451 7.018C29.451 4.986 30.218 3.308 31.754 1.984C33.290 0.660 35.111 0.000 37.216 0.000C39.543 0.000 41.471 0.665 42.994 1.995C44.516 3.326 45.279 5.007 45.279 7.040C45.279 9.059 44.524 10.734 43.018 12.069C41.509 13.403 39.611 14.069 37.323 14.069C35.033 14.069 33.148 13.406 31.668 12.079C30.192 10.750 29.451 9.064 29.451 7.018"/><path class="fli-logo__letter" data-letter="N" d="M60.943 0.145L64.256 0.145L64.256 13.903L60.959 13.903L53.777 4.997L53.777 13.903L50.388 13.903L50.388 0.145L53.736 0.145L60.943 8.989L60.943 0.145"/><path class="fli-logo__letter" data-letter="T" d="M68.789 0.145L79.354 0.145L79.354 3.069L75.754 3.069L75.754 13.903L72.368 13.903L72.368 3.066L68.792 3.066L68.792 0.145L68.789 0.145"/><path class="fli-logo__letter" data-letter="L" d="M84.128 0.145L87.490 0.145L87.490 10.936L92.121 10.936L92.121 13.900L84.128 13.900L84.128 0.145"/><path class="fli-logo__letter" data-letter="I" d="M96.796 0.145h3.386v13.758h-3.386Z"/><path class="fli-logo__letter" data-letter="N" d="M116.165 0.145L119.478 0.145L119.478 13.903L116.178 13.903L108.996 4.997L108.996 13.903L105.610 13.903L105.610 0.145L108.958 0.145L116.165 8.989L116.165 0.145"/><path class="fli-logo__letter" data-letter="E" d="M125.112 0.145L133.954 0.145L133.954 2.870L128.498 2.870L128.498 5.647L133.954 5.647L133.954 8.329L128.498 8.329L128.498 11.178L133.954 11.178L133.954 13.903L125.112 13.903L125.112 0.145"/></g><g id="integrity" fill="#FFFFFF"><path class="fli-logo__letter" data-letter="I" d="M32.748 17.675h3.329v9.005h-3.329Z"/><path class="fli-logo__letter" data-letter="N" d="M47.341 17.694L49.481 17.694L49.481 26.662L47.352 26.662L42.715 20.857L42.715 26.662L40.529 26.662L40.529 17.694L42.691 17.694L47.341 23.459L47.341 17.694"/><path class="fli-logo__letter" data-letter="T" d="M54.778 17.694L61.598 17.694L61.598 19.600L59.273 19.600L59.273 26.662L57.087 26.662L57.087 19.600L54.778 19.600L54.778 17.694"/><path class="fli-logo__letter" data-letter="E" d="M67.016 17.694L72.722 17.694L72.722 19.469L69.202 19.469L69.202 21.278L72.722 21.278L72.722 23.026L69.202 23.026L69.202 24.884L72.722 24.884L72.722 26.659L67.016 26.659L67.016 17.694"/><path class="fli-logo__letter" data-letter="G" d="M87.149 19.640L85.696 20.843C85.393 20.378 85.017 20.032 84.569 19.801C84.119 19.570 83.653 19.457 83.164 19.457C82.372 19.457 81.682 19.723 81.100 20.258C80.514 20.789 80.224 21.418 80.224 22.142C80.224 22.913 80.517 23.563 81.100 24.100C81.685 24.634 82.388 24.903 83.213 24.903C83.660 24.903 84.091 24.803 84.507 24.602C84.920 24.401 85.253 24.025 85.506 23.474L83.104 23.474L83.104 21.726L87.785 21.726L87.785 22.886C87.785 23.482 87.554 24.124 87.090 24.809C86.625 25.493 86.016 25.995 85.259 26.312C84.502 26.629 83.736 26.788 82.966 26.788C81.563 26.788 80.382 26.339 79.422 25.442C78.458 24.546 77.977 23.437 77.977 22.116C77.977 20.864 78.474 19.793 79.465 18.907C80.455 18.018 81.647 17.575 83.044 17.575C84.821 17.570 86.193 18.260 87.149 19.640"/><path class="fli-logo__letter" data-letter="R" d="M95.542 19.291L95.542 21.627L96.015 21.627C97.156 21.627 97.728 21.216 97.728 20.392C97.728 20.056 97.580 19.788 97.282 19.589C96.984 19.390 96.573 19.291 96.047 19.291L95.542 19.291M93.343 17.693L96.683 17.693C97.698 17.693 98.501 17.930 99.092 18.402C99.682 18.875 99.978 19.514 99.978 20.319C99.978 20.778 99.843 21.256 99.572 21.753C99.301 22.250 98.802 22.639 98.077 22.921L100.915 26.659L98.404 26.659L95.781 23.190L95.534 23.190L95.534 26.659L93.348 26.659L93.348 17.693L93.343 17.693"/><path class="fli-logo__letter" data-letter="I" d="M106.432 17.694h2.186v8.968h-2.186Z"/><path class="fli-logo__letter" data-letter="T" d="M113.907 17.694L120.727 17.694L120.727 19.600L118.402 19.600L118.402 26.662L116.216 26.662L116.216 19.600L113.907 19.600L113.907 17.694"/><path class="fli-logo__letter" data-letter="Y" d="M125.359 17.694L127.778 17.694L129.650 20.473L131.548 17.694L133.978 17.694L130.750 22.468L130.750 26.662L128.589 26.662L128.589 22.468L125.359 17.694"/></g></svg></span><span style="flex:1"></span><span class="ib"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="av">AM</span></div>
+          <div class="main">
+            <div class="ph"><h1>Good morning, Alex</h1><p>4 tools ready for you.</p></div>
+            <div class="sh" style="margin:24px 0 12px"><h2>Your tools</h2><a>All tools</a></div>
+            <div class="list">
+              <div class="row"><span class="mk" style="background:#3AAA35">R</span><span class="t"><b>Rapid CGA</b><span>Desktop download, v3.0.1</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>
+              <div class="row"><span class="mk" style="background:#E6332A">R</span><span class="t"><b>Rapid SCC Scan</b><span>Pilot, opens in a new tab</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>
+              <div class="row"><span class="mk" style="background:#00B0BE">P</span><span class="t"><b>PipeLearn</b><span>Live, opens in a new tab</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>
+              <div class="row"><span class="mk" style="background:#5C5C5C">C</span><span class="t"><b>Rotate Coordinates</b><span>Desktop download</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></div>
+            </div>
+            <div class="card"><h2>Ask Rapid RAG</h2><p class="sub">Answers cite the conference papers.</p><div class="ask"><span class="field">Ask about pipeline papers</span><span class="btn primary">Ask in Rapid RAG</span></div></div>
+          </div>
+        </div>
+      </div></div>
+    </figure>
+  </div>
+  <ul class="notes"><li>All four of your tools are on the first screen as 64 px rows with 40 px marks and 16/24 names (gaps 5, 6, 13).</li><li>Controls at phone width are 40 to 48 px; the Ask field and button are 48 px (Material 48 dp).</li></ul>
+
+  <h3 class="sec" id="fh-tokens">The proposal in tokens</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Token</th><th>Today</th><th>Proposed</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Type</td><td>12 sizes, body 15/22.5</td><td>12/16 caption, 14/20 body, 16/24 lead and card title, 20/28 section, 24/32 phone title, 32/40 page title</td><td><a href="https://fluent2.microsoft.design/typography">Fluent 2 typography</a>, <a href="https://github.com/material-components/material-components-android/blob/master/docs/theming/Typography.md">Material 3 type scale</a></td></tr>
+      <tr><td>Spacing</td><td>Mostly 4 to 12 px</td><td>4, 8, 12, 16, 24, 32, 48 only; 24 inside cards, 32 between sections, 48 page margin</td><td>UI rule R1; <a href="https://fluent2.microsoft.design/layout">Fluent 2 spacing ramp</a></td></tr>
+      <tr><td>Targets</td><td>91% under 44 px</td><td>40 px controls at desktop; 44 to 48 px and 64 px rows at phone width</td><td><a href="https://www.w3.org/TR/WCAG22/#target-size-minimum">WCAG 2.2 2.5.8</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple HIG</a>, <a href="https://m3.material.io/foundations/designing/structure">Material 3</a></td></tr>
+      <tr><td>Radii</td><td>6 values</td><td>8 px controls, 12 px cards, pill for chips</td><td>Consistency (Nielsen 4)</td></tr>
+      <tr><td>Elevation and states</td><td>One shadow; hover by filter</td><td>Rest and hover shadows; hover 8% navy layer, pressed 10%; focus ring 3 px navy (kept)</td><td><a href="https://m3.material.io/foundations/interaction/states/state-layers">Material 3 state layers</a>; UI rules R2, R4</td></tr>
+      <tr><td>Colour</td><td>FLI palette</td><td>FLI palette unchanged; navy for the one filled action, dark teal for selection and links</td><td>Lewis's palette ruling (2026-12-02)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="sec" id="fh-sources">Sources checked on 3 and 4 December 2026</h3>
+  <ul>
+    <li><a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>: 1.4.3 Contrast (Minimum) AA, 1.4.11 Non-text Contrast AA, 1.4.12 Text Spacing AA, 2.4.7 Focus Visible AA, 2.4.13 Focus Appearance AAA, 2.5.5 Target Size (Enhanced) AAA 44 by 44, 2.5.8 Target Size (Minimum) AA 24 by 24.</li>
+    <li><a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple HIG, Accessibility</a>: iOS default control 44 by 44 pt (minimum 28), macOS 28 by 28 pt; contrast 4.5:1 up to 17 pt.</li>
+    <li><a href="https://fluent2.microsoft.design/layout">Fluent 2, Layout</a> (4 px base ramp; touch targets 44 by 44 on iOS and web, 48 by 48 on Android) and <a href="https://fluent2.microsoft.design/typography">Fluent 2, Typography</a> (web type ramp).</li>
+    <li><a href="https://m3.material.io/foundations/designing/structure">Material 3, Accessibility designing</a> ("touch targets at least 48 x 48dp", "separated by 8dp"); <a href="https://github.com/material-components/material-components-android/blob/master/docs/theming/Typography.md">Material Components type scale</a>; <a href="https://m3.material.io/foundations/interaction/states/state-layers">Material 3 state layers</a> (hover 8%, focus 10%, press 10%, drag 16%, from the page summary; the page itself would not render for my reader).</li>
+    <li><a href="https://www.nngroup.com/articles/ten-usability-heuristics/">Nielsen Norman Group, 10 usability heuristics</a> (last reviewed 30 January 2024).</li>
+  </ul>
+</section>
+<script>
+(function () {
+  function fit() {
+    document.querySelectorAll('#fli-hub .mockscale').forEach(function (s) {
+      var w = Number(s.getAttribute('data-w')), box = s.parentElement.clientWidth, k = box / w;
+      s.style.transform = 'scale(' + k + ')';
+      s.parentElement.style.height = Math.ceil(s.firstElementChild.offsetHeight * k) + 'px';
+    });
+  }
+  window.addEventListener('resize', fit); window.addEventListener('load', fit); fit();
+})();
+</script>
+</body>
+</html>
