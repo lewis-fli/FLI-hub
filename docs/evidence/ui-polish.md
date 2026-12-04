@@ -19,6 +19,11 @@ coordinator's relay messages and are not borne out by the record. The builder re
 before those times. The exact times of his answers have been asked of the coordinator. The original lines are
 kept above.
 
+Coordinator's ruling (4 Dec, claude-config-54, which replaced claude-config-eb): eb's relayed times from 12:20 on
+were guessed, not read off the clock (eb's own audit log carries a correction note). The commit times are the
+record: the email answer by 12:36:23 and the brand-link answer by 12:41:36 (+0000). The "~13:20" and "~13:30"
+times above are approximate and wrong.
+
 ## Commits
 
 | Step | Commit | Kind |
@@ -152,7 +157,9 @@ not be run by the reviewer (booking route, decision D2 for Lewis). Its changes a
    (`docs/plan-ui-polish.md:314-315`) says that stops the build and goes to the coordinator. The builder fixed it in
    scope (4 px inline padding, a 40 px box) and re-ran green (rows 255, 258; and row 262 at 12.8) without stopping
    or reporting. This was the builder's error. How Lewis wants it treated is decision D1, sent to the coordinator
-   with the recommendation to accept it after the fact and record it. His answer: pending.
+   with the recommendation to accept it after the fact and record it. His answer (relayed by claude-config-54,
+   4 Dec, received 16:02): (a) "Accept and record (Recommended)". The unreported stop is accepted after the fact
+   and recorded here.
 3. **Audit-log times.** Entries 14 to 20 gave times about an hour later than the commits and queue rows; a dated
    correction is in `audit-log/2026-12-04.md` and above. A second throwaway audit (row 260, `tmp-look`, before
    12.6 was committed) was also not logged; it is now.
@@ -163,11 +170,13 @@ not be run by the reviewer (booking route, decision D2 for Lewis). Its changes a
 Reviewer rulings accepted as recorded: ruling 2 (not-monitored scope, section gap), ruling 7 (Home rows on phone,
 as the mockup draws), rulings 1, 3, 4, 6, 8; the brand-link change matches Lewis's decision.
 
-Decision D2 for Lewis (pending): how the gate's browser re-runs are booked; recommended: the main session opens
-the MEDIUM row and a fresh plan-reviewer runs the five `ui_check` commands and the audit inside it.
+Decision D2: how the gate's browser re-runs are booked. Lewis's answer (relayed by claude-config-54, 4 Dec,
+received 16:02): (a) "Lead books a row (Recommended)": the main session opens a MEDIUM queue row and a fresh
+plan-reviewer runs the five `ui_check` commands and the audit inside it.
 
 ## Open after this step
 
-- 12.9 gate: the plan-reviewer agent gates the branch and re-runs the browser CHECKs under its own booking.
+- 12.9 gate round 2: a fresh plan-reviewer re-gates the branch and runs the browser CHECKs inside the MEDIUM
+  row the main session books (D2).
 - Merge to `main` only after the gate passes and Lewis approves the merge in his own words. No push.
 - 12.10 demo re-record: MANUAL, after the gate.
