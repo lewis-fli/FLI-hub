@@ -72,23 +72,17 @@
     return "mailto:" + t.ownerContact + "?subject=" + encodeURIComponent("Access request: " + t.name + " (" + t.role + ")") +
       "&body=" + encodeURIComponent("Please add me to the group for " + t.role + " so I can use " + t.name + ".");
   }
-  /* Returns HTML (the published date is a <time> element). */
-  function howOpens(t) {
-    if (isDesktop(t)) return "Desktop download · " + esc(ver(t.version)) + " · published " + relDate(t.published);
-    if (isRag(t)) return "Opens Rapid RAG in a new tab";
-    return "Opens in a new tab";
-  }
   function pill(kind, text) { return '<span class="pill p-' + kind + '">' + esc(text || PILL[kind] || kind) + "</span>"; }
 
   /* Status: desktop tools show "Desktop download". A tool with no health source (state "unmonitored") shows
-     its registry status plus "not monitored". Monitored tools show Live / Asleep / Down from /api/health. */
+     its registry status only (spec draft 6, AC4; plan-ui-polish 12.5). Monitored tools show Live / Asleep /
+     Down from /api/health. */
   function statusHtml(t) {
     if (isDesktop(t)) return '<span class="pills" data-status="desktop">' + pill("desktop") + "</span>";
     var h = state.health ? state.health[t.id] : null;
     if (!state.health) return '<span class="pills" data-status="checking">' + pill("checking") + "</span>";
     if (!h || h.state === "unmonitored") {
-      return '<span class="pills" data-status="unmonitored">' + pill(PILL[t.status] ? t.status : "retired", PILL[t.status] || t.status) +
-        ' <span class="nm">not monitored</span></span>';
+      return '<span class="pills" data-status="unmonitored">' + pill(PILL[t.status] ? t.status : "retired", PILL[t.status] || t.status) + "</span>";
     }
     var s = PILL[h.state] ? h.state : "down";
     return '<span class="pills" data-status="' + s + '">' + pill(s) +
@@ -131,23 +125,25 @@
         'Rapid RAG checks your access when it opens. <a href="' + esc(mailto(rag)) + '">Request access (email owner)</a>';
     }
 
-    var h = "", any = false;
+    /* One grid of your tools, category as a label on each tile (plan-ui-polish 12.4; R1, R8; gaps 3, 4, 5).
+       Each tile is one link; the action label is visual only, so there is no nested control. */
+    var mine = [];
     Object.keys(CATS).forEach(function (c) {
-      var list = state.tools.filter(function (t) { return t.category === c && t.available; });
-      if (!list.length) return;
-      any = true;
-      h += '<h3 class="grp">' + CATS[c] + '</h3><div class="tiles">';
-      list.forEach(function (t) {
-        var sub = isDesktop(t) ? esc(ver(t.version)) + " · published " + relDate(t.published) : howOpens(t);
-        h += '<a class="tile" data-tool="' + esc(t.id) + '" ' + launchAttrs(t) + ">" + mark(t) +
-          '<span><span class="t-name">' + esc(t.name) + (isDesktop(t) ? " (desktop)" : "") + "</span>" +
-          '<span class="t-sub">' + sub + "</span>" + statusHtml(t) +
-          (isDesktop(t) ? '<span class="t-note">Download (FLI staff only)</span>' : "") +
-          (isDesktop(t) || isRag(t) ? "" : '<span class="sr"> (opens in a new tab)</span>') + "</span></a>";
-      });
-      h += "</div>";
+      state.tools.forEach(function (t) { if (t.category === c && t.available) mine.push(t); });
     });
-    $("toolGroups").innerHTML = any ? h :
+    var more = state.tools.filter(function (t) { return !t.available; }).length;
+    $("homeCount").innerHTML = (mine.length ? mine.length + " tool" + (mine.length === 1 ? "" : "s") + " ready for you." : "No tools are ready for you yet.") +
+      (more ? ' <a href="#tools">' + more + " more you can request</a>" : "");
+    var h = mine.map(function (t) {
+      return '<a class="tile" data-tool="' + esc(t.id) + '" ' + launchAttrs(t) + ">" +
+        '<span class="t-top">' + mark(t) + '<span class="t-head"><span class="t-name">' + esc(t.name) + "</span>" +
+        '<span class="t-cat">' + esc(CATS[t.category] || t.category) + "</span></span></span>" +
+        '<span class="t-sub">' + esc(t.summary) + "</span>" +
+        (isDesktop(t) ? '<span class="t-meta">' + esc(ver(t.version)) + " · published " + relDate(t.published) + "</span>" : "") +
+        '<span class="t-foot">' + statusHtml(t) + '<span class="t-act" aria-hidden="true">' + (isDesktop(t) ? "Download" : "Open") + "</span></span>" +
+        (isDesktop(t) ? '<span class="sr"> (download, FLI staff only)</span>' : isRag(t) ? "" : '<span class="sr"> (opens in a new tab)</span>') + "</a>";
+    }).join("");
+    $("toolGroups").innerHTML = mine.length ? '<div class="tiles">' + h + "</div>" :
       '<div class="card empty">Your tools appear here. There are none yet because your account isn\'t in any tool\'s access group. <a href="#tools">Browse all tools</a> to request access.</div>';
     $("toolGroups").setAttribute("aria-busy", "false");
   }
@@ -162,26 +158,35 @@
 
   /* ---------- catalogue ---------- */
   function renderSeg() {
-    var h = '<button type="button" aria-pressed="' + (state.catFilter === "") + '" data-cat="">All</button>';
+    /* Category chips with counts (plan-ui-polish 12.5, gap 3). */
+    var n = function (c) { return state.tools.filter(function (t) { return !c || t.category === c; }).length; };
+    var h = '<button type="button" aria-pressed="' + (state.catFilter === "") + '" data-cat="">All <span class="n">' + n("") + "</span></button>";
     Object.keys(CATS).forEach(function (c) {
-      h += '<button type="button" aria-pressed="' + (state.catFilter === c) + '" data-cat="' + c + '">' + CATS[c] + "</button>";
+      h += '<button type="button" aria-pressed="' + (state.catFilter === c) + '" data-cat="' + c + '">' + CATS[c] + ' <span class="n">' + n(c) + "</span></button>";
     });
     $("catSeg").innerHTML = h;
   }
+  /* Request access: visible text "Request access", accessible name naming the owner email and the tool
+     (spec draft 6, AC2: marked No access, with a Request access link to the owner). */
+  function requestLink(t) {
+    return '<a class="btn btn-ghost btn-sm" data-request href="' + esc(mailto(t)) + '" aria-label="Request access (email owner) for ' +
+      esc(t.name) + '">Request access</a>';
+  }
   function card(t) {
     var ok = t.available, act;
-    /* UI rule R6: card actions are secondary (ghost); All tools has no primary action (Lewis, 2026-12-02). */
-    if (!ok) act = '<a class="btn btn-ghost btn-sm" data-request href="' + esc(mailto(t)) + '">Request access (email owner)</a>';
+    /* UI rule R6: card actions are secondary (ghost); All tools has no primary action (Lewis, 2026-12-02).
+       A locked card stays white, with a No access chip (plan-ui-polish 12.5, gap 9); one owner meta line and no
+       access-group ID (H3, gap 10). The class "locked" stays. */
+    if (!ok) act = requestLink(t);
     else if (isDesktop(t)) act = '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">Download (FLI staff only)</a>";
     else act = '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">" + (isRag(t) ? "Open Rapid RAG" : "Open") +
       '<span class="sr"> ' + esc(t.name) + " (new tab)</span></a>";
     return '<article class="card tc' + (ok ? "" : " locked") + '" data-tool="' + esc(t.id) + '" data-available="' + ok + '">' +
-      '<div class="top">' + mark(t) + '<div style="min-width:0"><h3>' + esc(t.name) + "</h3>" +
-      '<div class="pills">' + statusHtml(t) + (ok ? "" : pill("locked", "No access")) + "</div></div></div>" +
+      '<div class="top">' + mark(t) + '<div class="tc-head"><h3>' + esc(t.name) + "</h3>" +
+      '<span class="t-cat">' + esc(CATS[t.category] || t.category) + "</span></div></div>" +
       "<p>" + esc(t.summary) + "</p>" +
-      "<dl><dt>Owner</dt><dd>" + esc(t.owner) + "</dd><dt>Opens</dt><dd>" + howOpens(t) + "</dd>" +
-      "<dt>Access</dt><dd><code>" + esc(t.role) + "</code></dd></dl>" +
-      '<div class="acts">' + act + "</div></article>";
+      '<p class="meta">Owner: ' + esc(t.owner) + "</p>" +
+      '<div class="acts">' + statusHtml(t) + (ok ? "" : pill("locked", "No access")) + act + "</div></article>";
   }
   function renderCat() {
     var q = $("catQ").value.trim().toLowerCase(), st = $("catStatus").value, mine = $("catMine").checked;
@@ -222,7 +227,7 @@
     $("searchResults").innerHTML = list.map(function (t) {
       var act = t.available
         ? '<a class="btn btn-ghost btn-sm" ' + launchAttrs(t) + ">" + (isDesktop(t) ? "Download" : "Open") + '<span class="sr"> ' + esc(t.name) + "</span></a>"
-        : '<a class="btn btn-ghost btn-sm" data-request href="' + esc(mailto(t)) + '">Request access (email owner)<span class="sr"> for ' + esc(t.name) + "</span></a>";
+        : requestLink(t);
       return '<div class="ritem" data-tool="' + esc(t.id) + '">' + mark(t) + '<div class="grow"><b>' + esc(t.name) + "</b>" +
         '<span class="sub">' + esc(t.summary) + "</span>" + statusHtml(t) + "</div>" + act + "</div>";
     }).join("");
@@ -338,7 +343,7 @@
     el.hidden = false;
     el.innerHTML = errors.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("");
   }
-  function rerenderStatus() { renderHome(); renderCat(); if (!$("view-search").hidden) renderSearch(); }
+  function rerenderStatus() { renderHome(); renderSeg(); renderCat(); if (!$("view-search").hidden) renderSearch(); }
 
   function init() {
     wireBar();

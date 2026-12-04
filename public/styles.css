@@ -48,16 +48,17 @@ button{cursor:pointer}
 .nav a[aria-current="page"]{background:#E3F4F5;color:#00585B;font-weight:600}
 .nav a[aria-current="page"] svg{color:#00585B}
 .nav-note{margin:16px 12px 0;font-size:12px;line-height:16px;color:var(--muted)}
-main{flex:1;min-width:0;padding:32px 32px 48px}
+main{flex:1;min-width:0;padding:32px 0 48px}
 main:focus{outline:none}
-.wrap{max-width:1160px;margin:0 auto}
+.wrap{max-width:1160px;margin:0 auto;padding:0 48px}
 .scrim{display:none}
 
 h1{font-size:32px;line-height:40px;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
 .lede{color:var(--muted);margin:0 0 24px;max-width:720px}
-h2.sec{font-size:20px;line-height:28px;font-weight:600;margin:32px 0 12px}
-h3.grp{font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px;font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+h2.sec{font-size:20px;line-height:28px;font-weight:600;margin:0}
+/* plan-ui-polish 12.4: titles of Home cards are section level (h2, 20/28 semibold, gap 3) */
+h2.ct{font-size:20px;line-height:28px;font-weight:600;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:var(--radius);box-shadow:var(--shadow)}
 .notice{padding:12px 16px;margin-bottom:16px}
 .notice p{margin:0}
 .notice p + p{margin-top:8px}
@@ -105,58 +106,64 @@ h3.grp{font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:upper
 .sk-line{height:16px;width:80%}
 .sk-stat{display:inline-block;height:24px;width:64px;vertical-align:middle}
 
-/* home */
-.ask{padding:24px;background:var(--navy);color:#FFFFFF;border:0;margin-bottom:8px}
-.ask :focus-visible{outline-color:var(--blue)}
-.ask label.ttl{font-weight:600;font-size:20px;line-height:28px;display:block}
-.ask .row{display:flex;gap:8px;margin-top:12px}
-.ask textarea{flex:1;min-width:0;height:46px;min-height:46px;resize:vertical;border-radius:8px;border:0;padding:12px 16px;color:var(--ink);background:#FFFFFF;line-height:20px}
-.ask textarea:hover{box-shadow:0 0 0 2px var(--blue)}
-.ask textarea:active{box-shadow:0 0 0 2px var(--blue)}
+/* home (plan-ui-polish 12.4; R1, R6, R8, R11; H4; gaps 3, 4, 5, 7, 10). Your tools lead the page in one grid;
+   Ask Rapid RAG is a white card after the tiles, beside Announcements; Phase 2 is one dashed line. Blocks are
+   32 px apart (gap 7). The Ask button is the view's only primary (R6); its focus ring is the global --link. */
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 16px}
+.sh a{font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
+.lede a{padding:4px 0}
+.sh a:hover{text-decoration:underline}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:32px;align-items:start}
+.cols > .card{padding:24px}
+.ask{color:var(--ink)}
+.ask .sub{margin:0;color:var(--muted)}
+.ask .row{display:flex;gap:8px;margin-top:16px}
+.ask textarea{flex:1;min-width:0;height:46px;min-height:46px;resize:vertical;border-radius:8px;border:1px solid var(--edge);padding:12px 16px;color:var(--ink);background:#FFFFFF;line-height:20px}
+.ask textarea:hover{border-color:var(--ink)}
+.ask textarea:active{border-color:var(--ink)}
 .ask textarea:disabled{background:#E3E8EE;cursor:not-allowed}
-.ask .btn{background:var(--blue);color:var(--navy);height:46px;padding:0 24px}
-.ask .btn:hover{background:#86D3EE}
-.ask .btn:active{background:#3FB0D9}
-.ask .warn{margin:12px 0 0;font-size:14px;color:#FFFFFF;display:flex;gap:8px;align-items:flex-start}
-.ask .warn b{color:var(--yellow)}
-.ask .warn svg{flex:none;margin-top:4px;color:var(--yellow)}
-.ask .meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:12px;font-size:12px;line-height:16px;color:#C9D4E0}
-.ask .meta a{color:var(--blue);display:inline-flex;align-items:center;min-height:24px}
-.ask .meta a:hover{color:#FFFFFF}
-.ask .meta a:active{color:#C9D4E0}
+.ask .row .btn{height:46px;padding:0 24px}
+.ask .warn{margin:12px 0 0;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.ask .warn b{color:var(--ink);font-weight:600}
+.ask .warn svg{flex:none;margin-top:4px;color:#9A4210}
+.ask .meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:12px;font-size:12px;line-height:16px;color:var(--muted)}
+.ask .meta a{color:var(--link);display:inline-flex;align-items:center;min-height:24px}
+.ask .meta a:hover{color:#00585B}
+.ask .meta a:active{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chip{background:transparent;color:#FFFFFF;border:1px solid var(--edge-dark);border-radius:999px;padding:4px 12px;font-size:14px;min-height:24px}
-.chip:hover{background:#24405F}
-.chip:active{background:#2E4E72}
+.chip{background:transparent;color:var(--ink);border:1px solid var(--edge);border-radius:999px;padding:4px 12px;font-size:14px;min-height:24px}
+.chip:hover{background:var(--bg)}
+.chip:active{background:#E3E8EE}
 .chip:disabled{opacity:.55;cursor:not-allowed}
 
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-.tile{display:flex;gap:12px;align-items:flex-start;padding:16px;background:#FFFFFF;border:1px solid var(--edge);border-radius:var(--radius);box-shadow:var(--shadow);text-decoration:none;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.tile{display:flex;flex-direction:column;gap:12px;padding:24px;background:#FFFFFF;border:1px solid var(--edge);border-radius:var(--radius);box-shadow:var(--shadow);text-decoration:none;color:var(--ink);min-width:0}
 .tile:hover{border-color:var(--ink);background:var(--hover-layer);box-shadow:var(--e2)}
 .tile:active{transform:translateY(1px)}
-.tile .t-name{font-weight:600;font-size:16px;line-height:24px;display:block}
-.tile .t-sub{font-size:14px;color:var(--muted);display:block;margin:4px 0 8px}
-.tile .t-note{font-size:12px;line-height:16px;color:var(--muted);display:block;margin-top:4px}
+.tile .mk{width:48px;height:48px}
+.t-top{display:flex;gap:12px;align-items:center;min-width:0}
+.t-head{display:flex;flex-direction:column;min-width:0}
+.t-name{font-weight:600;font-size:16px;line-height:24px}
+.t-cat{font-size:12px;line-height:16px;color:var(--muted)}
+.t-sub{color:var(--muted)}
+.t-meta{font-size:12px;line-height:16px;color:var(--muted)}
+.t-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;flex-wrap:wrap}
+.t-act{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--edge);border-radius:8px;font-weight:600;margin-left:auto}
 .empty{padding:24px;text-align:center;color:var(--muted)}
 .empty a{display:inline-flex;align-items:center;min-height:24px}
 .empty a:hover{color:#00585B}
 .empty a:active{color:var(--ink)}
 
-.widgets{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
-.w{padding:16px;grid-column:span 3;min-width:0}
-.w.wide{grid-column:span 12}
-.w h3{font-size:16px;line-height:24px;font-weight:600;margin:0}
-.w .src{font-size:12px;line-height:16px;color:var(--muted)}
-.w .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-.soon{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:#3D3D3D;background:var(--lgrey);border-radius:8px;padding:4px 8px}
-.ann{list-style:none;margin:0;padding:0}
+.ann{list-style:none;margin:8px 0 0;padding:0}
 .ann li{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 12px}
-.ann li:first-child{border-top:0;padding-top:0}
-.ann .tag{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--link);grid-column:1}
+.ann li:first-child{border-top:0}
+.ann .tag{font-size:12px;line-height:16px;font-weight:600;color:#00585B;background:#E3F4F5;border-radius:8px;padding:0 8px;justify-self:start;grid-column:1}
 .ann .title{font-weight:600;grid-column:1}
-.ann .body{font-size:14px;color:var(--muted);grid-column:1/-1}
+.ann .body{color:var(--muted);grid-column:1/-1}
 .ann time{font-size:12px;line-height:16px;color:var(--muted);grid-column:2;grid-row:1}
 .ann li.err .body{color:#A3221B}
+.soon{margin:32px 0 0;padding:12px 16px;border:1px dashed var(--edge);border-radius:12px;color:var(--muted)}
+.soon b{color:var(--ink);font-weight:600;margin-right:8px}
 
 /* catalogue + search */
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
@@ -170,8 +177,12 @@ h3.grp{font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:upper
 .filters select:hover{border-color:var(--ink)}
 .filters select:active{border-color:var(--ink)}
 .filters select:disabled{background:#F1F3F5;cursor:not-allowed}
-.cb{display:flex;gap:8px;align-items:center;font-size:14px;min-height:24px}
-#catMine{width:24px;height:24px;margin:0;accent-color:var(--navy)}
+/* "Only tools I can use" is a switch drawn on the native #catMine checkbox (role="switch"; plan-ui-polish 12.5,
+   R2, R3, R4): 3:1 boundary in --edge, knob drawn as a gradient (no animation, R7); the label box is the target. */
+.cb{display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px;cursor:pointer}
+#catMine{appearance:none;-webkit-appearance:none;flex:none;width:40px;height:24px;margin:0;border:1px solid var(--edge);border-radius:999px;cursor:pointer;
+  background:radial-gradient(circle at 11px 50%,var(--edge) 7px,transparent 8px) #FFFFFF}
+#catMine:checked{border-color:var(--navy);background:radial-gradient(circle at 27px 50%,#FFFFFF 7px,transparent 8px) var(--navy)}
 #catMine:hover{filter:brightness(.9)}
 #catMine:active{filter:brightness(.8)}
 #catMine:disabled{cursor:not-allowed;opacity:.55}
@@ -181,21 +192,21 @@ h3.grp{font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:upper
 .seg button:active{background:#E3E8EE}
 .seg button:disabled{opacity:.55;cursor:not-allowed}
 .seg button[aria-pressed="true"]{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
+.seg .n{font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"] .n{color:#C9D4E0}
 .count{color:var(--muted);font-size:14px;margin:0 0 12px}
-.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
-.tc{padding:16px;display:flex;flex-direction:column;gap:12px}
-.tc .top{display:flex;gap:12px;align-items:flex-start}
-.tc h3{margin:0 0 4px;font-size:16px;line-height:24px;font-weight:600}
+/* All tools cards (plan-ui-polish 12.5): white whether or not you have access; one owner line; status, the
+   No access chip and the action share the foot (gaps 9, 10). Card padding 24 sits inside a 32 px grid gap (R1). */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:32px}
+.tc{padding:24px;display:flex;flex-direction:column;gap:12px}
+.tc .top{display:flex;gap:12px;align-items:center}
+.tc-head{display:flex;flex-direction:column;min-width:0}
+.tc h3{margin:0;font-size:16px;line-height:24px;font-weight:600}
 .tc p{margin:0;font-size:14px;color:var(--muted)}
-.tc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}
-.tc dt{color:var(--muted)}
-.tc dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.tc .meta{font-size:12px;line-height:16px}
 code{font-family:"Cascadia Code",Consolas,"SFMono-Regular",Menlo,monospace;font-size:12px;line-height:16px;background:#F2F4F7;padding:0 4px;border-radius:8px;border:1px solid var(--line);color:var(--ink)}
 .tc .acts{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tc.locked{background:#F1F3F5;box-shadow:none}
-.tc.locked h3{color:#3D3D3D}
-.tc.locked p,.tc.locked dd,.tc.locked dt{color:#4A4A4A}
-.tc.locked code{background:#E8EBEF}
+.tc .acts .btn{margin-left:auto}
 
 .ritem{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .ritem:first-child{border-top:0}
@@ -227,17 +238,18 @@ td code.nw{white-space:nowrap}
 /* responsive. The drawer (R7): a panel, 200 to 300 ms, transform only; ease-out opening, ease-in closing.
    visibility switches without animation: app.js keeps the drawer visible (.nav-closing) until the
    transform ends, and hides it at once under prefers-reduced-motion. */
-@media (max-width:1100px){ .w{grid-column:span 6} }
+@media (max-width:1100px){ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:900px){
   .nav{position:fixed;left:0;top:var(--bar);z-index:900;transform:translateX(-105%);visibility:hidden;transition:transform 200ms ease-in;box-shadow:4px 0 20px rgba(0,0,0,.15)}
   body.nav-open .nav{transform:none;visibility:visible;transition:transform 250ms ease-out}
   body.nav-closing .nav{visibility:visible}
   body.nav-open .scrim{display:block;position:fixed;inset:var(--bar) 0 0 0;background:rgba(20,44,71,.35);z-index:800}
-  main{padding:24px 16px 48px}
+  main{padding:24px 0 48px}
+  .wrap{padding:0 16px}
+  .cols{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:700px){
-  .w{grid-column:1/-1}
   .tiles,.cat-grid{grid-template-columns:minmax(0,1fr)}
   .ask .row{flex-direction:column}
   .ask textarea{height:92px}
