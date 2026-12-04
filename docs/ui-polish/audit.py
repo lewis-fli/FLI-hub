@@ -231,6 +231,9 @@ def main():
                         res[f"{vid}@{w}"] = r
                         pg.evaluate("document.activeElement && document.activeElement.blur()")
                         pg.mouse.move(0, 0)
+                        # The Tab loop scrolls the page; back to the top so the sticky bar sits at the top of the shot.
+                        pg.evaluate("window.scrollTo(0, 0)")
+                        pg.wait_for_timeout(100)
                         pg.screenshot(path=str(out_dir / f"{vid}-{w}.png"), full_page=(w > 600))
                         ctx.close()
                         print("measured", vid, w, flush=True)
