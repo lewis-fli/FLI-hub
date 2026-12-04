@@ -31,40 +31,37 @@
     <section class="view" id="view-home" aria-labelledby="h-home" hidden>
       <div class="wrap">
         <h1 id="h-home">Welcome</h1>
-        <p class="lede">FLI's tools in one place.</p>
+        <p class="lede" id="homeCount">FLI's tools in one place.</p>
 
-        <form class="card ask" id="askForm" hidden>
-          <label class="ttl" for="askInput">Ask Rapid RAG</label>
-          <div class="row">
-            <textarea id="askInput" name="q" maxlength="1000" rows="1" aria-describedby="askWarn askCount" placeholder="Ask about pipeline conference papers…"></textarea>
-            <button class="btn btn-primary" type="submit">Ask in Rapid RAG</button>
-          </div>
-          <p class="warn" id="askWarn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg>
-            <span>Opens Rapid RAG in a new tab and <b>asks straight away</b>. Each question uses GPU time, and the service can take a few minutes to wake outside its hours.</span>
-          </p>
-          <div class="chips" aria-label="Example questions (fills the box; does not ask)">
-            <button type="button" class="chip">Hydrogen blending and crack growth</button>
-            <button type="button" class="chip">Dent with gouge acceptance criteria</button>
-            <button type="button" class="chip">Which ILI tools detect SCC?</button>
-          </div>
-          <div class="meta"><span id="askCount">0 / 1000 characters</span><span id="askAccess"></span></div>
-        </form>
-
-        <h2 class="sec">Your tools</h2>
+        <div class="sh"><h2 class="sec">Your tools</h2><a href="#tools">View all tools</a></div>
         <div id="toolGroups" aria-busy="true"><span class="sr">Loading your tools</span><div class="tiles" aria-hidden="true"><div class="skeleton sk-tile"></div><div class="skeleton sk-tile"></div><div class="skeleton sk-tile"></div></div></div>
 
-        <h2 class="sec">At a glance</h2>
-        <div class="widgets">
-          <article class="card w"><div class="head"><h3>My week</h3><span class="src">FLI Time</span></div><span class="soon">Coming in Phase 2</span></article>
-          <article class="card w"><div class="head"><h3>My training</h3><span class="src">PipeLearn</span></div><span class="soon">Coming in Phase 2</span></article>
-          <article class="card w"><div class="head"><h3>Recent questions</h3><span class="src">Rapid RAG</span></div><span class="soon">Coming in Phase 2</span></article>
-          <article class="card w"><div class="head"><h3>Jobs I'm on</h3><span class="src">FLI Time</span></div><span class="soon">Coming in Phase 2</span></article>
-          <article class="card w wide" aria-labelledby="h-ann" id="annCard">
-            <div class="head"><h3 id="h-ann">Announcements</h3><span class="src">from the Hub</span></div>
+        <div class="cols">
+          <form class="card ask" id="askForm" hidden>
+            <h2 class="ct"><label class="ttl" for="askInput">Ask Rapid RAG</label></h2>
+            <p class="sub">Questions about the pipeline conference paper library. Answers cite their papers.</p>
+            <div class="row">
+              <textarea id="askInput" name="q" maxlength="1000" rows="1" aria-describedby="askWarn askCount" placeholder="Ask about pipeline conference papers…"></textarea>
+              <button class="btn btn-primary" type="submit">Ask in Rapid RAG</button>
+            </div>
+            <p class="warn" id="askWarn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg>
+              <span>Opens Rapid RAG in a new tab and <b>asks straight away</b>. Each question uses GPU time, and the service can take a few minutes to wake outside its hours.</span>
+            </p>
+            <div class="chips" aria-label="Example questions (fills the box; does not ask)">
+              <button type="button" class="chip">Hydrogen blending and crack growth</button>
+              <button type="button" class="chip">Dent with gouge acceptance criteria</button>
+              <button type="button" class="chip">Which ILI tools detect SCC?</button>
+            </div>
+            <div class="meta"><span id="askCount">0 / 1000 characters</span><span id="askAccess"></span></div>
+          </form>
+          <article class="card ann-card" aria-labelledby="h-ann" id="annCard">
+            <h2 class="ct" id="h-ann">Announcements</h2>
             <ul class="ann" id="annList" aria-busy="true"><li class="sr">Loading announcements</li><li aria-hidden="true"><span class="skeleton sk-line"></span></li><li aria-hidden="true"><span class="skeleton sk-line"></span></li></ul>
           </article>
         </div>
+
+        <p class="soon"><b>Coming in Phase 2</b> My week, My training, Recent questions, Jobs I'm on</p>
       </div>
     </section>
 
@@ -72,7 +69,7 @@
     <section class="view" id="view-tools" aria-labelledby="h-tools" hidden>
       <div class="wrap">
         <h1 id="h-tools">All tools</h1>
-        <p class="lede">Every tool in the registry. Greyed cards need an access role you don't have yet; ask the owner by email.</p>
+        <p class="lede">Every tool in the registry. Tools marked No access need a role you don't have yet; Request access emails the owner.</p>
         <div class="filters">
           <div class="field">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -84,7 +81,7 @@
             <option value="">Any status</option><option value="live">Live</option><option value="pilot">Pilot</option>
             <option value="prototype">Prototype</option><option value="retired">Retired</option><option value="desktop">Desktop download</option>
           </select>
-          <label class="cb"><input type="checkbox" id="catMine"> Only tools I can use</label>
+          <label class="cb"><input type="checkbox" id="catMine" role="switch"> Only tools I can use</label>
         </div>
         <div class="seg" role="group" aria-label="Category" id="catSeg"></div>
         <p class="count" id="catCount" aria-live="polite"></p>

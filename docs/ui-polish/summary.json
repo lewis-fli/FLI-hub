@@ -1,0 +1,319 @@
+{
+ "sizes": {
+  "11": 9,
+  "12": 322,
+  "13": 200,
+  "14": 53,
+  "15": 46,
+  "16": 24,
+  "17": 2,
+  "22": 6,
+  "24": 4,
+  "25": 40,
+  "30": 4,
+  "11.5": 14,
+  "13.5": 40
+ },
+ "tiny": [
+  "home@1440 span.fli-bar-kbd \"Ctrl K\" 11px",
+  "home@1440 span.tag \"HUB\" 11px",
+  "home@1440 span.tag \"RELEASE\" 11px",
+  "home@390 span.tag \"HUB\" 11px",
+  "home@390 span.tag \"RELEASE\" 11px",
+  "tools@1440 span.fli-bar-kbd \"Ctrl K\" 11px",
+  "search@1440 span.fli-bar-kbd \"Ctrl K\" 11px",
+  "admin@1440 span.fli-bar-kbd \"Ctrl K\" 11px",
+  "admin@1440 h2 \"ADMIN\" 11px",
+  "admin@1440 th \"ID\" 11.5px",
+  "admin@1440 th \"NAME\" 11.5px",
+  "admin@1440 th \"LAUNCH\" 11.5px",
+  "admin@1440 th \"ENTRA APP ROLE\" 11.5px",
+  "admin@1440 th \"HEALTH\" 11.5px",
+  "admin@1440 th \"STATUS\" 11.5px",
+  "admin@1440 th \"OWNER\" 11.5px",
+  "admin@390 th \"ID\" 11.5px",
+  "admin@390 th \"NAME\" 11.5px",
+  "admin@390 th \"LAUNCH\" 11.5px",
+  "admin@390 th \"ENTRA APP ROLE\" 11.5px",
+  "admin@390 th \"HEALTH\" 11.5px",
+  "admin@390 th \"STATUS\" 11.5px",
+  "admin@390 th \"OWNER\" 11.5px"
+ ],
+ "lineHeight": [
+  "home@1440 button.btn.btn-primary \"Ask in Rapid RAG\" 14/18.2",
+  "home@390 button.btn.btn-primary \"Ask in Rapid RAG\" 14/18.2",
+  "tools@1440 a.btn.btn-ghost \"Request access (email owner)\" 13/16.9",
+  "tools@1440 a.btn.btn-ghost \"Download (FLI staff only)\" 13/16.9",
+  "tools@1440 a.btn.btn-ghost \"Open Rapid SCC Scan (new tab\" 13/16.9",
+  "tools@1440 a.btn.btn-ghost \"Open PipeLearn (new tab)\" 13/16.9",
+  "tools@390 a.btn.btn-ghost \"Request access (email owner)\" 13/16.9",
+  "tools@390 a.btn.btn-ghost \"Download (FLI staff only)\" 13/16.9",
+  "tools@390 a.btn.btn-ghost \"Open Rapid SCC Scan (new tab\" 13/16.9",
+  "tools@390 a.btn.btn-ghost \"Open PipeLearn (new tab)\" 13/16.9",
+  "search@1440 #searchAskBtn \"Ask Rapid RAG\" 13/16.9",
+  "search@1440 a.btn.btn-ghost \"Request access (email owner)\" 13/16.9",
+  "search@1440 a.btn.btn-ghost \"Download Rapid CGA\" 13/16.9",
+  "search@1440 a.btn.btn-ghost \"Open Rapid SCC Scan\" 13/16.9",
+  "search@390 #searchAskBtn \"Ask Rapid RAG\" 13/16.9",
+  "search@390 a.btn.btn-ghost \"Request access (email owner)\" 13/16.9",
+  "search@390 a.btn.btn-ghost \"Download Rapid CGA\" 13/16.9",
+  "search@390 a.btn.btn-ghost \"Open Rapid SCC Scan\" 13/16.9"
+ ],
+ "contrast": [],
+ "targets": {
+  "total": 137,
+  "under24": [],
+  "under44": 125,
+  "under48": 129
+ },
+ "spacingOffGrid": {
+  "1": "home@1440 button.fli-bar-avatar \"AM\" paddingTop",
+  "6": "home@1440 button.fli-bar-avatar \"AM\" paddingRight",
+  "21": "tools@1440 div.acts \"Open PipeLearn (new tab)\" marginTop",
+  "19.5": "tools@1440 div.acts \"Open Rapid SCC Scan (new tab\" marginTop",
+  "40.5": "tools@1440 div.acts \"Request access (email owner)\" marginTop"
+ },
+ "spacingValues": {
+  "1": 16,
+  "4": 678,
+  "6": 16,
+  "8": 741,
+  "12": 722,
+  "16": 255,
+  "21": 1,
+  "24": 28,
+  "32": 24,
+  "48": 12,
+  "19.5": 1,
+  "40.5": 1
+ },
+ "boundaries": [
+  "tools@1440 #catMine \"on\" border null:1 fill 1:1",
+  "tools@390 #catMine \"on\" border null:1 fill 1:1"
+ ],
+ "focus": {
+  "checked": 321,
+  "problems": []
+ },
+ "headings": {
+  "home@1440": {
+   "h1": {
+    "fs": 30,
+    "fw": 700,
+    "lh": 36
+   },
+   "h2": {
+    "fs": 16,
+    "fw": 700,
+    "lh": 24
+   },
+   "h3": {
+    "fs": 12,
+    "fw": 600,
+    "lh": 18
+   }
+  },
+  "home@390": {
+   "h1": {
+    "fs": 24,
+    "fw": 700,
+    "lh": 28.8
+   },
+   "h2": {
+    "fs": 16,
+    "fw": 700,
+    "lh": 24
+   },
+   "h3": {
+    "fs": 12,
+    "fw": 600,
+    "lh": 18
+   }
+  },
+  "tools@1440": {
+   "h1": {
+    "fs": 30,
+    "fw": 700,
+    "lh": 36
+   },
+   "h3": {
+    "fs": 16,
+    "fw": 700,
+    "lh": 24
+   }
+  },
+  "tools@390": {
+   "h1": {
+    "fs": 24,
+    "fw": 700,
+    "lh": 28.8
+   },
+   "h3": {
+    "fs": 16,
+    "fw": 700,
+    "lh": 24
+   }
+  },
+  "search@1440": {
+   "h1": {
+    "fs": 30,
+    "fw": 700,
+    "lh": 36
+   }
+  },
+  "search@390": {
+   "h1": {
+    "fs": 24,
+    "fw": 700,
+    "lh": 28.8
+   }
+  },
+  "admin@1440": {
+   "h1": {
+    "fs": 30,
+    "fw": 700,
+    "lh": 36
+   },
+   "h2": {
+    "fs": 11,
+    "fw": 600,
+    "lh": 16.5
+   }
+  },
+  "admin@390": {
+   "h1": {
+    "fs": 24,
+    "fw": 700,
+    "lh": 28.8
+   }
+  }
+ },
+ "density": {
+  "home@1440": {
+   "contentWidth": 1144,
+   "vw": 1440,
+   "scrollH": 1490,
+   "radii": [
+    "8px",
+    "6px",
+    "4px",
+    "50%",
+    "12px",
+    "999px"
+   ],
+   "shadows": 1,
+   "body": "15/22.5px",
+   "family": "Inter, \"Segoe UI\", system-ui, -apple-system, Roboto, \"Helvetica Neue\","
+  },
+  "home@390": {
+   "contentWidth": 358,
+   "vw": 390,
+   "scrollH": 2208,
+   "radii": [
+    "8px",
+    "6px",
+    "50%",
+    "12px",
+    "999px"
+   ],
+   "shadows": 1,
+   "body": "15/22.5px",
+   "family": "Inter, \"Segoe UI\", system-ui, -apple-system, Roboto, \"Helvetica Neue\","
+  },
+  "tools@1440": {
+   "contentWidth": 1144,
+   "vw": 1440,
+   "scrollH": 1496,
+   "radii": [
+    "8px",
+    "6px",
+    "4px",
+    "50%",
+    "999px",
+    "12px"
+   ],
+   "shadows": 1,
+   "body": "15/22.5px",
+   "family": "Inter, \"Segoe UI\", system-ui, -apple-system, Roboto, \"Helvetica Neue\","
+  },
+  "tools@390": {
+   "contentWidth": 358,
+   "vw": 390,
+   "scrollH": 3295,
+   "radii": [
+    "8px",
+    "6px",
+    "50%",
+    "999px",
+    "12px",
+    "4px"
+   ],
+   "shadows": 1,
+   "body": "15/22.5px",
+   "family": "Inter, \"Segoe UI\", system-ui, -apple-system, Roboto, \"Helvetica Neue\","
+  },
+  "search@1440": {
+   "contentWidth": 1144,
+   "vw": 1440,
+   "scrollH": 967,
+   "radii": [
+    "8px",
+    "6px",
+    "4px",
+    "50%",
+    "12px",
+    "999px"
+   ],
+   "shadows": 1,
+   "body": "15/22.5px",
+   "family": "Inter, \"Segoe UI\", system-ui, -apple-system, Roboto, \"Helvetica Neue\","
+  },
+  "search@390": {
+   "contentWidth": 358,
+   "vw": 390,
+   "scrollH": 1811,
+   "radii": [
+    "8px",
+    "6px",
+    "50%",
+    "12px",
+    "999px"
+   ],
+   "shadows": 1,
+   "body": "15/22.5px",
+   "family": "Inter, \"Segoe UI\", system-ui, -apple-system, Roboto, \"Helvetica Neue\","
+  },
+  "admin@1440": {
+   "contentWidth": 1144,
+   "vw": 1440,
+   "scrollH": 1202,
+   "radii": [
+    "8px",
+    "6px",
+    "4px",
+    "50%",
+    "12px",
+    "999px"
+   ],
+   "shadows": 1,
+   "body": "15/22.5px",
+   "family": "Inter, \"Segoe UI\", system-ui, -apple-system, Roboto, \"Helvetica Neue\","
+  },
+  "admin@390": {
+   "contentWidth": 358,
+   "vw": 390,
+   "scrollH": 2199,
+   "radii": [
+    "8px",
+    "6px",
+    "50%",
+    "4px",
+    "12px",
+    "999px"
+   ],
+   "shadows": 1,
+   "body": "15/22.5px",
+   "family": "Inter, \"Segoe UI\", system-ui, -apple-system, Roboto, \"Helvetica Neue\","
+  }
+ }
+}

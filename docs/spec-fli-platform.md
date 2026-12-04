@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft 5, 2026-12-02: AC9 amended per PC1 (Lewis's gate answer D4). Draft 4, 2026-12-01: AC4 amended per P1. Draft 3, 2026-11-30. Plan-reviewer verdict on draft 1: APPROVED WITH CHANGES (7), all applied (see §13). Lewis answered D3, D5, D7 and D8 on 2026-11-30 (§10). D1 (the name) is still open. |
+| Status | Draft 6, 2026-12-04: catalogue cards, AC2, AC4 and the type line amended for the approved UI polish (Lewis's D1 answer "Yes, exactly as worded (Recommended)"; plan-ui-polish.md PC6). Draft 5, 2026-12-02: AC9 amended per PC1 (Lewis's gate answer D4). Draft 4, 2026-12-01: AC4 amended per P1. Draft 3, 2026-11-30. Plan-reviewer verdict on draft 1: APPROVED WITH CHANGES (7), all applied (see §13). Lewis answered D3, D5, D7 and D8 on 2026-11-30 (§10). D1 (the name) is still open. |
 | Working name | **FLI Hub** (to be decided, see D1) |
 | Evidence | [research-platform-consolidation.md](research-platform-consolidation.md) (sources S1 to S24) and the project survey in §3 |
 | Mockup | [mockup/index.html](mockup/index.html) (static, sample data only) |
@@ -134,8 +134,8 @@ own navigation and does not replace it. That is the lesson of Atlassian's 2018 n
 ### 5.3 Tool catalogue
 - Every tool in the registry, with filters for category and status.
 - Each card shows the name, purpose, owner, status, how it opens (web / desktop download with version /
-  opens Rapid RAG) and the access role it needs.
-- Tools the user can't access are shown greyed out with **Request access**.
+  opens Rapid RAG). The access role it needs is shown on the admin page (Tool registry), not on cards.
+- Tools the user can't access are marked **No access**, with a **Request access** link to the owner.
   - **v1:** this is a `mailto:` link or a Teams deep link to the tool's owner role.
   - There is no Graph call. That would need admin-consented Mail.Send, and the hub calls no downstream API
     on the user's behalf.
@@ -245,7 +245,7 @@ The schema allows `source` to be `http` (with `url` and `expect`), `azure-vm` (w
 
   PipeLearn and CGA still use the older "document style" set (navy #01002C and others). Bringing tools onto
   one set happens tool by tool, when each tool is next reworked. It is not a hub task.
-- **Type:** Inter, self-hosted, following FLI Time's decision of 2026-11-30.
+- **Type:** the system UI font (Segoe UI on Windows, San Francisco on Mac); nothing to download (Lewis H5, 2026-12-04).
 - **Look:** a light UI like PipeLearn, under a navy platform bar. Each product gets a coloured mark in the
   same family as the existing Rapid "R" tiles.
 - **Accessibility:** text contrast of at least 4.5:1, visible focus, and a layout that works at 390px.
@@ -310,7 +310,7 @@ The plan turns each of these into a CHECK/EXPECT pair.
    gets an Entra error, and no hub page or API returns 200 to them. The test identity is a personal Microsoft
    account outside the FLI tenant. The result is recorded in `docs/evidence/`.
 2. **AC2.** An FLI user with only `Hub.PipeLearn.User` sees the PipeLearn tile as available. Every other tool
-   is greyed out with Request access. The automated test uses a stubbed Easy Auth principal header, and one
+   is marked No access, with a Request access link to the owner. The automated test uses a stubbed Easy Auth principal header, and one
    manual check uses a real account.
 3. **AC3.** Adding a valid entry to `tools.json` makes the new tile appear with no other code change. An
    invalid entry fails the schema check, which runs as a local test (`npm test`) and in the hub repo's CI. The
@@ -320,7 +320,7 @@ The plan turns each of these into a CHECK/EXPECT pair.
    - It shows **Asleep** when the VM is deallocated, stopped, starting, stopping or deallocating.
    - It shows **Down** when the power-state call fails or returns an unknown state. This is tested against recorded Azure
    Resource Manager responses, then checked once by hand against the live VM. Tools with `source: none`
-   show their registry status with the label "not monitored".
+   show their registry status only.
 5. **AC5.** Ask box: submitting text opens Rapid RAG at `?q=<text>`. The box warns that this asks the question
    straight away.
 6. **AC6.** Desktop tiles link to the D9 download location for Rapid CGA and Rotate Coordinates, and show the

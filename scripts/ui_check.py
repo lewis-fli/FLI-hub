@@ -183,27 +183,50 @@ def user_tokens(run, page, ctx, srv, registry, by_id, expect_avail, health, me, 
     tok = ",".join(sorted(expect_avail)) + " available" if expect_avail else "none available"
     t.append(tok if shown == expect_avail else run.fail(tok, f"home tiles {sorted(shown)} != expected {sorted(expect_avail)}"))
 
-    # 2. every other tool greyed, with a mailto: request-access link to its ownerContact
+    # 2. every other tool locked (plan-ui-polish 12.2, gap 9, PC6 item 2): class `locked`, one mailto: link to its
+    # ownerContact whose visible text is exactly "Request access" and whose accessible name is
+    # "Request access (email owner) for <tool>", a visible "No access" chip, and the same background as an
+    # available card (white, not a grey wash).
     page.goto(srv.base + "/#tools")
     page.wait_for_selector("#catGrid .tc")
     cards = page.eval_on_selector_all("#catGrid .tc", """els => els.map(e => ({id: e.dataset.tool,
-        locked: e.classList.contains('locked'), avail: e.dataset.available,
-        req: [...e.querySelectorAll('a[data-request]')].map(a => ({href: a.getAttribute('href'), text: a.textContent.trim()}))}))""")
-    greyed, bad = 0, []
+        locked: e.classList.contains('locked'), avail: e.dataset.available, bg: getComputedStyle(e).backgroundColor,
+        noAccess: [...e.querySelectorAll('*')].some(x => x.children.length === 0 && x.textContent.trim() === 'No access'
+            && x.getBoundingClientRect().width > 0 && getComputedStyle(x).visibility === 'visible' && !x.closest('.sr')),
+        req: [...e.querySelectorAll('a[data-request]')].map(a => ({href: a.getAttribute('href'), text: a.textContent.trim(),
+            name: a.getAttribute('aria-label')}))}))""")
+    avail_bg = next((c["bg"] for c in cards if c["id"] in expect_avail), None)
+    locked_ok, bad = 0, []
     for c in cards:
         want_avail = c["id"] in expect_avail
         if want_avail:
-            if c["locked"] or c["req"]:
-                bad.append(f"{c['id']} available but greyed or has request link")
+            if c["locked"] or c["req"] or c["noAccess"]:
+                bad.append(f"{c['id']} available but locked, has a request link or a No access chip")
             continue
-        contact = by_id[c["id"]]["ownerContact"]
-        ok = (c["locked"] and len(c["req"]) == 1 and c["req"][0]["href"].startswith("mailto:" + contact + "?")
-              and c["req"][0]["text"] == "Request access (email owner)")
-        greyed += ok
-        if not ok:
-            bad.append(f"{c['id']}: {c}")
+        tool = by_id[c["id"]]
+        probs = []
+        if not c["locked"]:
+            probs.append("no locked class")
+        if len(c["req"]) != 1:
+            probs.append(f"{len(c['req'])} request links")
+        else:
+            r = c["req"][0]
+            if not r["href"].startswith("mailto:" + tool["ownerContact"] + "?"):
+                probs.append(f"href {r['href'][:60]}")
+            if r["text"] != "Request access":
+                probs.append(f"text {r['text']!r}")
+            if r["name"] != f"Request access (email owner) for {tool['name']}":
+                probs.append(f"name {r['name']!r}")
+        if not c["noAccess"]:
+            probs.append("no visible No access chip")
+        if avail_bg is None or c["bg"] != avail_bg:
+            probs.append(f"background {c['bg']} != available {avail_bg}")
+        locked_ok += not probs
+        if probs:
+            bad.append(f"{c['id']}: " + ", ".join(probs))
     n_expected = len(registry) - len(expect_avail)
-    tok = f"{n_expected} greyed with mailto request-access"
+    greyed = locked_ok
+    tok = f"{n_expected} locked with mailto request-access"
     if len(cards) != len(registry):
         bad.append(f"{len(cards)} cards for {len(registry)} registry entries")
     t.append(tok if greyed == n_expected and not bad else run.fail(tok, "; ".join(bad) or f"greyed {greyed}"))
@@ -287,7 +310,8 @@ def user_tokens(run, page, ctx, srv, registry, by_id, expect_avail, health, me, 
     opened = page.evaluate("window.__opened")
     t.append("ask href ok" if opened and opened[-1] == want else run.fail("ask href ok", f"opened {opened} want {want}"))
 
-    # 11. tools with no health source show registry status + "not monitored"
+    # 11. tools with no health source show their registry status only, with no "not monitored" text
+    # (plan-ui-polish 12.2, PC6 item 3, AC4 as amended in spec draft 6)
     probs = []
     for where in ("#home", "#tools"):
         page.goto(srv.base + "/" + where)
@@ -300,12 +324,26 @@ def user_tokens(run, page, ctx, srv, registry, by_id, expect_avail, health, me, 
                 good = item["status"] == "desktop" and "not monitored" not in item["text"]
             elif h.get("state") == "unmonitored":
                 label = {"live": "Live", "pilot": "Pilot", "prototype": "Prototype", "retired": "Retired"}[tool["status"]]
-                good = item["status"] == "unmonitored" and "not monitored" in item["text"] and label in item["text"]
+                good = label in item["text"] and "not monitored" not in item["text"].lower()
             else:
-                good = item["status"] == h.get("state") and "not monitored" not in item["text"]
+                good = item["status"] == h.get("state") and "not monitored" not in item["text"].lower()
             if not good:
                 probs.append(f"{where} {item}")
-    t.append("not-monitored label ok" if not probs else run.fail("not-monitored label ok", "; ".join(probs[:6])))
+        whole = page.inner_text("main")
+        if "not monitored" in whole.lower():
+            probs.append(f"{where}: 'not monitored' shown in the view")
+    t.append("unmonitored shows status only" if not probs else run.fail("unmonitored shows status only", "; ".join(probs[:6])))
+
+    # 12. access-group IDs only on the admin page (plan-ui-polish 12.2, H3, PC6 item 1)
+    probs = []
+    for where in ("#home", "#tools", "#search/rapid"):
+        page.goto(srv.base + "/" + where)
+        page.wait_for_selector("html[data-health='loaded']")
+        page.wait_for_timeout(200)
+        hits = re.findall(r"\bHub\.[A-Za-z]+\.User\b", page.inner_text("body"))
+        if hits:
+            probs.append(f"{where}: {len(hits)} ({', '.join(sorted(set(hits))[:4])})")
+    t.append("group IDs admin-only" if not probs else run.fail("group IDs admin-only", "; ".join(probs)))
     return t
 
 
@@ -319,8 +357,11 @@ def bar_problems(page, me, expect_avail):
         probs.append(f"bar box {box}")
     brand = page.locator(".fli-bar-brand")
     btext = brand.inner_text().replace("\n", " ")
-    if not all(w in btext for w in ("FRONTLINE", "INTEGRITY", "Hub")) or not brand.get_attribute("href").endswith("#home"):
-        probs.append(f"brand {btext!r} {brand.get_attribute('href')}")
+    # Brand is the official vector logo (svg.fli-bar-logo) plus the "Hub" label.
+    logo = brand.locator("svg.fli-bar-logo")
+    lbox = logo.bounding_box() if logo.count() == 1 else None
+    if "Hub" not in btext or not lbox or lbox["height"] < 20 or not brand.get_attribute("href").endswith("#home"):
+        probs.append(f"brand {btext!r} logo {lbox} {brand.get_attribute('href')}")
     if not page.is_visible("#fli-bar-q"):
         probs.append("search box hidden at 1280")
     if not page.locator(".fli-bar-bell").is_disabled():
@@ -402,6 +443,13 @@ def admin_tokens(run, page, srv, registry, by_id, t):
         if dl.count() != 1 or dl.get_attribute("href") != tool["launch"]["url"] or "FLI staff only" not in dl.inner_text():
             probs.append("catalogue download link wrong")
         t.append(tok if not probs else run.fail(tok, "; ".join(probs)))
+
+    # Positive control for "group IDs admin-only" (plan-ui-polish 12.2, H3): the admin table shows every tool's role.
+    page.goto(srv.base + "/#admin")
+    page.wait_for_function(f"document.querySelectorAll('#regBody tr[data-tool]').length >= {len(registry)}", timeout=TIMEOUT_MS)
+    rows = dict(page.eval_on_selector_all("#regBody tr[data-tool]", "els => els.map(e => [e.dataset.tool, e.innerText])"))
+    probs = [f"{x['id']} row lacks {x['role']}" for x in registry if x["role"] not in rows.get(x["id"], "")]
+    t.append("group IDs on admin" if not probs else run.fail("group IDs on admin", "; ".join(probs[:6])))
     return t
 
 
@@ -650,7 +698,7 @@ BOUNDARIES = [
     ("bar search", "#home", "#fli-bar-q"), ("tile edge", "#home", ".tile"),
 ]
 # (label, view, selector): focus ring colour against the container background.
-RINGS = [("ring on light", "#home", ".tile"), ("ring on navy card", "#home", "#askInput"),
+RINGS = [("ring on light", "#home", ".tile"), ("ring on ask card", "#home", "#askInput"),
          ("ring on navy bar", "#home", ".fli-bar-appsbtn")]
 
 

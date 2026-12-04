@@ -26,7 +26,7 @@ around. Steps that cannot be automated are marked **MANUAL**, with an owner.
 |---|---|---|
 | D9 (spec) | Where do the CGA and Rotate downloads live? | **Answered by Lewis, 2026-12-01:** "its a staff only download but the goal is that it gets hosted as well when this platform is ready to go". **MVP:** a SharePoint library that only FLI staff can open, with the registry linking to it. **Later:** the hub hosts the downloads itself, behind its own sign-in (follow-up F5). |
 | D1 (spec) | Product name | Still open. `HUB_HOST` is a parameter until it's chosen; the build can start without a name. A name is needed before change-list item 8 (DNS). |
-| D10 | Rapid Link / Report / Info (on AWS): who owns them, their URLs, and how people sign in today | Lewis names the owner, and the owner supplies the URLs and sign-in method. Until then the registry uses `https://example.invalid/…` placeholders and the build goes ahead. Real values are needed before go-live (step 9). Moving their sign-in to Entra is an AWS-side change and out of scope (F3). |
+| D10 | Rapid Link / Report / Info (on AWS): who owns them, their URLs, and how people sign in today | **Lewis, 2026-12-02 14:46 (via coordinator): "Park until hosting (Recommended)".** The tiles stay as labelled placeholders; ask again once the B1 quota and hosting hold is lifted. Lewis names the owner, and the owner supplies the URLs and sign-in method. Until then the registry uses `https://example.invalid/…` placeholders and the build goes ahead. Real values are needed before go-live (step 9). Moving their sign-in to Entra is an AWS-side change and out of scope (F3). |
 | P1 | AC4: what should Rapid RAG's tile show while the VM is running outside its window? | **Lewis, 2026-12-01: "Live"**. Spec AC4 is amended (spec draft 4). |
 | P2 | Where does AC3's CI run? | **Lewis, 2026-12-01: a private GitHub repo.** The Actions workflow is written locally. No repo is created and nothing is pushed until Lewis approves a push. |
 | P3 | First-commit guard | Lewis chose "No client names to list" (2026-12-01). A denylist that has to hold at least one name can't be satisfied, so **proposed change PC1 (below) replaces it with a guard that needs no names. Awaiting Lewis's approval of PC1.** *Superseded 2026-12-02: Lewis approved PC1 on 2026-12-01, and it was built in step 0 (77b7ec0).* |
@@ -430,6 +430,7 @@ value. It changes plan text, so it goes to Lewis rather than being made as a rul
 - `ui_check.py` prints only its result line. Server logs go to `test-output/server.log`.
 - CHECK `python -I scripts/ui_check.py --principal Hub.PipeLearn.User`. EXPECT
   `(?m)^pipelearn available; 9 greyed with mailto request-access; admin hidden; bar ok; bar.js served; ctrl-k opens search; announcements shown; ask maxlength 1000; ask warning shown; ask href ok; not-monitored label ok; 0 failures$`.
+  - Superseded 2026-12-04 by docs/plan-ui-polish.md step 12 (new tokens; AC2 and AC4 wording, spec draft 6).
 - CHECK `python -I scripts/ui_check.py --principal Hub.Admin,Hub.RapidCGA.User,Hub.RotateCoordinates.User`.
   EXPECT `(?m)^admin visible; health and schema shown; cga v3\.0\.1 link ok; rotate link ok; 0 failures$`.
 - CHECK: the release check now uses PC2's two-tool CHECK and EXPECT (see PC2).
@@ -574,6 +575,7 @@ in [docs/ui-rules.md](ui-rules.md).
 **CHECKs**
 - **Static.** CHECK `node scripts/verify.mjs ui-rules`. EXPECT
   `(?m)^ui-rules: spacing 0 off-scale \((\d{2,}) declarations\); nesting ok \(([4-9]|\d{2,}) pairs\); motion ok \(([1-9]\d*) transitions\); em dashes 0; dash placeholders 0; us spellings 0$`.
+  - Superseded 2026-12-04 by docs/plan-ui-polish.md step 12 (new tokens; AC2 and AC4 wording, spec draft 6).
   - Each token prints only when it passes; a failing token prints `FAIL` and its findings.
   - Spacing: the property set is margin*, padding*, gap, row-gap and column-gap. 0 and `auto` are allowed, and
     any other non-px, percentage, em or negative value fails. The count is declarations. It covers `styles.css`, the `bar.js` CSS string and `bar-demo.html`.
@@ -594,6 +596,7 @@ in [docs/ui-rules.md](ui-rules.md).
   `node scripts/verify.mjs ui-rules test/verify-fixtures/ui-rules-bad.css scripts/verify/fixtures/ui-rules-bad.mjs`.
   EXPECT
   `(?m)^ui-rules: FAIL spacing; FAIL nesting; FAIL motion; FAIL em dashes; FAIL dash placeholders; FAIL us spellings$`.
+  - Superseded 2026-12-04 by docs/plan-ui-polish.md step 12 (new tokens; AC2 and AC4 wording, spec draft 6).
   - `ui-rules-bad.mjs` exports a string holding a `\u2014` escape (decoded at import, so the source file holds
     no em dash), a U+2013 placeholder written the same way, and a US spelling.
   - The CSS fixture holds off-scale spacing, a broken nesting pair and a forbidden transition.
